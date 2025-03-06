@@ -1975,7 +1975,7 @@ void LevelCelView::replaceCurrentSubtile(const QString &imagefilePath)
             this->pal->updateColors(basePal);
             emit this->palModified();
         }
-        this->tileset->resetSubtileFlags(subtileIndex);
+        // this->tileset->resetSubtileFlags(subtileIndex);
         // update the view - done by the caller
         // this->displayFrame();
         return;
@@ -1996,7 +1996,7 @@ void LevelCelView::replaceCurrentSubtile(const QString &imagefilePath)
     int subtileIndex = this->currentSubtileIndex;
     this->assignFrames(image, subtileIndex, this->gfx->getFrameCount());
 
-    this->tileset->resetSubtileFlags(subtileIndex);
+    // this->tileset->resetSubtileFlags(subtileIndex);
 
     // update the view - done by the caller
     // this->displayFrame();
