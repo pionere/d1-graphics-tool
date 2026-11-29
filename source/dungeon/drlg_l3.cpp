@@ -1130,7 +1130,7 @@ static void L1_dumpDun()
 */
 }
 
-static bool DRLG_L3FillRoom(int x1, int y1, int x2, int y2, int cx, int cy, int dir)
+static bool DRLG_L3FillRoom(int x1, int y1, int x2, int y2)
 {
 	int i, j;
 	BYTE v;
@@ -1176,54 +1176,6 @@ static bool DRLG_L3FillRoom(int x1, int y1, int x2, int y2, int cx, int cy, int 
 			dungeon[i][y2] = 1;
 		c >>= 1;
 	}
-	// ensure it is connected to the other room
-	switch (dir) {
-	case 0: // block to the north
-#if 0
-		i = RandRangeLow(x1, x2);
-		dungeon[i][y2] = 1;
-		dungeon[i][y2 + 1] = 1;
-#else
-		dungeon[cx][cy + 0] = 1;
-		dungeon[cx][cy + 1] = 1;
-#endif
-		break;
-	case 1: // block to the east
-#if 0
-		j = RandRangeLow(y1, y2);
-		dungeon[x1][j] = 1;
-		dungeon[x1 - 1][j] = 1;
-#else
-		dungeon[cx + 0][cy] = 1;
-		dungeon[cx - 1][cy] = 1;
-#endif
-		break;
-	case 2: // block to the south
-#if 0
-		i = RandRangeLow(x1, x2);
-		dungeon[i][y1] = 1;
-		dungeon[i][y1 - 1] = 1;
-#else
-		dungeon[cx][cy + 0] = 1;
-		dungeon[cx][cy - 1] = 1;
-#endif
-		break;
-	case 3: // block to the west
-#if 0
-		j = RandRangeLow(y1, y2);
-		dungeon[x2][j] = 1;
-		dungeon[x2 + 1][j] = 1;
-#else
-		dungeon[cx + 0][cy] = 1;
-		dungeon[cx + 1][cy] = 1;
-#endif
-		break;
-	case 4: // the central block
-		break;
-	default:
-		ASSUME_UNREACHABLE
-		break;
-	}
 L1_dumpDun();
 	return true;
 }
@@ -1247,7 +1199,7 @@ static void DRLG_L3CreateBlock(int x, int y, int obs, int dir)
 			// block to the south
 			y1 = y + 1;
 			y2 = y1 + blksizey;
-			cy = y1;
+			cy = y1 - 1;
 		}
 		x1 = x + RandRangeLow(-blksizex, obs);
 		x2 = x1 + blksizex;
@@ -1259,7 +1211,7 @@ static void DRLG_L3CreateBlock(int x, int y, int obs, int dir)
 			// block to the east
 			x1 = x + 1;
 			x2 = x1 + blksizex;
-			cx = x1;
+			cx = x1 - 1;
 		} else {
 			 // block to the west
 			x2 = x - 1;
@@ -1281,7 +1233,29 @@ static void DRLG_L3CreateBlock(int x, int y, int obs, int dir)
 		break;
 	}
 
-	if (DRLG_L3FillRoom(x1, y1, x2, y2, cx, cy, dir) && (random_(0, 4) != 0 || dir == 4)) {
+	if (!DRLG_L3FillRoom(x1, y1, x2, y2))
+		return;
+
+	// ensure it is connected to the other room
+	switch (dir) {
+	case 0: // block to the north
+	case 2: // block to the south
+		dungeon[cx][cy + 0] = 1;
+		dungeon[cx][cy + 1] = 1;
+		break;
+	case 1: // block to the east
+	case 3: // block to the west
+		dungeon[cx + 0][cy] = 1;
+		dungeon[cx + 1][cy] = 1;
+		break;
+	case 4: // the central block
+		break;
+	default:
+		ASSUME_UNREACHABLE
+		break;
+	}
+
+	if (random_(0, 4) != 0 || dir == 4) {
 		if (dir != 2) {
 			DRLG_L3CreateBlock(x1, y1, blksizex, 0); // to north
 		}
@@ -1317,7 +1291,7 @@ restart:
 	pSetPieces[0]._spy = y1;
 	x2 = x1 + w;
 	y2 = y1 + h;
-
+	// ensure it is connected to the rest of the dungeon
 	bool connects = false;
 	for (i = x1 - 1; i <= x2 + 1; i++) {
 		for (j = y1 - 1; j <= y2 + 1; j++) {
@@ -1329,7 +1303,7 @@ restart:
 	if (!connects) {
 		goto restart;
 	}
-
+	// draw the room
 	for (i = x1; i <= x2; i++) {
 		for (j = y1; j <= y2; j++) {
 			dungeon[i][j] = 1;
