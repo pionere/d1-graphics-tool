@@ -29,12 +29,28 @@ DEVILUTION_BEGIN_NAMESPACE
 
 #define DIAB_QUAD_1W 6
 #define DIAB_QUAD_1H 6
+#define DIAB_QUAD_1X (setpc_x)
+#define DIAB_QUAD_1DX ((DQUAD_ROOM - DIAB_QUAD_1W) / 2)
+#define DIAB_QUAD_1Y (setpc_y)
+#define DIAB_QUAD_1DY ((DQUAD_ROOM - DIAB_QUAD_1H) / 2)
 #define DIAB_QUAD_2W 11
 #define DIAB_QUAD_2H 12
+#define DIAB_QUAD_2X (DMAXX - setpc_x - DQUAD_ROOM)
+#define DIAB_QUAD_2DX ((DQUAD_ROOM - DIAB_QUAD_2W) / 2)
+#define DIAB_QUAD_2Y DIAB_QUAD_1Y
+#define DIAB_QUAD_2DY ((DQUAD_ROOM - DIAB_QUAD_2H) / 2)
 #define DIAB_QUAD_3W 11
 #define DIAB_QUAD_3H 11
+#define DIAB_QUAD_3X DIAB_QUAD_1X
+#define DIAB_QUAD_3DX ((DQUAD_ROOM - DIAB_QUAD_3W) / 2)
+#define DIAB_QUAD_3Y (DMAXY - setpc_y - DQUAD_ROOM)
+#define DIAB_QUAD_3DY ((DQUAD_ROOM - DIAB_QUAD_3H) / 2)
 #define DIAB_QUAD_4W 9
 #define DIAB_QUAD_4H 9
+#define DIAB_QUAD_4X DIAB_QUAD_2X
+#define DIAB_QUAD_4DX ((DQUAD_ROOM - DIAB_QUAD_4W) / 2)
+#define DIAB_QUAD_4Y DIAB_QUAD_3Y
+#define DIAB_QUAD_4DY ((DQUAD_ROOM - DIAB_QUAD_4H) / 2)
 
 static_assert(DQUAD_ROOM_SIZE <= L4BLOCKX, "Rooms of diablo-quads must fit to the dungeon blocks of DRLG_L4 I.");
 static_assert(DQUAD_ROOM_SIZE <= L4BLOCKY, "Rooms of diablo-quads must fit to the dungeon blocks of DRLG_L4 II.");
@@ -1567,14 +1583,14 @@ static void L4FirstRoom()
 		assert(SwapLE16(*(uint16_t*)&pSetPieces[2]._spData[2]) == DIAB_QUAD_3H);
 		assert(SwapLE16(*(uint16_t*)&pSetPieces[3]._spData[0]) == DIAB_QUAD_4W);
 		assert(SwapLE16(*(uint16_t*)&pSetPieces[3]._spData[2]) == DIAB_QUAD_4H);
-		pSetPieces[0]._spx = setpc_x;
-		pSetPieces[0]._spy = setpc_y;
-		pSetPieces[1]._spx = DMAXX - setpc_x - DQUAD_ROOM;
-		pSetPieces[1]._spy = setpc_y;
-		pSetPieces[2]._spx = setpc_x;
-		pSetPieces[2]._spy = DMAXY - setpc_y - DQUAD_ROOM;
-		pSetPieces[3]._spx = DMAXX - setpc_x - DQUAD_ROOM;
-		pSetPieces[3]._spy = DMAXY - setpc_y - DQUAD_ROOM;
+		pSetPieces[0]._spx = DIAB_QUAD_1X;
+		pSetPieces[0]._spy = DIAB_QUAD_1Y;
+		pSetPieces[1]._spx = DIAB_QUAD_2X;
+		pSetPieces[1]._spy = DIAB_QUAD_2Y;
+		pSetPieces[2]._spx = DIAB_QUAD_3X;
+		pSetPieces[2]._spy = DIAB_QUAD_3Y;
+		pSetPieces[3]._spx = DIAB_QUAD_4X;
+		pSetPieces[3]._spy = DIAB_QUAD_4Y;
 
 		int config = random_(0, 8);
 		if (config & 1) {
@@ -1592,14 +1608,16 @@ static void L4FirstRoom()
 			std::swap(pSetPieces[1]._spy, pSetPieces[2]._spy);
 		}
 
-		pSetPieces[0]._spx += (DQUAD_ROOM - DIAB_QUAD_1W) / 2;
-		pSetPieces[0]._spy += (DQUAD_ROOM - DIAB_QUAD_1H) / 2;
-		pSetPieces[1]._spx += (DQUAD_ROOM - DIAB_QUAD_2W) / 2;
-		pSetPieces[1]._spy += (DQUAD_ROOM - DIAB_QUAD_2H) / 2;
-		pSetPieces[2]._spx += (DQUAD_ROOM - DIAB_QUAD_3W) / 2;
-		pSetPieces[2]._spy += (DQUAD_ROOM - DIAB_QUAD_3H) / 2;
-		pSetPieces[3]._spx += (DQUAD_ROOM - DIAB_QUAD_4W) / 2;
-		pSetPieces[3]._spy += (DQUAD_ROOM - DIAB_QUAD_4H) / 2;
+		pSetPieces[0]._spx += DIAB_QUAD_1DX;
+		pSetPieces[0]._spy += DIAB_QUAD_1DY;
+		pSetPieces[1]._spx += DIAB_QUAD_2DX;
+		pSetPieces[1]._spy += DIAB_QUAD_2DY;
+		pSetPieces[2]._spx += DIAB_QUAD_3DX;
+		pSetPieces[2]._spy += DIAB_QUAD_3DY;
+		pSetPieces[3]._spx += DIAB_QUAD_4DX;
+		pSetPieces[3]._spy += DIAB_QUAD_4DY;
+
+        dProgressWarn() << QString("Setpiece %1:%2, %3:%4, %5:%6, %7:%8").arg(pSetPieces[0]._spx).arg(pSetPieces[0]._spy).arg(pSetPieces[1]._spx).arg(pSetPieces[1]._spy).arg(pSetPieces[2]._spx).arg(pSetPieces[2]._spy).arg(pSetPieces[3]._spx).arg(pSetPieces[3]._spy);
 	}
 
 	L4DrawRoom(x, y, w, h);
