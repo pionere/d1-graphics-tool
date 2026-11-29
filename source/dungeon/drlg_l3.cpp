@@ -17,12 +17,11 @@ DEVILUTION_BEGIN_NAMESPACE
 #define BASE_MEGATILE_L3 8
 /** The default floor tile. */
 #define DEFAULT_MEGATILE_L3 7
+/** Size of the blocks in the dungeon. */
+#define ROOM_MAX 5
+#define ROOM_MIN 4
 /** The required number of lava pools.*/
 #define MIN_LAVA_POOL 3
-
-#define BLOCK_MAX    5
-#define BLOCK_MIN    4
-
 /** Helper variable to check if sufficient number of lava pools have been generated */
 unsigned _guLavapools;
 
@@ -1159,7 +1158,7 @@ static bool DRLG_L3FillRoom(int x1, int y1, int x2, int y2, int cx, int cy, int 
 		}
 	}
 	// add random connections
-	c = random_(0, 1 << (BLOCK_MAX * 2));
+	c = random_(0, 1 << (ROOM_MAX * 2));
 	for (j = y1; j <= y2; j++) {
 		if (c & 1)
 			dungeon[x1][j] = 1;
@@ -1168,7 +1167,7 @@ static bool DRLG_L3FillRoom(int x1, int y1, int x2, int y2, int cx, int cy, int 
 			dungeon[x2][j] = 1;
 		c >>= 1;
 	}
-	c = random_(0, 1 << (BLOCK_MAX * 2));
+	c = random_(0, 1 << (ROOM_MAX * 2));
 	for (i = x1; i <= x2; i++) {
 		if (c & 1)
 			dungeon[i][y1] = 1;
@@ -1233,8 +1232,8 @@ static void DRLG_L3CreateBlock(int x, int y, int obs, int dir)
 {
 	int blksizex, blksizey, x1, y1, x2, y2, cx, cy;
 
-	blksizex = RandRange(BLOCK_MIN, BLOCK_MAX) - 1;
-	blksizey = RandRange(BLOCK_MIN, BLOCK_MAX) - 1;
+	blksizex = RandRange(ROOM_MIN, ROOM_MAX) - 1;
+	blksizey = RandRange(ROOM_MIN, ROOM_MAX) - 1;
 
 	switch (dir) {
 	case 0:

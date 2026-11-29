@@ -19,19 +19,14 @@ DEVILUTION_BEGIN_NAMESPACE
 #define PLACEHOLDER_MEGATILE_L1 0xFF
 /** Size of the main chambers in the dungeon. */
 #define CHAMBER_SIZE 10
+/** Size of the additional rooms in the dungeon. */
+#define ROOM_MIN 2
+#define ROOM_MAX 6
 /** Shadow type of the base floor(13). */
 #define SF 4
 
 /**  The number of generated rooms */
 /*static*/ int nRoomCnt;
-/** Specifies whether to generate a vertical or horizontal rooms in the Cathedral. */
-static BOOLEAN ChambersVertical;
-/** Specifies whether to generate a room at position 1 in the Cathedral. */
-static BOOLEAN ChambersFirst;
-/** Specifies whether to generate a room at position 2 in the Cathedral. */
-static BOOLEAN ChambersMiddle;
-/** Specifies whether to generate a room at position 3 in the Cathedral. */
-static BOOLEAN ChambersLast;
 
 /*
  * Maps tile IDs to their corresponding undecorated tile type.
@@ -1122,8 +1117,8 @@ static void L1RoomGen(int x, int y, int w, int h, bool dir)
 	if (dir == (dirProb == 0)) {
 		// try to place a room to the left
 		for (i = 20; i != 0; i--) {
-			width = RandRange(2, 6) & ~1;
-			height = RandRange(2, 6) & ~1;
+			width = RandRange(ROOM_MIN, ROOM_MAX) & ~1;
+			height = RandRange(ROOM_MIN, ROOM_MAX) & ~1;
 			ry = h / 2u + y - height / 2u;
 			rx = x - width;
 			if (L1CheckVHall(x, ry - 1, height + 2)
@@ -1153,8 +1148,8 @@ static void L1RoomGen(int x, int y, int w, int h, bool dir)
 			}
 			if (--i == 0)
 				break;
-			width = RandRange(2, 6) & ~1;
-			height = RandRange(2, 6) & ~1;
+			width = RandRange(ROOM_MIN, ROOM_MAX) & ~1;
+			height = RandRange(ROOM_MIN, ROOM_MAX) & ~1;
 			ry = h / 2u + y - height / 2u;
 		}
 		// proceed with the placed a room on the left
@@ -1166,8 +1161,8 @@ static void L1RoomGen(int x, int y, int w, int h, bool dir)
 	} else {
 		// try to place a room to the top
 		for (i = 20; i != 0; i--) {
-			width = RandRange(2, 6) & ~1;
-			height = RandRange(2, 6) & ~1;
+			width = RandRange(ROOM_MIN, ROOM_MAX) & ~1;
+			height = RandRange(ROOM_MIN, ROOM_MAX) & ~1;
 			rx = w / 2u + x - width / 2u;
 			ry = y - height;
 			if (L1CheckHHall(y, rx - 1, width + 2)
@@ -1197,8 +1192,8 @@ static void L1RoomGen(int x, int y, int w, int h, bool dir)
 			}
 			if (--i == 0)
 				break;
-			width = RandRange(2, 6) & ~1;
-			height = RandRange(2, 6) & ~1;
+			width = RandRange(ROOM_MIN, ROOM_MAX) & ~1;
+			height = RandRange(ROOM_MIN, ROOM_MAX) & ~1;
 			rx = w / 2u + x - width / 2u;
 		}
 		// proceed with the placed a room on the top
@@ -1216,7 +1211,8 @@ static void L1RoomGen(int x, int y, int w, int h, bool dir)
  */
 static void DRLG_L1CreateDungeon()
 {
-	int is, ie, i;
+	BOOLEAN ChambersVertical, ChambersFirst, ChambersMiddle, ChambersLast;
+	int is, ie, i, x, y;
 extern int border;
 	nRoomCnt = 0;
 	ChambersVertical = random_(0, 2);
@@ -1265,14 +1261,6 @@ extern int border;
 #ifdef SPACEL
 		}
 #endif
-		// spread additional rooms starting from the main rooms
-		if (ChambersFirst)
-			L1RoomGen(15 + border, 1 + border, CHAMBER_SIZE, CHAMBER_SIZE, false);
-		if (ChambersMiddle)
-			L1RoomGen(15 + border, 15 + border, CHAMBER_SIZE, CHAMBER_SIZE, false);
-		if (ChambersLast)
-			L1RoomGen(15 + border, 29 + border, CHAMBER_SIZE, CHAMBER_SIZE, false);
-
 	} else {
 		// place the main rooms horizontally
 		is = CHAMBER_SIZE + 1;
@@ -1306,13 +1294,15 @@ extern int border;
 #ifdef SPACEL
 		}
 #endif
-		// spread additional rooms starting from the main rooms
-		if (ChambersFirst)
-			L1RoomGen(1 + border, 15 + border, CHAMBER_SIZE, CHAMBER_SIZE, true);
-		if (ChambersMiddle)
-			L1RoomGen(15 + border, 15 + border, CHAMBER_SIZE, CHAMBER_SIZE, true);
-		if (ChambersLast)
-			L1RoomGen(29 + border, 15 + border, CHAMBER_SIZE, CHAMBER_SIZE, true);
+	}
+	// spread additional rooms starting from the main rooms
+	for (i = 0; ; i++) {
+		static_assert(ROOM_MAX < CHAMBER_SIZE, "DRLG_L1CreateDungeon might mistake a room for a chamber.");
+		if (drlg.L1RoomList[i].lrw != CHAMBER_SIZE)
+			break;
+		x = drlg.L1RoomList[i].lrx;
+		y = drlg.L1RoomList[i].lry;
+		L1RoomGen(x, y, CHAMBER_SIZE, CHAMBER_SIZE, !ChambersVertical);
 	}
 }
 extern int minars[4];
@@ -1686,20 +1676,20 @@ static void DRLG_L1SetRoom(int rx1, int ry1)
  */
 static void L1FillChambers()
 {
-	int c, i, x, y, xp, yp;
+	int i, x, y, xp, yp;
 
-	c = ChambersFirst + ChambersMiddle + ChambersLast;
-	for (i = 0; i < c; i++) {
+	for (i = 0; ; i++) {
+		static_assert(ROOM_MAX < CHAMBER_SIZE, "L1FillChambers might mistake a room for a chamber.");
+		if (drlg.L1RoomList[i].lrw != CHAMBER_SIZE)
+			break;
 		x = drlg.L1RoomList[i].lrx;
 		y = drlg.L1RoomList[i].lry;
 		DRLG_L1GChamber(x, y);
 		if (i != 0) {
 			if (x == xp) {
-				assert(ChambersVertical);
 				DRLG_L1GHallVert(x + 3, yp + CHAMBER_SIZE, y - 1);
 			} else {
-				assert(y == yp);
-				assert(!ChambersVertical);
+				// assert(y == yp);
 				DRLG_L1GHallHoriz(xp + CHAMBER_SIZE, y + 3, x - 1);
 			}
 		}
@@ -1707,72 +1697,8 @@ static void L1FillChambers()
 		yp = y;
 	}
 
-	/*if (ChambersVertical) {
-		// draw the vertical chambers
-		if (ChambersFirst)
-			DRLG_L1GChamber(15, 1);
-		if (ChambersMiddle)
-			DRLG_L1GChamber(15, 15);
-		if (ChambersLast)
-			DRLG_L1GChamber(15, 29);
-		// add pillars to the hall between the vertical chambers
-		if (ChambersMiddle) {
-			if (ChambersFirst)
-				DRLG_L1GHallVert(18, 11, 14);
-			if (ChambersLast)
-				DRLG_L1GHallVert(18, 25, 28);
-		} else {
-			//assert(ChambersFirst && ChambersLast);
-			DRLG_L1GHallVert(18, 11, 28);
-		}
-	} else {
-		// draw the horizontal chambers
-		if (ChambersFirst)
-			DRLG_L1GChamber(1, 15);
-		if (ChambersMiddle)
-			DRLG_L1GChamber(15, 15);
-		if (ChambersLast)
-			DRLG_L1GChamber(29, 15);
-		// add pillars to the hall between the horizontal chambers
-		if (ChambersMiddle) {
-			if (ChambersFirst)
-				DRLG_L1GHallHoriz(11, 18, 14);
-			if (ChambersLast)
-				DRLG_L1GHallHoriz(25, 18, 28);
-		} else {
-			//assert(ChambersFirst && ChambersLast);
-			DRLG_L1GHallHoriz(11, 18, 28);
-		}
-	}
-
-	if (pSetPieces[0]._spData != NULL) { // pSetPieces[0]._sptype != SPT_NONE
-		c = ChambersFirst + ChambersMiddle + ChambersLast;
-		c = random_low(0, c);
-		if (ChambersFirst) {
-			if (c == 0)
-				c = 2; // select the first chamber for the set piece
-			else
-				c--;   // 'deselect' the first chamber
-		}
-		if (ChambersMiddle) {
-			if (c == 0)
-				c = 16; // select the middle chamber for the set piece
-			else if (c != 2)
-				c--;    // 'deselect' the middle chamber (only if the first was not selected)
-		}
-		if (ChambersLast) {
-			if (c == 0)
-				c = 30; // select the last chamber for the set piece
-		}
-		if (ChambersVertical) {
-			DRLG_L1SetRoom(16, c);
-		} else {
-			DRLG_L1SetRoom(c, 16);
-		}
-	}*/
-
 	if (pSetPieces[0]._spData != NULL) {
-		i = random_low(0, c);
+		i = random_low(0, i);
 		x = drlg.L1RoomList[i].lrx;
 		y = drlg.L1RoomList[i].lry;
 		DRLG_L1SetRoom(x + 1, y + 1);
@@ -2059,7 +1985,9 @@ static void DRLG_L1PlaceThemeRooms()
 {
 	RECT_AREA32 thops[32];
 	int i, numops = 0;
-	for (i = ChambersFirst + ChambersMiddle + ChambersLast; i < nRoomCnt; i++) {
+	for (i = 0; i < nRoomCnt; i++) {
+		static_assert(ROOM_MAX < CHAMBER_SIZE, "DRLG_L1PlaceThemeRooms might mistake a room for a chamber.");
+		if (drlg.L1RoomList[i].lrw == CHAMBER_SIZE) continue;
 		int roomLeft = drlg.L1RoomList[i].lrx;
 		int roomRight = roomLeft + drlg.L1RoomList[i].lrw - 1;
 		int roomTop = drlg.L1RoomList[i].lry;
@@ -2171,7 +2099,9 @@ static void DRLG_L1PlaceThemeRooms()
 {
 	RECT_AREA32 thops[32];
 	int i, numops = 0;
-	for (i = ChambersFirst + ChambersMiddle + ChambersLast; i < nRoomCnt; i++) {
+	for (i = 0; i < nRoomCnt; i++) {
+		static_assert(ROOM_MAX < CHAMBER_SIZE, "DRLG_L1PlaceThemeRooms might mistake a room for a chamber.");
+		if (drlg.L1RoomList[i].lrw == CHAMBER_SIZE) continue;
 		const L1ROOM &room = drlg.L1RoomList[i];
 		// -- extend the room with one tile to handle L1ConvTbl of DRLG_L1MakeMegas
 		// const RECT_AREA32 area = { room.lrx - 1, room.lry - 1, room.lrx + room.lrw, room.lry + room.lrh };
