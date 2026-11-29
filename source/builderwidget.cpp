@@ -354,9 +354,9 @@ static bool ImageIsEmpty(const QImage &image)
     if (image.isNull())
         return true;
     for (int y = 0; y < image.height(); y++) {
-        const QRgb *line = (const QRgb *)image.scanline(y);
+        const QRgb *line = (const QRgb *)image.scanLine(y);
         for (int x = 0; x < image.width(); x++) {
-            if (QColor::qAlpha(line[x]) != 0)
+            if (qAlpha(line[x]) != 0)
                 return false;
         }
     }
