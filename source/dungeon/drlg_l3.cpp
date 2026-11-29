@@ -17,6 +17,11 @@ DEVILUTION_BEGIN_NAMESPACE
 #define BASE_MEGATILE_L3 8
 /** The default floor tile. */
 #define DEFAULT_MEGATILE_L3 7
+/** Border to optimize the speed of the dungeon generation. */
+//#define GEN_BORDER 1
+#define GEN_BORDER border
+/** Border to place the central room. */
+#define CENTRAL_BORDER (GEN_BORDER + 10)
 /** Size of the blocks in the dungeon. */
 #define ROOM_MAX 5
 #define ROOM_MIN 4
@@ -1137,7 +1142,7 @@ static bool DRLG_L3FillRoom(int x1, int y1, int x2, int y2)
 	unsigned c;
 extern int border;
 	// test if it fits to the dungeon
-	if (x1 <= border + 0 || x2 >= DMAXX - 1 - border || y1 <= border + 0 || y2 >= DMAXY - 1 - border) {
+	if (x1 <= GEN_BORDER || x2 >= DMAXX - 1 - GEN_BORDER || y1 <= GEN_BORDER || y2 >= DMAXY - 1 - GEN_BORDER) {
 		return false;
 	}
 	// test if there is a room collision
@@ -1280,14 +1285,14 @@ static void DRLG_L3FloorArea()
 	w = SwapLE16(*(uint16_t*)&pSetPieces[0]._spData[0]);
 	h = SwapLE16(*(uint16_t*)&pSetPieces[0]._spData[2]);
 restart:
-	xr = DMAXX - (w + 10 + border) - 1;
-	yb = DMAXY - (h + 10 + border) - 1;
+	xr = DMAXX - 1 - (w + CENTRAL_BORDER);
+	yb = DMAXY - 1 - (h + CENTRAL_BORDER);
 
-	assert(xr > border + 10);
-	assert(yb > border + 10);
+	assert(xr >= CENTRAL_BORDER);
+	assert(yb >= CENTRAL_BORDER);
 
-	x1 = RandRangeLow(border + 10, xr);
-	y1 = RandRangeLow(border + 10, yb);
+	x1 = RandRangeLow(CENTRAL_BORDER, xr);
+	y1 = RandRangeLow(CENTRAL_BORDER, yb);
 	pSetPieces[0]._spx = x1;
 	pSetPieces[0]._spy = y1;
 	x2 = x1 + w;
@@ -2399,7 +2404,7 @@ static void DRLG_L3()
 			do {
                 counter1++;
 				memset(dungeon, 0, sizeof(dungeon));
-				DRLG_L3CreateBlock(RandRangeLow(border + 10, DMAXX - (border + 10) - 1), RandRangeLow(border + 10, DMAXY - (border + 10) - 1), 0, 4);
+				DRLG_L3CreateBlock(RandRangeLow(CENTRAL_BORDER, DMAXX - 1 - CENTRAL_BORDER), RandRangeLow(CENTRAL_BORDER, DMAXY - 1 - CENTRAL_BORDER), 0, 4);
 				if (pSetPieces[0]._spData != NULL) { // pSetPieces[0]._sptype != SPT_NONE
 					DRLG_L3FloorArea();
 				}
