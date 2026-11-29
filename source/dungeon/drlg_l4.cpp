@@ -17,7 +17,10 @@ DEVILUTION_BEGIN_NAMESPACE
 #define BASE_MEGATILE_L4 30
 /** The default floor tile. */
 #define DEFAULT_MEGATILE_L4 6
-
+/** Size of the additional rooms in the dungeon. */
+#define ROOM_MIN 2
+#define ROOM_MAX 6
+/** Size of the rooms on Hell4. */
 #define DQUAD_ROOM_SIZE 14
 #define DQUAD_ROOM      (DQUAD_ROOM_SIZE - 2)
 
@@ -1338,7 +1341,7 @@ static bool L4CheckRoom(int x, int y, int width, int height)
 {
 	int i, j, x2, y2;
 
-	if (x < 0 || y < 0)
+	if (x < border || y < border)
 		return false;
 
 	x2 = x + width;
@@ -1365,7 +1368,7 @@ static bool L4CheckVHall(int x, int top, int h)
 	int j = top, bottom;
 
 	//assert((unsigned)x < L4BLOCKX);
-	if (j < 0)
+	if (j < border)
 		return false;
 	bottom = j + h;
 	if (bottom >= L4BLOCKY)
@@ -1384,7 +1387,7 @@ static bool L4CheckHHall(int y, int left, int w)
 	int i = left, right;
 
 	//assert((unsigned)y < L4BLOCKY);
-	if (i < 0)
+	if (i < border)
 		return false;
 	right = i + w;
 	if (right >= L4BLOCKX)
@@ -1427,8 +1430,8 @@ static void L4RoomGen(int x, int y, int w, int h, bool dir)
 	if (dir == (dirProb == 0)) {
 		// try to place a room to the left
 		for (i = 20; i != 0; i--) {
-			width = RandRange(2, 6) & ~1;
-			height = RandRange(2, 6) & ~1;
+			width = RandRange(ROOM_MIN, ROOM_MAX) & ~1;
+			height = RandRange(ROOM_MIN, ROOM_MAX) & ~1;
 			ry = h / 2u + y - height / 2u;
 			rx = x - width;
 			if (L4CheckVHall(x, ry - 1, height + 2)
@@ -1457,8 +1460,8 @@ static void L4RoomGen(int x, int y, int w, int h, bool dir)
 			}
 			if (--i == 0)
 				break;
-			width = RandRange(2, 6) & ~1;
-			height = RandRange(2, 6) & ~1;
+			width = RandRange(ROOM_MIN, ROOM_MAX) & ~1;
+			height = RandRange(ROOM_MIN, ROOM_MAX) & ~1;
 			ry = h / 2u + y - height / 2u;
 		}
 		// proceed with the placed a room on the left
@@ -1470,8 +1473,8 @@ static void L4RoomGen(int x, int y, int w, int h, bool dir)
 	} else {
 		// try to place a room to the top
 		for (i = 20; i != 0; i--) {
-			width = RandRange(2, 6) & ~1;
-			height = RandRange(2, 6) & ~1;
+			width = RandRange(ROOM_MIN, ROOM_MAX) & ~1;
+			height = RandRange(ROOM_MIN, ROOM_MAX) & ~1;
 			rx = w / 2u + x - width / 2u;
 			ry = y - height;
 			if (L4CheckHHall(y, rx - 1, width + 2)
@@ -1501,8 +1504,8 @@ static void L4RoomGen(int x, int y, int w, int h, bool dir)
 			}
 			if (--i == 0)
 				break;
-			width = RandRange(2, 6) & ~1;
-			height = RandRange(2, 6) & ~1;
+			width = RandRange(ROOM_MIN, ROOM_MAX) & ~1;
+			height = RandRange(ROOM_MIN, ROOM_MAX) & ~1;
 			rx = w / 2u + x - width / 2u;
 		}
 		// proceed with the placed a room on the top
@@ -1529,8 +1532,8 @@ static void L4FirstRoom()
 			if (pSetPieces[0]._sptype == SPT_WARLORD)
 				w--;
 		} else {
-			w = RandRange(2, 6) & ~1;
-			h = RandRange(2, 6) & ~1;
+			w = RandRange(ROOM_MIN, ROOM_MAX) & ~1;
+			h = RandRange(ROOM_MIN, ROOM_MAX) & ~1;
 		}
 	} else {
 		w = DQUAD_ROOM_SIZE;
@@ -2111,20 +2114,6 @@ H2:
 	}
 }
 
-void DRLG_L4AddBorder(int border, int val)
-{
-    int x, y;
-    if (border == 0) return;
-    memset(drlg.dungBlock, val, sizeof(drlg.dungBlock[0]) * border);
-    for (x = border; x < lengthof(drlg.dungBlock)/* - border*/; x++) {
-        for (y = 0; y < border; y++) {
-            drlg.dungBlock[x][y] = val;
-//            drlg.dungBlock[x][DMAXY - 1 - y] = val;
-        }
-    }
-//    memset(&drlg.dungBlock[lengthof[drlg.dungBlock]] - sizeof(drlg.dungBlock[0]) * border, val, sizeof(drlg.dungBlock[0]) * border);
-}
-
 static void DRLG_L4()
 {
 	int i;
@@ -2135,9 +2124,7 @@ static void DRLG_L4()
             counter1++;
             // adjust the size of dungBlock? work in dungeon directly (add border)?
 			memset(drlg.dungBlock, 0, sizeof(drlg.dungBlock));
-            DRLG_L4AddBorder(border, 1);
 			L4FirstRoom();
-            DRLG_L4AddBorder(border, 0);
 			L4ConnectBlock();
 			i = DRLG_L4GetArea();
 		} while (i < 190 || i > 220);

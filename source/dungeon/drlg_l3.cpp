@@ -1135,8 +1135,9 @@ static bool DRLG_L3FillRoom(int x1, int y1, int x2, int y2)
 	int i, j;
 	BYTE v;
 	unsigned c;
+extern int border;
 	// test if it fits to the dungeon
-	if (x1 <= 0 || x2 >= DMAXX - 1 || y1 <= 0 || y2 >= DMAXY - 1) {
+	if (x1 <= border + 0 || x2 >= DMAXX - 1 - border || y1 <= border + 0 || y2 >= DMAXY - 1 - border) {
 		return false;
 	}
 	// test if there is a room collision
@@ -2379,86 +2380,6 @@ static void FixL3HallofHeroes()
 	}*/
 }
 
-static void DRLG_L3LockRec(unsigned offset)
-{
-	BYTE* pTmp = &drlg.lockoutMap[0][0];
-	if (pTmp[offset] == 0) {
-		return;
-	}
-
-	pTmp[offset] = 0;
-	DRLG_L3LockRec(offset + 1);
-	DRLG_L3LockRec(offset - 1);
-	DRLG_L3LockRec(offset - DMAXY);
-	DRLG_L3LockRec(offset + DMAXY);
-}
-
-/*
- * Check if every non-empty tile is reachable from the others
- * using only the four basic directions.
- * Assumes the border of dungeon is empty.
- */
-static bool DRLG_L3LockoutOrig()
-{
-	int i;
-	BYTE* pTmp = &drlg.lockoutMap[0][0];
-
-	static_assert(sizeof(dungeon) == sizeof(drlg.lockoutMap), "lockoutMap vs dungeon mismatch.");
-	memcpy(drlg.lockoutMap, dungeon, sizeof(dungeon));
-
-	for (i = DMAXX; i < DMAXX * DMAXY; i++) {
-		if (pTmp[i] != 0) {
-			DRLG_L3LockRec(i);
-			break;
-		}
-	}
-
-	static_assert(sizeof(drlg.lockoutMap) == DMAXX * DMAXY, "Linear traverse of lockoutMap does not work in DRLG_L3Lockout.");
-	for (i = 0; i < DMAXX * DMAXY; i++, pTmp++)
-		if (*pTmp != 0) {
-			return false;
-		}
-
-	return true;
-}
-
-static bool DRLG_L3Lockout()
-{
-	/*int i, j;
-	if (pSetPieces[0]._spData != NULL) {
-		int w = SwapLE16(*(uint16_t*)&pSetPieces[0]._spData[0]);
-		int h = SwapLE16(*(uint16_t*)&pSetPieces[0]._spData[2]);
-
-		int x1 = pSetPieces[0]._spx;
-		int y1 = pSetPieces[0]._spy;
-		int y2 = y1 + h;
-		int x2 = x1 + w;
-		bool connects = false;
-		for (j = y1; j <= y2; j++) {
-			if (dungeon[x1 - 1][j] != 0 || dungeon[x2 + 1][j] != 0) {
-				connects = true;
-			}
-		}
-		for (i = x1; i <= x2; i++) {
-			if (dungeon[i][y1 - 1] != 0 || dungeon[i][y2 + 1] != 0) {
-				connects = true;
-			}
-		}
-		if (!connects)
-			return false;
-
-    }*/
-    if (!DRLG_L3LockoutOrig()) {
-        dProgressErr() << QString("Original lockout check still needed");
-        LogErrorF("Original lockout check still needed");
-        L1_dumpDun();
-        return false;
-//    } else {
-//        dProgressWarn() << QString("Original lockout check not needed");
-    }
-    return true;
-}
-
 void DRLG_L3InitTransVals()
 {
 	static_assert(sizeof(drlg.transvalMap) == sizeof(dungeon), "transvalMap vs dungeon mismatch.");
@@ -2467,7 +2388,6 @@ void DRLG_L3InitTransVals()
 	DRLG_FloodTVal();
 }
 
-extern void DRLG_AddBorder(int border, int val);
 static void DRLG_L3()
 {
 	bool doneflag;
@@ -2479,10 +2399,7 @@ static void DRLG_L3()
 			do {
                 counter1++;
 				memset(dungeon, 0, sizeof(dungeon));
-                // add border based on areaidx
-                DRLG_AddBorder(border, 1);
 				DRLG_L3CreateBlock(RandRangeLow(border + 10, DMAXX - (border + 10) - 1), RandRangeLow(border + 10, DMAXY - (border + 10) - 1), 0, 4);
-                DRLG_AddBorder(border, 0);
 				if (pSetPieces[0]._spData != NULL) { // pSetPieces[0]._sptype != SPT_NONE
 					DRLG_L3FloorArea();
 				}
@@ -2493,7 +2410,7 @@ static void DRLG_L3()
 				DRLG_L3FillSingles();
 				// DRLG_L3Edges(); - Commented out because it is no longer necessary
 				i = DRLG_L3GetArea();
-			} while (i < 700 || i > 900 || !DRLG_L3Lockout());
+			} while (i < 700 || i > 900);
 			DRLG_L3MakeMegas();
 			memset(drlgFlags, 0, sizeof(drlgFlags));
 			if (pSetPieces[0]._spData != NULL) { // pSetPieces[0]._sptype != SPT_NONE
