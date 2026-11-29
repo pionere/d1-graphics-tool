@@ -17,6 +17,9 @@ DEVILUTION_BEGIN_NAMESPACE
 #define BASE_MEGATILE_L4 30
 /** The default floor tile. */
 #define DEFAULT_MEGATILE_L4 6
+/** Border to optimize the speed of the dungeon generation (Should be 6 on Hell4). */
+//#define GEN_BORDER 1
+#define GEN_BORDER border
 /** Size of the additional rooms in the dungeon. */
 #define ROOM_MIN 2
 #define ROOM_MAX 6
@@ -1340,8 +1343,8 @@ static void L4DrawRoom(int x, int y, int width, int height)
 static bool L4CheckRoom(int x, int y, int width, int height)
 {
 	int i, j, x2, y2;
-
-	if (x < border || y < border)
+extern int border;
+	if (x < GEN_BORDER || y < GEN_BORDER)
 		return false;
 
 	x2 = x + width;
@@ -1366,9 +1369,9 @@ static bool L4CheckRoom(int x, int y, int width, int height)
 static bool L4CheckVHall(int x, int top, int h)
 {
 	int j = top, bottom;
-
+extern int border;
 	//assert((unsigned)x < L4BLOCKX);
-	if (j < border)
+	if (j < GEN_BORDER)
 		return false;
 	bottom = j + h;
 	if (bottom >= L4BLOCKY)
@@ -1385,9 +1388,9 @@ static bool L4CheckVHall(int x, int top, int h)
 static bool L4CheckHHall(int y, int left, int w)
 {
 	int i = left, right;
-
+extern int border;
 	//assert((unsigned)y < L4BLOCKY);
-	if (i < border)
+	if (i < GEN_BORDER)
 		return false;
 	right = i + w;
 	if (right >= L4BLOCKX)
@@ -2117,7 +2120,7 @@ H2:
 static void DRLG_L4()
 {
 	int i;
-    extern int counter1, counter2, border;
+    extern int counter1, counter2;
 	while (true) {
         counter2++;
 		do {
