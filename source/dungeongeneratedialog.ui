@@ -218,7 +218,7 @@
         <item>
          <widget class="LineEditWidget" name="lvlLineEdit">
           <property name="charWidth">
-           <number>2</number>
+           <number>3</number>
           </property>
           <property name="text">
            <string notr="true">1</string>

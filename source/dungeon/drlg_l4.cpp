@@ -28,28 +28,12 @@ DEVILUTION_BEGIN_NAMESPACE
 
 #define DIAB_QUAD_1W 6
 #define DIAB_QUAD_1H 6
-#define DIAB_QUAD_1X (setpc_x)
-#define DIAB_QUAD_1DX ((DQUAD_ROOM_SIZE - DIAB_QUAD_1W) / 2)
-#define DIAB_QUAD_1Y (setpc_y)
-#define DIAB_QUAD_1DY ((DQUAD_ROOM_SIZE - DIAB_QUAD_1H) / 2)
 #define DIAB_QUAD_2W 11
 #define DIAB_QUAD_2H 12
-#define DIAB_QUAD_2X (DMAXX - setpc_x - DQUAD_ROOM_SIZE)
-#define DIAB_QUAD_2DX ((DQUAD_ROOM_SIZE - DIAB_QUAD_2W) / 2)
-#define DIAB_QUAD_2Y DIAB_QUAD_1Y
-#define DIAB_QUAD_2DY ((DQUAD_ROOM_SIZE - DIAB_QUAD_2H) / 2)
 #define DIAB_QUAD_3W 11
 #define DIAB_QUAD_3H 11
-#define DIAB_QUAD_3X DIAB_QUAD_1X
-#define DIAB_QUAD_3DX ((DQUAD_ROOM_SIZE - DIAB_QUAD_3W) / 2)
-#define DIAB_QUAD_3Y (DMAXY - setpc_y - DQUAD_ROOM_SIZE)
-#define DIAB_QUAD_3DY ((DQUAD_ROOM_SIZE - DIAB_QUAD_3H) / 2)
 #define DIAB_QUAD_4W 9
 #define DIAB_QUAD_4H 9
-#define DIAB_QUAD_4X DIAB_QUAD_2X
-#define DIAB_QUAD_4DX ((DQUAD_ROOM_SIZE - DIAB_QUAD_4W) / 2)
-#define DIAB_QUAD_4Y DIAB_QUAD_3Y
-#define DIAB_QUAD_4DY ((DQUAD_ROOM_SIZE - DIAB_QUAD_4H) / 2)
 
 static_assert(DQUAD_ROOM_SIZE <= L4BLOCKX, "Rooms of diablo-quads must fit to the dungeon blocks of DRLG_L4 I.");
 static_assert(DQUAD_ROOM_SIZE <= L4BLOCKY, "Rooms of diablo-quads must fit to the dungeon blocks of DRLG_L4 II.");
@@ -1572,8 +1556,7 @@ static void L4FirstRoom()
 			pSetPieces[0]._spy = y + 1;
 		}
 	} else {
-		int setpc_x = x;
-		int setpc_y = y;
+		int sp1x, sp1y, sp2x, sp2y, sp3x, sp3y, sp4x, sp4y;
 		assert(SwapLE16(*(uint16_t*)&pSetPieces[0]._spData[0]) == DIAB_QUAD_1W);
 		assert(SwapLE16(*(uint16_t*)&pSetPieces[0]._spData[2]) == DIAB_QUAD_1H);
 		assert(SwapLE16(*(uint16_t*)&pSetPieces[1]._spData[0]) == DIAB_QUAD_2W);
@@ -1582,39 +1565,48 @@ static void L4FirstRoom()
 		assert(SwapLE16(*(uint16_t*)&pSetPieces[2]._spData[2]) == DIAB_QUAD_3H);
 		assert(SwapLE16(*(uint16_t*)&pSetPieces[3]._spData[0]) == DIAB_QUAD_4W);
 		assert(SwapLE16(*(uint16_t*)&pSetPieces[3]._spData[2]) == DIAB_QUAD_4H);
-		pSetPieces[0]._spx = DIAB_QUAD_1X;
-		pSetPieces[0]._spy = DIAB_QUAD_1Y;
-		pSetPieces[1]._spx = DIAB_QUAD_2X;
-		pSetPieces[1]._spy = DIAB_QUAD_2Y;
-		pSetPieces[2]._spx = DIAB_QUAD_3X;
-		pSetPieces[2]._spy = DIAB_QUAD_3Y;
-		pSetPieces[3]._spx = DIAB_QUAD_4X;
-		pSetPieces[3]._spy = DIAB_QUAD_4Y;
+		sp1x = x;
+		sp1y = y;
+		sp2x = DMAXX - x - DQUAD_ROOM_SIZE;
+		sp2y = y;
+		sp3x = x;
+		sp3y = DMAXY - y - DQUAD_ROOM_SIZE;
+		sp4x = DMAXX - x - DQUAD_ROOM_SIZE;
+		sp4y = DMAXY - y - DQUAD_ROOM_SIZE;
 
 		int config = random_(0, 8);
 		if (config & 1) {
-			std::swap(pSetPieces[0]._spx, pSetPieces[3]._spx);
-			std::swap(pSetPieces[0]._spy, pSetPieces[3]._spy);
+			std::swap(sp1x, sp4x);
+			std::swap(sp1y, sp4y);
 		}
 		if (config & 2) {
-			std::swap(pSetPieces[0]._spx, pSetPieces[1]._spx);
-			std::swap(pSetPieces[0]._spy, pSetPieces[1]._spy);
-			std::swap(pSetPieces[2]._spx, pSetPieces[3]._spx);
-			std::swap(pSetPieces[2]._spy, pSetPieces[3]._spy);
+			std::swap(sp1x, sp2x);
+			std::swap(sp1y, sp2y);
+			std::swap(sp3x, sp4x);
+			std::swap(sp3y, sp4y);
 		}
 		if (config & 4) {
-			std::swap(pSetPieces[1]._spx, pSetPieces[2]._spx);
-			std::swap(pSetPieces[1]._spy, pSetPieces[2]._spy);
+			std::swap(sp2x, sp3x);
+			std::swap(sp2y, sp3y);
 		}
 
-		pSetPieces[0]._spx += DIAB_QUAD_1DX;
-		pSetPieces[0]._spy += DIAB_QUAD_1DY;
-		pSetPieces[1]._spx += DIAB_QUAD_2DX;
-		pSetPieces[1]._spy += DIAB_QUAD_2DY;
-		pSetPieces[2]._spx += DIAB_QUAD_3DX;
-		pSetPieces[2]._spy += DIAB_QUAD_3DY;
-		pSetPieces[3]._spx += DIAB_QUAD_4DX;
-		pSetPieces[3]._spy += DIAB_QUAD_4DY;
+		sp1x += (DQUAD_ROOM_SIZE - DIAB_QUAD_1W) / 2;
+		sp1y += (DQUAD_ROOM_SIZE - DIAB_QUAD_1H) / 2;
+		sp2x += (DQUAD_ROOM_SIZE - DIAB_QUAD_2W) / 2;
+		sp2y += (DQUAD_ROOM_SIZE - DIAB_QUAD_2H) / 2;
+		sp3x += (DQUAD_ROOM_SIZE - DIAB_QUAD_3W) / 2;
+		sp3y += (DQUAD_ROOM_SIZE - DIAB_QUAD_3H) / 2;
+		sp4x += (DQUAD_ROOM_SIZE - DIAB_QUAD_4W) / 2;
+		sp4y += (DQUAD_ROOM_SIZE - DIAB_QUAD_4H) / 2;
+
+		pSetPieces[0]._spx = sp1x;
+		pSetPieces[0]._spy = sp1y;
+		pSetPieces[1]._spx = sp2x;
+		pSetPieces[1]._spy = sp2y;
+		pSetPieces[2]._spx = sp3x;
+		pSetPieces[2]._spy = sp3y;
+		pSetPieces[3]._spx = sp4x;
+		pSetPieces[3]._spy = sp4y;
 
         dProgressWarn() << QString("Setpiece %1:%2, %3:%4, %5:%6, %7:%8").arg(pSetPieces[0]._spx).arg(pSetPieces[0]._spy).arg(pSetPieces[1]._spx).arg(pSetPieces[1]._spy).arg(pSetPieces[2]._spx).arg(pSetPieces[2]._spy).arg(pSetPieces[3]._spx).arg(pSetPieces[3]._spy);
 	}
