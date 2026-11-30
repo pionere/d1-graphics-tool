@@ -17,6 +17,9 @@ DEVILUTION_BEGIN_NAMESPACE
 #define DEFAULT_MEGATILE_L1 13
 /** The placeholder floor tile. */
 #define PLACEHOLDER_MEGATILE_L1 0xFF
+/** Border to optimize the speed of the dungeon generation. */
+//#define GEN_BORDER 0
+#define GEN_BORDER border
 /** Size of the main chambers in the dungeon. */
 #define CHAMBER_SIZE 10
 /** Size of the additional rooms in the dungeon. */
@@ -1027,13 +1030,13 @@ static int L1DrawRoom(int x, int y, int width, int height)
 static bool L1CheckRoom(int x, int y, int width, int height)
 {
 	int i, j, x2, y2;
-
-	if (x < 0 || y < 0)
+extern int border;
+	if (x < GEN_BORDER || y < GEN_BORDER)
 		return false;
 
 	x2 = x + width;
 	y2 = y + height;
-	if (x2 > DMAXX || y2 > DMAXY)
+	if (x2 > DMAXX - GEN_BORDER || y2 > DMAXY - GEN_BORDER)
 		return false;
 
 	for (j = y; j < y2; j++) {
@@ -1052,12 +1055,12 @@ static bool L1CheckRoom(int x, int y, int width, int height)
 static bool L1CheckVHall(int x, int top, int h)
 {
 	int j = top, bottom;
-
-	//assert((unsigned)x < DMAXX);
-	if (j < 0)
+extern int border;
+	//assert((unsigned)x < DMAXX - GEN_BORDER);
+	if (j < GEN_BORDER)
 		return false;
 	bottom = j + h;
-	if (bottom >= DMAXY)
+	if (bottom >= DMAXY - GEN_BORDER)
 		return false;
 	while (j < bottom && dungeon[x][j] == 0)
 		j++;
@@ -1071,12 +1074,12 @@ static bool L1CheckVHall(int x, int top, int h)
 static bool L1CheckHHall(int y, int left, int w)
 {
 	int i = left, right;
-
-	//assert((unsigned)y < DMAXY);
-	if (i < 0)
+extern int border;
+	//assert((unsigned)y < DMAXY - GEN_BORDER);
+	if (i < GEN_BORDER)
 		return false;
 	right = i + w;
-	if (right >= DMAXX)
+	if (right >= DMAXX - GEN_BORDER)
 		return false;
 	while (i < right && dungeon[i][y] == 0)
 		i++;
@@ -1230,66 +1233,66 @@ extern int border;
 		ChambersMiddle = TRUE;
 	if (ChambersVertical) {
 		// place the main rooms vertically
-		is = CHAMBER_SIZE + 1;
-		ie = 29;
+		is = GEN_BORDER + CHAMBER_SIZE + 1;
+		ie = GEN_BORDER + 29;
 
 		// draw the selected rooms
 		if (ChambersFirst)
-			L1DrawRoom(15 + border, 1 + border, CHAMBER_SIZE, CHAMBER_SIZE);
+			L1DrawRoom(GEN_BORDER + 15, GEN_BORDER + 1, CHAMBER_SIZE, CHAMBER_SIZE);
 		else
-			is = 1 + CHAMBER_SIZE + 4 + CHAMBER_SIZE;
+			is += 4 + CHAMBER_SIZE;
 
 		if (ChambersMiddle)
-			L1DrawRoom(15 + border, 15 + border, CHAMBER_SIZE, CHAMBER_SIZE);
+			L1DrawRoom(GEN_BORDER + 15, GEN_BORDER + 15, CHAMBER_SIZE, CHAMBER_SIZE);
 		if (ChambersLast)
-			L1DrawRoom(15 + border, 29 + border, CHAMBER_SIZE, CHAMBER_SIZE);
+			L1DrawRoom(GEN_BORDER + 15, GEN_BORDER + 29, CHAMBER_SIZE, CHAMBER_SIZE);
 		else
-			ie = 15;
+			ie = GEN_BORDER + 15;
 		// draw a hallway between the rooms
 #ifdef SPACEL
 		if (is < ie) {
 		spaceLeft -= 6 * ((ie - is) - (i == 7 ? CHAMBER_SIZE : 0));
 #endif
-		for (i = is + border; i < ie + border; i++) {
-			dungeon[17 + border][i] = 1;
-			dungeon[18 + border][i] = 1;
-			dungeon[19 + border][i] = 1;
-			dungeon[20 + border][i] = 1;
-			dungeon[21 + border][i] = 1;
-			dungeon[22 + border][i] = 1;
+		for (i = is; i < ie; i++) {
+			dungeon[GEN_BORDER + 17][i] = 1;
+			dungeon[GEN_BORDER + 18][i] = 1;
+			dungeon[GEN_BORDER + 19][i] = 1;
+			dungeon[GEN_BORDER + 20][i] = 1;
+			dungeon[GEN_BORDER + 21][i] = 1;
+			dungeon[GEN_BORDER + 22][i] = 1;
 		}
 #ifdef SPACEL
 		}
 #endif
 	} else {
 		// place the main rooms horizontally
-		is = CHAMBER_SIZE + 1;
-		ie = 29;
+		is = GEN_BORDER + 1 + CHAMBER_SIZE;
+		ie = GEN_BORDER + 29;
 
 		// draw the selected rooms
 		if (ChambersFirst)
-			L1DrawRoom(1 + border, 15 + border, CHAMBER_SIZE, CHAMBER_SIZE);
+			L1DrawRoom(GEN_BORDER + 1, GEN_BORDER + 15, CHAMBER_SIZE, CHAMBER_SIZE);
 		else
-			is = 1 + CHAMBER_SIZE + 4 + CHAMBER_SIZE;
+			is += 4 + CHAMBER_SIZE;
 
 		if (ChambersMiddle)
-			L1DrawRoom(1 + border + CHAMBER_SIZE + 4, 15 + border, CHAMBER_SIZE, CHAMBER_SIZE);
+			L1DrawRoom(GEN_BORDER + 1 + CHAMBER_SIZE + 4, GEN_BORDER + 15, CHAMBER_SIZE, CHAMBER_SIZE);
 		if (ChambersLast)
-			L1DrawRoom(1 + border + CHAMBER_SIZE + 4 + CHAMBER_SIZE + 4, 15 + border, CHAMBER_SIZE, CHAMBER_SIZE);
+			L1DrawRoom(GEN_BORDER + 1 + CHAMBER_SIZE + 4 + CHAMBER_SIZE + 4, GEN_BORDER + 15, CHAMBER_SIZE, CHAMBER_SIZE);
 		else
-			ie = 15;
+			ie = GEN_BORDER + 15;
 		// draw a hallway between the rooms
 #ifdef SPACEL
 		if (is < ie) {
 		spaceLeft -= 6 * ((ie - is) - (i == 7 ? CHAMBER_SIZE : 0));
 #endif
-		for (i = is + border; i < ie + border; i++) {
-			dungeon[i][17 + border] = 1;
-			dungeon[i][18 + border] = 1;
-			dungeon[i][19 + border] = 1;
-			dungeon[i][20 + border] = 1;
-			dungeon[i][21 + border] = 1;
-			dungeon[i][22 + border] = 1;
+		for (i = is; i < ie; i++) {
+			dungeon[i][GEN_BORDER + 17] = 1;
+			dungeon[i][GEN_BORDER + 18] = 1;
+			dungeon[i][GEN_BORDER + 19] = 1;
+			dungeon[i][GEN_BORDER + 20] = 1;
+			dungeon[i][GEN_BORDER + 21] = 1;
+			dungeon[i][GEN_BORDER + 22] = 1;
 		}
 #ifdef SPACEL
 		}
@@ -2867,19 +2870,19 @@ static void DRLG_L1()
 		areaidx = 1;
 	}
 
-    extern int counter1, counter2, border;
+    extern int counter1, counter2;
 	while (true) {
         counter2++;
 		do {
             counter1++;
 			memset(dungeon, 0, sizeof(dungeon));
             // add border based on areaidx
-            DRLG_AddBorder(border, 1);
+            // DRLG_AddBorder(border, 1);
 #ifdef SPACEL
 			spaceLeft = arealimits[areaidx];
 #endif
 			DRLG_L1CreateDungeon();
-            DRLG_AddBorder(border, 0);
+            // DRLG_AddBorder(border, 0);
 #ifdef SPACEL
 			i = arealimits[areaidx] - spaceLeft;
 //            if (i + spaceLeft != arealimits[areaidx]) {
