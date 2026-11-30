@@ -325,6 +325,7 @@ private slots:
     void on_actionDisplay_Colors_triggered();
     void on_actionRemap_Colors_triggered();
     void on_actionSmack_Colors_triggered();
+    void on_actionMergeTrns_Colors_triggered();
     void on_actionGenTrns_Colors_triggered();
     void on_actionLoadTrns_Colors_triggered();
     void on_actionSaveTrns_Colors_triggered();

@@ -325,6 +325,7 @@
     <addaction name="actionDisplay_Colors"/>
     <addaction name="actionRemap_Colors"/>
     <addaction name="actionSmack_Colors"/>
+    <addaction name="actionMergeTrns_Colors"/>
    </widget>
    <widget class="QMenu" name="menuColumns">
     <property name="title">
@@ -1402,6 +1403,14 @@
    </property>
    <property name="toolTip">
     <string>Ensure the palette colors are SMK compliant</string>
+   </property>
+  </action>
+  <action name="actionMergeTrns_Colors">
+   <property name="text">
+    <string>Merge Translations</string>
+   </property>
+   <property name="toolTip">
+    <string>Merge the current unique and base translations</string>
    </property>
   </action>
   <action name="actionGenTrns_Colors">
