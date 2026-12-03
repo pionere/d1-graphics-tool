@@ -449,7 +449,7 @@ void D1Dun::initVectors(int dunWidth, int dunHeight)
     subtilesZOrder.resize(dunHeight * TILE_HEIGHT);
     for (int i = 0; i < dunHeight * TILE_HEIGHT; i++) {
         subtilesZOrder[i].resize(dunWidth * TILE_WIDTH);
-    }    
+    }
     tileProtections.resize(dunHeight);
     for (int i = 0; i < dunHeight; i++) {
         tileProtections[i].resize(dunWidth);
@@ -2099,7 +2099,7 @@ void D1Dun::drawRowFrom(int dunCursorX, int dunCursorY, int layer, QPainter &dun
 {
     while (dunCursorX < this->width && dunCursorY >= 0) {
         int len = 1;
-        if (layer == 2) {
+        /*if (layer == 2) {
             unsigned zorder = this->subtilesZOrder[dunCursorY][dunCursorX];
             while (true) {
                 if (dunCursorX + len == this->width) {
@@ -2112,10 +2112,9 @@ void D1Dun::drawRowFrom(int dunCursorX, int dunCursorY, int layer, QPainter &dun
                     break;
                 len++;
             }
-        }
+        }*/
         len--;
         for (int k = len; k >= 0; k--) {
-            drawCursorX += cellWidth;
             if (layer == 1) {
                 this->drawFloor(dunPainter, cellWidth, drawCursorX, drawCursorY, dunCursorX, dunCursorY, params);
             } else if (layer == 2) {
@@ -2123,6 +2122,7 @@ void D1Dun::drawRowFrom(int dunCursorX, int dunCursorY, int layer, QPainter &dun
             } else { // if (layer == 3) {
                 this->drawMeta(dunPainter, cellWidth, drawCursorX, drawCursorY, dunCursorX, dunCursorY, params);
             }
+            drawCursorX += cellWidth;
         }
         len++;
         dunCursorY -= len;
@@ -2211,7 +2211,7 @@ QImage D1Dun::getImage(const DunDrawParam &params)
     InitAutomapScale(subtileWidth);
     if (this->zOrderDirty) {
         this->zOrderDirty = false;
-        this->InitSubtileZOrder();
+        // this->InitSubtileZOrder();
     }
 
     QImage dungeon = QImage(maxDunSize * cellWidth,
@@ -2348,7 +2348,7 @@ bool D1Dun::setWidth(int newWidth, bool force)
     }
     for (std::vector<int> &subtilesRow : this->subtilesZOrder) {
         subtilesRow.resize(newWidth);
-    }    
+    }
     for (std::vector<Qt::CheckState> &tileProtectionsRow : this->tileProtections) {
         tileProtectionsRow.resize(newWidth / TILE_WIDTH);
     }
