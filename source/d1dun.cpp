@@ -1817,7 +1817,7 @@ void D1Dun::InitSubtileZOrder()
 {
     int x, y, sx, sy, i;
     if (this->width > 128 || this->height > 128) {
-        dProgressWarn << QApplication::tr("Higher bits of the zOrder might overflow.");
+        dProgressWarn() << QApplication::tr("Higher bits of the zOrder might overflow.");
     }
     // calculate base zorder
     for (x = 0; x < this->width; x++) {
