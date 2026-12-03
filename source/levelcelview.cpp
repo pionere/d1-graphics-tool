@@ -3192,7 +3192,7 @@ bool LevelCelView::reuseSubtiles()
     std::map<unsigned, unsigned> removedIndices;
     bool result = this->tileset->reuseSubtiles(removedIndices);
     if (this->dun != nullptr) {
-        this->dun->subtilesRemapped(removedIndices);
+        this->dun->subtilesRemoved(removedIndices);
     }
 
     // update subtile index if necessary

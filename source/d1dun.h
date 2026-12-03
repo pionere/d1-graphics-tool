@@ -289,6 +289,7 @@ public:
     void subtileInserted(unsigned subtileIndex);
     void tileInserted(unsigned tileIndex);
     void subtileRemoved(unsigned subtileIndex);
+    void subtilesRemoved(const std::map<unsigned, unsigned> &remap);
     void tileRemoved(unsigned tileIndex);
     void subtilesSwapped(unsigned subtileIndex0, unsigned subtileIndex1);
     void tilesSwapped(unsigned tileIndex0, unsigned tileIndex1);
@@ -343,6 +344,7 @@ private:
     void loadItem(int itemIndex);
     void loadMissile(int itemIndex);
     void updateSubtiles(int tilePosX, int tilePosY, int tileRef);
+    bool changeSubtileAt(int posx, int posy, int subtileRef);
     bool changeTileAt(int tilePosX, int tilePosY, int tileRef);
     bool changeObjectAt(int posx, int posy, int objectIndex);
     bool changeMonsterAt(int posx, int posy, int monsterIndex, bool isUnique);
@@ -355,6 +357,11 @@ private:
     static bool setMapObject(MapObject &dstObj, int objectIndex);
     static bool setMapMissile(MapMissile &dstMis, int misType);
 
+    bool microColumnEmpty(int pn, int column) const;
+    bool subtileFloorLeft(int pn) const;
+    bool subtileFloorRight(int pn) const;
+    void InitSubtileZOrder();
+
 private:
     D1DUN_TYPE type = D1DUN_TYPE::NORMAL;
     QString dunFilePath;
@@ -365,11 +372,13 @@ private:
     D1Sla *sla;
     D1Gfx *cls;
     bool modified;
+    bool zOrderDirty = false;
     uint8_t numLayers;
     int width;
     int height;
     std::vector<std::vector<int>> tiles;
     std::vector<std::vector<int>> subtiles;
+    std::vector<std::vector<int>> subtilesZOrder;
     std::vector<std::vector<Qt::CheckState>> tileProtections;
     std::vector<std::vector<int>> subtileProtections;
     std::vector<std::vector<int>> items;

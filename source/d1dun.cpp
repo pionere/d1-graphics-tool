@@ -446,6 +446,10 @@ void D1Dun::initVectors(int dunWidth, int dunHeight)
     for (int i = 0; i < dunHeight * TILE_HEIGHT; i++) {
         subtiles[i].resize(dunWidth * TILE_WIDTH);
     }
+    subtilesZOrder.resize(dunHeight * TILE_HEIGHT);
+    for (int i = 0; i < dunHeight * TILE_HEIGHT; i++) {
+        subtilesZOrder[i].resize(dunWidth * TILE_WIDTH);
+    }    
     tileProtections.resize(dunHeight);
     for (int i = 0; i < dunHeight; i++) {
         tileProtections[i].resize(dunWidth);
@@ -640,6 +644,7 @@ bool D1Dun::load(const QString &filePath, const OpenAsParam &params)
     this->height = dunHeight * TILE_HEIGHT;
     this->dunFilePath = filePath;
     this->modified = changed;
+    this->zOrderDirty = true;
     this->numLayers = numLayers;
     this->defaultTile = UNDEF_TILE;
     return true;
@@ -1765,6 +1770,142 @@ static void InitAutomapScale(int subtileWidth)
     AmLine16 = AmLine32 >> 1;
 }
 
+bool D1Dun::microColumnEmpty(int pn, int column) const
+{
+    unsigned levelCelBlock;
+    std::vector<unsigned> frameRefs = this->min->getFrameReferences(pn - 1);
+    const unsigned assetMpl = this->min->getSubtileWidth() / 2u;
+    for (unsigned i = column * assetMpl * assetMpl; i < frameRefs.size(); ) {
+        for (unsigned k = 0; k < assetMpl; k++) {
+            levelCelBlock = frameRefs[i + k];
+            if (levelCelBlock != 0) {
+                return false;
+            }
+        }
+        i += 2 * assetMpl;
+    }
+    return true;
+}
+
+bool D1Dun::subtileFloorLeft(int pn) const
+{
+    if (pn <= 0) // 0 || UNDEF_SUBTILE
+        return false;
+    if (this->sla->getRenderProperties(pn) & TMIF_LEFT_REDRAW)
+        return false;
+    if (this->sla->getSubProperties(pn) & PSF_BLOCK_MISSILE)
+        return false;
+    if ((this->sla->getSpecProperty(pn) | this->sla->getTrapProperty(pn)) & PST_SPEC_TYPE)
+        return false;
+    return microColumnEmpty(pn, 2);
+}
+
+bool D1Dun::subtileFloorRight(int pn) const
+{
+    if (pn <= 0) // 0 || UNDEF_SUBTILE
+        return false;
+    if (this->sla->getRenderProperties(pn) & TMIF_RIGHT_REDRAW)
+        return false;
+    if (this->sla->getSubProperties(pn) & PSF_BLOCK_MISSILE)
+        return false;
+    if ((this->sla->getSpecProperty(pn) | this->sla->getTrapProperty(pn)) & PST_SPEC_TYPE)
+        return false;
+    return microColumnEmpty(pn, 3);
+}
+// keep in sync with DRLG_InitSubtileZOrder
+void D1Dun::InitSubtileZOrder()
+{
+    int x, y, sx, sy, i;
+    if (this->width > 128 || this->height > 128) {
+        dProgressWarn << QApplication::tr("Higher bits of the zOrder might overflow.");
+    }
+    // calculate base zorder
+    for (x = 0; x < this->width; x++) {
+        for (y = 0; y < this->height; y++) {
+            sx = x - y;
+            sy = x + y;
+            // static_assert(this->width <= 128 && this->height <= 128, "Higher bits of the zOrder might overflow.");
+            sx ^= 128;
+            sx &= 0xFF;
+            // assert(sy <= 0xFF);
+            this->subtilesZOrder[x][y] = (sx << 0) | (sy << 8);
+        }
+    }
+    if (this->levelType == DTYPE_TOWN)
+        return;
+    // adjust zorder for better visual
+    constexpr int DBORDER = 1; // DBORDERX >= DBORDERY ? DBORDERX : DBORDERY;
+    for (i = 0; i < this->width + this->height - 1 - 4 * DBORDER; i++) {
+        y = i + DBORDER;
+        x = DBORDER;
+        if (y > this->height - DBORDER - 1) {
+            x += y - (this->height - DBORDER - 1);
+            y = this->height - DBORDER - 1;
+        }
+next:
+        sx = x;
+        sy = y;
+        int state = 0;
+        int ex = x, ey = y;
+
+        while (true) {
+            int pn = this->getSubtileAt(x, y);
+            if (pn <= 0) {
+                break; // 0 || UNDEF_SUBTILE
+            }
+            // if (!subtileFloor(pn)) {
+            if (this->sla->getSubProperties(pn) & PSF_BLOCK_MISSILE) {
+                break;
+            }
+
+            bool needSwap = false;
+            if (state >= 0) {
+                // assert(y + 1 < this->height && x > 0);
+                if (!subtileFloorLeft(this->getSubtileAt(x + 0, y + 1)) && !subtileFloorRight(this->getSubtileAt(x - 1, y + 1))) {
+                    if (x - 1 < sx) {
+                        sx = x - 1;
+                        sy = y + 1;
+                    }
+                    ex = x;
+                    ey = y;
+                    needSwap = true;
+                    state = -1;
+                }
+            }
+            if (state <= 0) {
+                // assert(x + 1 < this->width && y > 0);
+                if (subtileFloorLeft(this->getSubtileAt(x + 1, y + 0)) && !subtileFloorRight(this->getSubtileAt(x + 0, y - 1)) && !subtileFloorLeft(this->getSubtileAt(x + 1, y - 1))) {
+                    ex = x + 1;
+                    ey = y - 1;
+                    needSwap = true;
+                    state = 1;
+                }
+            }
+            if (!needSwap) {
+                break;
+            }
+            x += 2;
+            y -= 2;
+        }
+
+        x = ex;
+        y = ey;
+        while (ex > sx) {
+            std::swap(this->subtilesZOrder[sx][sy], this->subtilesZOrder[ex][ey]);
+            sx += 1;
+            sy -= 1;
+            ex -= 1;
+            ey += 1;
+        }
+
+        x += 1;
+        y -= 1;
+        if (y >= 0 && x < this->width)
+        // if (y >= DBORDERY && x < this->width - DBORDERX)
+            goto next;
+    }
+}
+
 void D1Dun::DrawPixel(int sx, int sy, uint8_t color)
 {
     QColor col = QColor(DunPal->getColor(color));
@@ -2088,11 +2229,15 @@ QImage D1Dun::getImage(const DunDrawParam &params)
     unsigned cellWidth = subtileWidth;
     unsigned cellHeight = cellWidth / 2;
 
+    InitAutomapScale(subtileWidth);
+    if (this->zOrderDirty) {
+        this->zOrderDirty = false;
+        this->InitSubtileZOrder();
+    }
+
     QImage dungeon = QImage(maxDunSize * cellWidth,
         (maxDunSize - 1) * cellHeight + subtileHeight, QImage::Format_ARGB32_Premultiplied); // QImage::Format_ARGB32
     dungeon.fill(Qt::transparent);
-
-    InitAutomapScale(subtileWidth);
 
     QPainter dunPainter(&dungeon);
     dunPainter.setPen(QColor(Config::getPaletteUndefinedColor()));
@@ -2222,6 +2367,9 @@ bool D1Dun::setWidth(int newWidth, bool force)
     for (std::vector<int> &subtilesRow : this->subtiles) {
         subtilesRow.resize(newWidth);
     }
+    for (std::vector<int> &subtilesRow : this->subtilesZOrder) {
+        subtilesRow.resize(newWidth);
+    }    
     for (std::vector<Qt::CheckState> &tileProtectionsRow : this->tileProtections) {
         tileProtectionsRow.resize(newWidth / TILE_WIDTH);
     }
@@ -2293,6 +2441,7 @@ bool D1Dun::setHeight(int newHeight, bool force)
     // resize the dungeon
     this->tiles.resize(newHeight / TILE_HEIGHT);
     this->subtiles.resize(newHeight);
+    this->subtilesZOrder.resize(newHeight);
     this->tileProtections.resize(newHeight / TILE_HEIGHT);
     this->subtileProtections.resize(newHeight);
     this->items.resize(newHeight);
@@ -2303,6 +2452,7 @@ bool D1Dun::setHeight(int newHeight, bool force)
     for (int y = prevHeight; y < newHeight; y++) {
         this->tiles[y / TILE_HEIGHT].resize(width / TILE_WIDTH);
         this->subtiles[y].resize(width);
+        this->subtilesZOrder[y].resize(width);
         this->tileProtections[y / TILE_HEIGHT].resize(width / TILE_WIDTH);
         this->subtileProtections[y].resize(width);
         this->items[y].resize(width);
@@ -2353,10 +2503,9 @@ bool D1Dun::setSubtileAt(int posx, int posy, int subtileRef)
     if (subtileRef < 0) {
         subtileRef = UNDEF_SUBTILE;
     }
-    if (this->subtiles[posy][posx] == subtileRef) {
+    if (!this->changeSubtileAt(posx, posy, subtileRef)) {
         return false;
     }
-    this->subtiles[posy][posx] = subtileRef;
     // update tile value
     int tilePosX = posx / TILE_WIDTH;
     int tilePosY = posy / TILE_HEIGHT;
@@ -2502,14 +2651,16 @@ void D1Dun::subtileInserted(unsigned subtileIndex)
     for (int y = 0; y < this->height; y++) {
         for (int x = 0; x < this->width; x++) {
             int currSubtileRef = this->subtiles[y][x];
-            if (currSubtileRef >= subtileRef) {
-                this->subtiles[y][x] = currSubtileRef + 1;
-            } else {
-                continue;
-            }
-            if (this->type == D1DUN_TYPE::RAW) {
-                this->modified = true;
-            }
+            if (currSubtileRef < subtileRef) continue;
+            this->changeSubtileAt(x, y, currSubtileRef + 1);
+            //if (currSubtileRef >= subtileRef) {
+            //    this->subtiles[y][x] = currSubtileRef + 1;
+            //} else {
+            //    continue;
+            //}
+            //if (this->type == D1DUN_TYPE::RAW) {
+            //    this->modified = true;
+            //}
         }
     }
 }
@@ -2538,18 +2689,32 @@ void D1Dun::subtileRemoved(unsigned subtileIndex)
     for (int y = 0; y < this->height; y++) {
         for (int x = 0; x < this->width; x++) {
             int currSubtileRef = this->subtiles[y][x];
+            if (currSubtileRef < subtileRef) continue;
             if (currSubtileRef == subtileRef) {
                 dProgressWarn() << QApplication::tr("Subtile %1 was used at %2:%3.").arg(currSubtileRef).arg(x).arg(y);
-                this->subtiles[y][x] = UNDEF_SUBTILE;
-            } else if (currSubtileRef > subtileRef) {
-                this->subtiles[y][x] = currSubtileRef - 1;
-            } else {
-                continue;
+                currSubtileRef = UNDEF_SUBTILE + 1;
             }
-            if (this->type == D1DUN_TYPE::RAW) {
-                this->modified = true;
-            }
+            this->changeSubtileAt(x, y, currSubtileRef - 1);
+            //if (currSubtileRef == subtileRef) {
+            //    dProgressWarn() << QApplication::tr("Subtile %1 was used at %2:%3.").arg(currSubtileRef).arg(x).arg(y);
+            //    this->subtiles[y][x] = UNDEF_SUBTILE;
+            //} else if (currSubtileRef > subtileRef) {
+            //    this->subtiles[y][x] = currSubtileRef - 1;
+            //} else {
+            //    continue;
+            //}
+            //if (this->type == D1DUN_TYPE::RAW) {
+            //    this->modified = true;
+            //}
         }
+    }
+}
+
+void D1Dun::subtilesRemoved(const std::map<unsigned, unsigned> &remap)
+{
+    this->subtilesRemapped(remap);
+    for (auto it = remap.rbegin(); it != remap.rend().it++) {
+        this->subtileRemoved(it->first);
     }
 }
 
@@ -2645,13 +2810,14 @@ void D1Dun::subtilesRemapped(const std::map<unsigned, unsigned> &remap)
             }
             unsigned subtileIndex = subtileRef - 1;
             auto it = remap.find(subtileIndex);
-            if (it == remap.end() || it->second == subtileIndex) {
+            if (it == remap.end()) { // || it->second == subtileIndex) {
                 continue;
             }
-            this->subtiles[y][x] = it->second;
-            if (this->type == D1DUN_TYPE::RAW) {
-                this->modified = true;
-            }
+            this->changeSubtileAt(x, y, it->second + 1);
+//            this->subtiles[y][x] = it->second;
+//            if (this->type == D1DUN_TYPE::RAW) {
+//                this->modified = true;
+//            }
         }
     }
 }
@@ -3274,10 +3440,11 @@ void D1Dun::updateSubtiles(int tilePosX, int tilePosY, int tileRef)
         for (int x = 0; x < TILE_WIDTH; x++) {
             int dunx = posx + x;
             int duny = posy + y;
-            this->subtiles[duny][dunx] = subs[y * TILE_WIDTH + x];
-            if (this->type == D1DUN_TYPE::RAW) {
-                this->modified = true;
-            }
+            this->changeSubtileAt(dunx, duny, subs[y * TILE_WIDTH + x]);
+//            this->subtiles[duny][dunx] = subs[y * TILE_WIDTH + x];
+//            if (this->type == D1DUN_TYPE::RAW) {
+//                this->modified = true;
+//            }
         }
     }
 }
@@ -3474,7 +3641,7 @@ void D1Dun::checkItems() const
                 result = true;
             } else {
                 quint8 solFlags = this->sla->getSubProperties(subtileRef - 1);
-                if (solFlags & ((1 << 0) | (1 << 2))) {
+                if (solFlags & (PSF_BLOCK_PATH | PSF_BLOCK_MISSILE)) {
                     dProgressErr() << tr("'%1' at %2:%3 is on a subtile which is not accessible (solid or missile blocker).").arg(itemName).arg(x).arg(y);
                     result = true;
                 }
@@ -3518,7 +3685,7 @@ void D1Dun::checkMonsters() const
                 result = true;
             } else {
                 quint8 solFlags = this->sla->getSubProperties(subtileRef - 1);
-                if (solFlags & ((1 << 0) | (1 << 2))) {
+                if (solFlags & (PSF_BLOCK_PATH | PSF_BLOCK_MISSILE)) {
                     dProgressErr() << tr("'%1' at %2:%3 is on a subtile which is not accessible (solid or missile blocker).").arg(monsterName).arg(x).arg(y);
                     result = true;
                 }
@@ -3892,6 +4059,7 @@ bool D1Dun::resetSubtiles()
                             dProgress() << tr("Subtile%1 at %2:%3 was replaced with %4.").arg(currSubtileRef).arg(dunx).arg(duny).arg(newSubtileRef);
                         }
                         this->subtiles[duny][dunx] = newSubtileRef;
+                        this->zOrderDirty = true;
                         result = true;
                     }
                 }
@@ -3939,7 +4107,7 @@ void D1Dun::refreshSubtiles()
                 for (int x = 0; x < TILE_WIDTH; x++) {
                     int dunx = posx + x;
                     int duny = posy + y;
-                    this->subtiles[duny][dunx] = subs[y * TILE_WIDTH + x];
+                    this->changeSubtileAt(dunx, duny, subs[y * TILE_WIDTH + x]);
                 }
             }
         }
@@ -4080,6 +4248,7 @@ void D1Dun::insertTileRow(int posy)
     for (int i = 0; i < TILE_HEIGHT; i++) {
         this->subtileProtections.insert(this->subtileProtections.begin() + TILE_HEIGHT * tilePosY, std::vector<int>(this->width));
         this->subtiles.insert(this->subtiles.begin() + TILE_HEIGHT * tilePosY, std::vector<int>(this->width));
+        this->subtilesZOrder.insert(this->subtilesZOrder.begin() + TILE_HEIGHT * tilePosY, std::vector<int>(this->width));
         this->items.insert(this->items.begin() + TILE_HEIGHT * tilePosY, std::vector<int>(this->width));
         this->monsters.insert(this->monsters.begin() + TILE_HEIGHT * tilePosY, std::vector<MapMonster>(this->width));
         this->objects.insert(this->objects.begin() + TILE_HEIGHT * tilePosY, std::vector<MapObject>(this->width));
@@ -4108,6 +4277,9 @@ void D1Dun::insertTileColumn(int posx)
     }
     for (int i = 0; i < TILE_WIDTH; i++) {
         for (std::vector<int> &subtilesRow : this->subtiles) {
+            subtilesRow.insert(subtilesRow.begin() + TILE_WIDTH * tilePosX, 0);
+        }
+        for (std::vector<int> &subtilesRow : this->subtilesZOrder) {
             subtilesRow.insert(subtilesRow.begin() + TILE_WIDTH * tilePosX, 0);
         }
         for (std::vector<int> &subtileProtectionsRow : this->subtileProtections) {
@@ -4148,6 +4320,7 @@ void D1Dun::removeTileRow(int posy)
     for (int i = 0; i < TILE_HEIGHT; i++) {
         this->subtileProtections.erase(this->subtileProtections.begin() + TILE_WIDTH * tilePosY);
         this->subtiles.erase(this->subtiles.begin() + TILE_WIDTH * tilePosY);
+        this->subtilesZOrder.erase(this->subtilesZOrder.begin() + TILE_WIDTH * tilePosY);
         this->items.erase(this->items.begin() + TILE_WIDTH * tilePosY);
         this->monsters.erase(this->monsters.begin() + TILE_WIDTH * tilePosY);
         this->objects.erase(this->objects.begin() + TILE_WIDTH * tilePosY);
@@ -4172,6 +4345,9 @@ void D1Dun::removeTileColumn(int posx)
     }
     for (int i = 0; i < TILE_WIDTH; i++) {
         for (std::vector<int> &subtilesRow : this->subtiles) {
+            subtilesRow.erase(subtilesRow.begin() + TILE_WIDTH * tilePosX);
+        }
+        for (std::vector<int> &subtilesRow : this->subtilesZOrder) {
             subtilesRow.erase(subtilesRow.begin() + TILE_WIDTH * tilePosX);
         }
         for (std::vector<int> &subtileProtectionsRow : this->subtileProtections) {
@@ -4235,6 +4411,18 @@ bool D1Dun::setMapMissile(MapMissile &dstMis, int misType)
     dstMis.miy = 0;
     dstMis.miPreFlag = false;
     return true;
+}
+
+bool D1Dun::changeSubtileAt(int posx, int posy, int subtileRef)
+{
+    if (this->subtiles[posy][posx] == subtileRef) {
+        return false;
+    }
+    this->subtiles[posy][posx] = subtileRef;
+    this->zOrderDirty = true;
+    if (this->type == D1DUN_TYPE::RAW) {
+        this->modified = true;
+    }
 }
 
 bool D1Dun::changeTileAt(int tilePosX, int tilePosY, int tileRef)

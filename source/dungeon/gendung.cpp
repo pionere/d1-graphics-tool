@@ -1378,19 +1378,15 @@ static bool microColumnEmpty(int pn, int column)
 {
 	uint16_t levelCelBlock;
 	uint16_t* pMap;
-	pMap = &pSubtiles[pn * rowLen + column];
-	for (int i = column; i < MicroTileLen; ) {
-		for (int j = 0; j < ASSET_MPL; j++) {
-			for (int k = 0; k < ASSET_MPL; k++) {
-				levelCelBlock = pMap[k + j * ASSET_MPL * 2];
-				if (levelCelBlock != 0) {
-					return false;
-				}
+	pMap = &pSubtiles[pn * rowLen];
+	for (int i = column * ASSET_MPL * ASSET_MPL; i < MicroTileLen; ) {
+		for (int k = 0; k < ASSET_MPL; k++) {
+			levelCelBlock = pMap[i + k];
+			if (levelCelBlock != 0) {
+				return false;
 			}
-			pMap++;
 		}
-        i += TILE_WIDTH / MICRO_WIDTH;
-		pMap += ASSET_MPL;
+		i += 2 * ASSET_MPL;
 	}
 	return true;
 }
