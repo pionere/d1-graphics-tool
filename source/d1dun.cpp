@@ -2211,7 +2211,7 @@ QImage D1Dun::getImage(const DunDrawParam &params)
     InitAutomapScale(subtileWidth);
     if (this->zOrderDirty) {
         this->zOrderDirty = false;
-        // this->InitSubtileZOrder();
+        this->InitSubtileZOrder();
     }
 
     QImage dungeon = QImage(maxDunSize * cellWidth,
