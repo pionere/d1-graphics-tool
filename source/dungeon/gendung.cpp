@@ -119,7 +119,7 @@ void InitLvlDungeon()
 {
 	size_t dwSubtiles;
 	BYTE* pTmp;
-	uint16_t blocks, *minFile, *pSubtile, *pPTmp;
+//	uint16_t blocks, *minFile, *pSubtile, *pPTmp;
 	const LevelData* lds = &AllLevels[currLvl._dLevelNum];
 	const LevelFileData* lfd = &levelfiledata[lds->dfindex];
 

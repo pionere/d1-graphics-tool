@@ -1944,6 +1944,9 @@ next:
         int ex = x, ey = y;
 
         while (true) {
+            if (x < 0 || x >= this->width || y < 0 || y >= this->height) {
+                break;
+            }
             int pn = this->getSubtileAt(x, y);
             if (pn <= 0) {
                 break; // 0 || UNDEF_SUBTILE
@@ -1955,7 +1958,7 @@ next:
             }
 
             bool needSwap = false;
-            if (state >= 0) {
+            if (state >= 0 && x > 0 && y + 1 < this->height) {
                 // assert(y + 1 < this->height && x > 0);
                 if (!subtileFloorLeft(this->getSubtileAt(x + 0, y + 1)) && !subtileFloorRight(this->getSubtileAt(x - 1, y + 1))) {
                     if (x - 1 < sx) {
@@ -1968,7 +1971,7 @@ next:
                     state = -1;
                 }
             }
-            if (state <= 0) {
+            if (state <= 0 && x + 1 < this->width && y > 0) {
                 // assert(x + 1 < this->width && y > 0);
                 if (subtileFloorLeft(this->getSubtileAt(x + 1, y + 0)) && !subtileFloorRight(this->getSubtileAt(x + 0, y - 1)) && !subtileFloorLeft(this->getSubtileAt(x + 1, y - 1))) {
                     ex = x + 1;
