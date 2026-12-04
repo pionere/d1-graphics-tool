@@ -1937,7 +1937,7 @@ void D1Dun::InitSubtileZOrder()
             x += y - (this->height - DBORDER - 1);
             y = this->height - DBORDER - 1;
         }
-        LogErrorF("checking %d:%d", x, y);
+        // LogErrorF("checking %d:%d", x, y);
 next:
         sx = x;
         sy = y;
@@ -1986,13 +1986,13 @@ next:
             }
             x += 2;
             y -= 2;
-            LogErrorF("testing %d:%d", x, y);
+            // LogErrorF("testing %d:%d", x, y);
         }
 
         x = ex;
         y = ey;
         while (ex > sx) {
-            LogErrorF("swapping %d:%d and %d:%d", sx, sy, ex, ey);
+            // LogErrorF("swapping %d:%d and %d:%d", sx, sy, ex, ey);
             std::swap(this->subtilesZOrder[sy][sx], this->subtilesZOrder[ey][ex]);
             sx += 1;
             sy -= 1;
@@ -2002,13 +2002,11 @@ next:
 
         x += 1;
         y -= 1;
-        if (y >= 0 && x < this->width) {
+        if (y >= 0 && x < this->width)
         // if (y >= DBORDERY && x < this->width - DBORDERX)
-            LogErrorF("next %d:%d", x, y);
             goto next;
-        }
     }
-    LogErrorF("InitSubtileZOrder done");
+    // LogErrorF("InitSubtileZOrder done");
 }
 
 void D1Dun::DrawPixel(int sx, int sy, uint8_t color)
@@ -2309,6 +2307,7 @@ static void scene_addDeadMonsterEntry(const MapMonster &mon, POS32 mpos, BYTE bF
 
 void D1Dun::drawRowFrom(int dunCursorX, int dunCursorY, int layer, QPainter &dunPainter, unsigned cellWidth, int drawCursorX, int drawCursorY, const DunDrawParam &params, std::vector<SceneEntry> &scene)
 {
+    // LogErrorF("drawRowFrom %d:%d", dunCursorX, dunCursorY);
     while (dunCursorX < this->width && dunCursorY >= 0) {
         int len = 1;
         /*if (layer == 2) {
@@ -2332,6 +2331,7 @@ void D1Dun::drawRowFrom(int dunCursorX, int dunCursorY, int layer, QPainter &dun
 
         drawCursorX += cellWidth * len;
         for (int k = len; k >= 0; k--) {
+            // LogErrorF("drawRowFrom %d . %d:%d", k, dunCursorX, dunCursorY);
             if (layer == 1) {
                 this->drawFloor(dunPainter, cellWidth, drawCursorX, drawCursorY, dunCursorX, dunCursorY, params);
             } else if (layer == 2) {
@@ -2345,7 +2345,7 @@ void D1Dun::drawRowFrom(int dunCursorX, int dunCursorY, int layer, QPainter &dun
 
             drawCursorX -= cellWidth;
         }
-        len++;
+        len += 2;
         dunCursorY -= len;
         dunCursorX += len;
 
@@ -2422,6 +2422,7 @@ void D1Dun::drawLayer(QPainter &dunPainter, const DunDrawParam &params, int laye
     }
 
     if (layer == 2) {
+        // LogErrorF("drawLayer 2 start");
         int numCells = 0;
         // add CORK to simplify the insertion
         SceneEntry cork;
