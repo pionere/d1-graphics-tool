@@ -1346,10 +1346,32 @@
            <widget class="QCheckBox" name="dungeonObjectAddButton"/>
           </item-->
           <item row="1" column="4">
-           <widget class="QCheckBox" name="dungeonObjectPreCheckBox">
-            <property name="toolTip">
-             <string>Current object at the selected position is on the floor</string>
-            </property>
+           <widget class="QCheckBox" name="dungeonObjectPreComboBox">
+            <item>
+             <property name="text">
+              <string>-</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>F</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>N</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>NN</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>NE</string>
+             </property>
+            </item>
            </widget>
           </item>
           <item row="1" column="5">

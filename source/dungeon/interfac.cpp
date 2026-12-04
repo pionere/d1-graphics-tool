@@ -343,7 +343,7 @@ static void EnterLevel(int lvl, int seed)
 static void ResetGameLevel(D1Dun *dun, const DecorateDunParam &params)
 {
     const MapMonster noMon = { { 0, false }, 0, 0, 0, 0 };
-    const MapObject noObj = { 0, 0 };
+    const MapObject noObj = { 0, 0, 0, OPR_NORMAL };
     const MapMissile noMis = { 0, 0, 0, 0, 0 };
     for (int y = 0; y < dun->getHeight(); y++) {
         for (int x = 0; x < dun->getWidth(); x++) {
@@ -547,7 +547,7 @@ static void StoreDungeon(D1Dun *dun)
             dun->setRoomAt(baseX + x, baseY + y, dTransVal[DBORDERX + x][DBORDERY + y]);
             // TODO: dun->setMonsterAt(baseX + x, baseY + y, dMonster[DBORDERX + x][DBORDERY + y], 0, 0);
             dun->setItemAt(x, y, 0);
-            const MapObject obj = { 0, 0, 0, false };
+            const MapObject obj = { 0, 0, 0, OPR_NORMAL };
             dun->setObjectAt(x, y, obj);
         }
     }
@@ -558,7 +558,7 @@ static void StoreDungeon(D1Dun *dun)
     }
     for (int i = 0; i < numobjects; i++) {
         int objIdx = i + 1;
-        MapObject obj = { 0, 0, 0, false };
+        MapObject obj = { 0, 0, 0, OPR_NORMAL };
         const ObjectStruct* os = &objects[i];
         GetObjectStr(objIdx - 1);
         obj.oPreFlag = os->_oPreFlag;
@@ -723,7 +723,7 @@ void EnterGameLevel(D1Dun *dun, D1Tileset *tileset, LevelCelView *view, const Ge
     for (int y = 0; y < MAXDUNY; y++) {
         for (int x = 0; x < MAXDUNX; x++) {
             dun->setItemAt(x, y, 0);
-            MapObject obj = { 0, 0, 0, false };
+            MapObject obj = { 0, 0, 0, OPR_NORMAL };
             dun->setObjectAt(x, y, obj);
         }
     }
@@ -743,7 +743,7 @@ void EnterGameLevel(D1Dun *dun, D1Tileset *tileset, LevelCelView *view, const Ge
     }
     for (int i = 0; i < numobjects; i++) {
         int objIdx = i + 1;
-        MapObject obj = { 0, 0, 0, false };
+        MapObject obj = { 0, 0, 0, OPR_NORMAL };
         const ObjectStruct* os = &objects[i];
         GetObjectStr(objIdx - 1);
         obj.oPreFlag = os->_oPreFlag;

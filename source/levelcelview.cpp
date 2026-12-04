@@ -474,7 +474,7 @@ void LevelCelView::updateFields()
         MapObject oo = this->dun->getObjectAt(posx, posy);
         this->ui->dungeonObjectLineEdit->setText(QString::number(oo.oType));
         this->ui->dungeonObjectComboBox->setCurrentIndex(this->ui->dungeonObjectComboBox->findData(oo.oType));
-        this->ui->dungeonObjectPreCheckBox->setChecked(oo.oPreFlag);
+        this->ui->dungeonObjectPreComboBox->setCurrentIndex(oo.oPreFlag);
         MapMissile mi = this->dun->getMissileAt(posx, posy);
         this->ui->dungeonMissileLineEdit->setText(QString::number(mi.miType));
         this->ui->dungeonMissileComboBox->setCurrentIndex(this->ui->dungeonObjectComboBox->findData(mi.miType));
@@ -4856,10 +4856,13 @@ void LevelCelView::on_dungeonObjectComboBox_activated(int index)
     this->setObjectIndex(objectIndex);
 }
 
-void LevelCelView::on_dungeonObjectPreCheckBox_clicked()
+void LevelCelView::on_dungeonObjectPreComboBox_activated(int index)
 {
+    if (index < 0) {
+        return;
+    }
     MapObject obj = this->dun->getObjectAt(this->currentDunPosX, this->currentDunPosY);
-    obj.oPreFlag = this->ui->dungeonObjectPreCheckBox->isChecked();
+    obj.oPreFlag = index;
 
     bool change = this->dun->setObjectAt(this->currentDunPosX, this->currentDunPosY, obj);
 

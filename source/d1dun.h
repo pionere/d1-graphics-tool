@@ -18,6 +18,8 @@ class D1Sla;
 class D1Til;
 class D1Trn;
 struct LoadFileContent;
+struct SceneEntry;
+struct POS32;
 
 #define UNDEF_SUBTILE -1
 #define UNDEF_TILE -1
@@ -83,7 +85,7 @@ typedef struct MapObject {
     int oType;
     int baseFrameNum;
     int animFrameNum;
-    bool oPreFlag;
+    int oPreFlag;
     bool operator==(const MapObject & oobj) const {
         return oType == oobj.oType && baseFrameNum == oobj.baseFrameNum && animFrameNum == oobj.animFrameNum && oPreFlag == oobj.oPreFlag;
     };
@@ -331,9 +333,9 @@ private:
     static void DrawMap(int drawCursorX, int drawCursorY, uint8_t automap_type);
     void drawBack(QPainter &dungeon, unsigned cellWidth, int drawCursorX, int drawCursorY, const DunDrawParam &params);
     void drawFloor(QPainter &dungeon, unsigned cellWidth, int drawCursorX, int drawCursorY, int dunCursorX, int dunCursorY, const DunDrawParam &params);
-    void drawCell(QPainter &dungeon, unsigned cellWidth, int drawCursorX, int drawCursorY, int dunCursorX, int dunCursorY, const DunDrawParam &params);
+    void drawCell(QPainter &dungeon, unsigned cellWidth, int drawCursorX, int drawCursorY, int dunCursorX, int dunCursorY, const DunDrawParam &params, std::vector<SceneEntry> &scene);
     void drawMeta(QPainter &dungeon, unsigned cellWidth, int drawCursorX, int drawCursorY, int dunCursorX, int dunCursorY, const DunDrawParam &params);
-    void drawRowFrom(int dunCursorX, int dunCursorY, int layer, QPainter &dunPainter, unsigned cellWidth, int drawCursorX, int drawCursorY, const DunDrawParam &params);
+    void drawRowFrom(int dunCursorX, int dunCursorY, int layer, QPainter &dunPainter, unsigned cellWidth, int drawCursorX, int drawCursorY, const DunDrawParam &params, std::vector<SceneEntry> &scene);
     void drawLayer(QPainter &dungeon, const DunDrawParam &params, int layer);
     void initVectors(int width, int height);
     void loadObjectGfx(const QString &filePath, ObjectCacheEntry &result);
@@ -361,6 +363,8 @@ private:
     bool microColumnEmpty(int pn, int column) const;
     bool subtileFloorLeft(int pn) const;
     bool subtileFloorRight(int pn) const;
+    unsigned SubtileZOrderAt(int x, int y) const;
+    unsigned SubtileZOrder(POS32 pos) const;
     void InitSubtileZOrder();
 
 private:

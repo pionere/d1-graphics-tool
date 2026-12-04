@@ -161,7 +161,33 @@
        </widget>
       </item>
       <item row="8" column="1">
-       <widget class="QCheckBox" name="preFlagCheckBox">
+       <widget class="QCheckBox" name="preFlagCheckBox"/>
+       <widget class="QComboBox" name="preFlagComboBox">
+        <item>
+         <property name="text">
+          <string>Normal</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>Floor</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>Shifted to north a bit</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>Shifted to north</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>Shifted to north-east</string>
+         </property>
+        </item>
        </widget>
       </item>
      </layout>

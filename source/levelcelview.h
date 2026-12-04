@@ -295,7 +295,7 @@ private slots:
     void on_dungeonObjectLineEdit_escPressed();
     void on_dungeonObjectComboBox_activated(int index);
     void on_dungeonObjectAddButton_clicked();
-    void on_dungeonObjectPreCheckBox_clicked();
+    void on_dungeonObjectPreComboBox_activated(int index);
     void on_dungeonMonsterLineEdit_returnPressed();
     void on_dungeonMonsterLineEdit_escPressed();
     void on_dungeonMonsterCheckBox_clicked();

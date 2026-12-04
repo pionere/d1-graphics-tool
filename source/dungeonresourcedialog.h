@@ -23,7 +23,7 @@ public:
     QString baseTrnPath;
     QString uniqueTrnPath;
     bool uniqueMon;
-    bool preFlag;
+    int preFlag;
 };
 
 namespace Ui {
