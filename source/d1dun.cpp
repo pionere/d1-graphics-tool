@@ -1856,7 +1856,7 @@ bool D1Dun::microColumnEmpty(int pn, int column) const
     std::vector<unsigned> frameRefs = this->min->getFrameReferences(pn);
     const unsigned assetMpl = this->min->getSubtileWidth() / 2u;
     unsigned i = (column & ~1) * assetMpl * assetMpl + (column & 1) * assetMpl;
-    for ( ; i < frameRefs.size(); ) {
+    while (i < frameRefs.size()) {
         for (unsigned k = 0; k < assetMpl; k++) {
             levelCelBlock = frameRefs[i + k];
             if (levelCelBlock != 0) {
@@ -1937,6 +1937,7 @@ void D1Dun::InitSubtileZOrder()
             x += y - (this->height - DBORDER - 1);
             y = this->height - DBORDER - 1;
         }
+        LogErrorF("checking %d:%d", x, y);
 next:
         sx = x;
         sy = y;
@@ -1985,11 +1986,13 @@ next:
             }
             x += 2;
             y -= 2;
+            LogErrorF("testing %d:%d", x, y);
         }
 
         x = ex;
         y = ey;
         while (ex > sx) {
+            LogErrorF("swapping %d:%d and %d:%d", sx, sy, ex, ey);
             std::swap(this->subtilesZOrder[sy][sx], this->subtilesZOrder[ey][ex]);
             sx += 1;
             sy -= 1;
@@ -1999,10 +2002,13 @@ next:
 
         x += 1;
         y -= 1;
-        if (y >= 0 && x < this->width)
+        if (y >= 0 && x < this->width) {
         // if (y >= DBORDERY && x < this->width - DBORDERX)
+            LogErrorF("next %d:%d", x, y);
             goto next;
+        }
     }
+    LogErrorF("InitSubtileZOrder done");
 }
 
 void D1Dun::DrawPixel(int sx, int sy, uint8_t color)
