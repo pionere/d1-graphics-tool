@@ -232,6 +232,7 @@ public:
     void subtileInserted(unsigned subtileIndex);
     void tileInserted(unsigned tileIndex);
     void subtileRemoved(unsigned subtileIndex);
+    void subtilesRemoved(const std::map<unsigned, unsigned> &remap);
     void tileRemoved(unsigned tileIndex);
     void subtilesSwapped(unsigned subtileIndex0, unsigned subtileIndex1);
     void tilesSwapped(unsigned tileIndex0, unsigned tileIndex1);

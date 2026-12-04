@@ -2260,6 +2260,14 @@ void D1Dun::subtileRemoved(unsigned subtileIndex)
     }
 }
 
+void D1Dun::subtilesRemoved(const std::map<unsigned, unsigned> &remap)
+{
+    this->subtilesRemapped(remap);
+    for (auto it = remap.rbegin(); it != remap.rend(); it++) {
+        this->subtileRemoved(it->first);
+    }
+}
+
 void D1Dun::tileRemoved(unsigned tileIndex)
 {
     int tileRef = tileIndex + 1;
