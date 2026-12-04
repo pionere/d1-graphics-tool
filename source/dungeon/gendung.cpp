@@ -14,8 +14,8 @@ DEVILUTION_BEGIN_NAMESPACE
 
 #undef ASSET_MPL
 #define ASSET_MPL assetMpl
-#define MICRO_WIDTH 32
-#define TILE_WIDTH (64 * ASSET_MPL)
+// #define MICRO_WIDTH 32
+// #define TILE_WIDTH (64 * ASSET_MPL)
 
 /** Contains the mega tile IDs of the (mega-)map. */
 BYTE dungeon[DMAXX][DMAXY];
@@ -45,9 +45,9 @@ BYTE nTrnShadowTable[MAXTILES + 1];
 /*
  * The micros of the subtiles
  */
-uint16_t* pSubtiles; //[MAXSUBTILES + 1][16 * ASSET_MPL * ASSET_MPL];
-static unsigned rowLen;
-static unsigned assetMpl;
+//static uint16_t* pSubtiles; //[MAXSUBTILES + 1][16 * ASSET_MPL * ASSET_MPL];
+//static unsigned rowLen;
+//static unsigned assetMpl;
 /**
  * Flags to control the drawing of a subtile (piece_micro_flag)
  */
@@ -76,7 +76,7 @@ BYTE nSpecTrapTable[MAXSUBTILES + 1];
 int gnDifficulty;
 /** Contains the data of the active dungeon level. */
 LevelStruct currLvl;
-int MicroTileLen;
+// int MicroTileLen;
 /** Specifies the number of transparency blocks on the map. */
 BYTE numtrans;
 /* Specifies whether the transvals should be re-processed. */
@@ -90,7 +90,7 @@ BYTE dTransVal[MAXDUNX][MAXDUNY];
 /** Specifies the current darkness levels of each square on the map. */
 // BYTE dLight[MAXDUNX][MAXDUNY];
 /** Specifies the draw order of each square on the map. */
-uint16_t dSubtileZOrder[MAXDUNX][MAXDUNY];
+// uint16_t dSubtileZOrder[MAXDUNX][MAXDUNY];
 /** Specifies the (runtime) flags of each square on the map (dflag) */
 BYTE dFlags[MAXDUNX][MAXDUNY];
 /**
@@ -200,6 +200,7 @@ void InitLvlDungeon()
 
 		mem_free_dbg(subFile);
 	}
+#if 0
 	{
 		size_t dwMinSize;
 		minFile = (uint16_t*)LoadFileInMem(lfd->dMiniTiles, &dwMinSize); // .MIN
@@ -255,7 +256,7 @@ void InitLvlDungeon()
 		MicroTileLen = lds->dMicroTileLen * ASSET_MPL * ASSET_MPL;
 		mem_free_dbg(minFile);
 	}
-
+#endif
 	switch (currLvl._dType) {
 	case DTYPE_TOWN:
 		// patch dSolidTable - Town.SOL
@@ -1373,20 +1374,22 @@ static void DRLG_LightSubtiles()
 		}
 	}*/
 }
-
+#if 0
 static bool microColumnEmpty(int pn, int column)
 {
+	int i;
 	uint16_t levelCelBlock;
 	uint16_t* pMap;
 	pMap = &pSubtiles[pn * rowLen];
-	for (int i = column * ASSET_MPL * ASSET_MPL; i < MicroTileLen; ) {
+	i = (column & ~1) * ASSET_MPL * ASSET_MPL + (column & 1) * ASSET_MPL;
+	while (i < MicroTileLen) {
 		for (int k = 0; k < ASSET_MPL; k++) {
 			levelCelBlock = pMap[i + k];
 			if (levelCelBlock != 0) {
 				return false;
 			}
 		}
-		i += 2 * ASSET_MPL;
+		i += (TILE_WIDTH / MICRO_WIDTH);
 	}
 	return true;
 }
@@ -1498,7 +1501,7 @@ next:
 			goto next;
 	}
 }
-
+#endif
 static void DRLG_InitLight()
 {
 	DRLG_LightSubtiles();
@@ -1522,7 +1525,7 @@ void FinishLvlMap()
 	c = currLvl._dType == DTYPE_TOWN ? (BFLAG_VISIBLE | BFLAG_ALERT) : 0;
 	memset(dFlags, c, sizeof(dFlags));
 
-	DRLG_InitSubtileZOrder();
+//	DRLG_InitSubtileZOrder();
 	DRLG_InitLight();
 }
 

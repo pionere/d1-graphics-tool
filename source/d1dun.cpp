@@ -1851,14 +1851,15 @@ bool D1Dun::microColumnEmpty(int pn, int column) const
     unsigned levelCelBlock;
     std::vector<unsigned> frameRefs = this->min->getFrameReferences(pn - 1);
     const unsigned assetMpl = this->min->getSubtileWidth() / 2u;
-    for (unsigned i = column * assetMpl * assetMpl; i < frameRefs.size(); ) {
+    unsigned i = (column & ~1) * assetMpl * assetMpl + (column & 1) * assetMpl;
+    for ( ; i < frameRefs.size(); ) {
         for (unsigned k = 0; k < assetMpl; k++) {
             levelCelBlock = frameRefs[i + k];
             if (levelCelBlock != 0) {
                 return false;
             }
         }
-        i += 2 * assetMpl;
+        i += 2 * assetMpl; // TILE_WIDTH / MICRO_WIDTH
     }
     return true;
 }
@@ -2178,15 +2179,15 @@ unsigned bSearchLess(unsigned From, unsigned To, unsigned zorder, const std::vec
 	unsigned curr = (From + To) / 2;
 	// assert(curr < numEntries);
 	if (scene[curr].scZOrder < zorder) {
-		return bSearchLess(curr + 1, To, zorder);
+		return bSearchLess(curr + 1, To, zorder, scene);
 	} else {
-		return bSearchLess(From, curr, zorder);
+		return bSearchLess(From, curr, zorder, scene);
 	}
 }
 
 static SceneEntry* scene_placeEntry(unsigned numCells, unsigned numDungeonEntries, unsigned zorder, std::vector<SceneEntry> &scene)
 {
-	unsigned idx = bSearchLess(numCells, numDungeonEntries, zorder);
+	unsigned idx = bSearchLess(numCells, numDungeonEntries, zorder, scene);
 	// assert(idx >= numCells);
 	// assert(numCells != 0);
 	SceneEntry* cellEntry = &scene[idx - 1];
@@ -2241,7 +2242,7 @@ static void scene_addItem(int ii, POS32 ipos, int lightIdx, unsigned zorder, Sce
 static void scene_addMonster(const MapMonster &mon, POS32 mpos, BYTE bFlag, int lightIdx, unsigned zorder, SceneEntry* entry, std::vector<SceneEntry> &scene)
 {
     SceneEntry sceneEntry;
-	BYTE transtrans = lightIdx;
+	BYTE trans = lightIdx;
 
 	sceneEntry.scType = SCT_MONSTER;
 	// sceneEntry.scLight = lightIdx;
@@ -2429,6 +2430,7 @@ void D1Dun::drawLayer(QPainter &dunPainter, const DunDrawParam &params, int laye
             int lightIdx = 0; // dLight[(unsigned)opos.x / DUN_WIDTH][(unsigned)os->_opos.y / DUN_WIDTH];
             scene_addObject(obj, opos, lightIdx, zorder, entry, scene);
         }
+        }
         // insert items
         // for (int i = 0; i < numitems; i++) {
         for (int y = 0; y < this->height; y++) {
@@ -2440,7 +2442,8 @@ void D1Dun::drawLayer(QPainter &dunPainter, const DunDrawParam &params, int laye
             SceneEntry* entry = scene_placeEntry(numCells, numDungeonEntries, zorder, scene);
             // if (entry == NULL) continue;
             int lightIdx = 0; // dLight[(unsigned)is->_ipos.x / DUN_WIDTH][(unsigned)is->_ipos.y / DUN_WIDTH];
-            scene_addItem(ii, ipos, lightIdx, zorder, entry);
+            scene_addItem(ii, ipos, lightIdx, zorder, entry, scene);
+        }
         }
         // insert monsters
         // for (int mnum = 0; mnum < MAXMONSTERS; mnum++) {
@@ -2459,6 +2462,7 @@ void D1Dun::drawLayer(QPainter &dunPainter, const DunDrawParam &params, int laye
             } else {
                 scene_addDeadMonsterEntry(mon, mpos, bFlag, lightIdx, zorder, entry, scene);
             }
+        }
         }
         // insert missiles
         /*for (int i = 0; i < nummissiles; i++) {
