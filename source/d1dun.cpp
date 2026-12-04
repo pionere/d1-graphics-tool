@@ -1693,6 +1693,24 @@ void D1Dun::drawMeta(QPainter &dungeon, unsigned cellWidth, int drawCursorX, int
     }
 }
 
+void D1Dun::drawRowFrom(int dunCursorX, int dunCursorY, int layer, QPainter &dunPainter, unsigned cellWidth, int drawCursorX, int drawCursorY, const DunDrawParam &params)
+{
+    while (dunCursorX < this->width && dunCursorY >= 0) {
+        if (layer == 1) {
+            this->drawFloor(dunPainter, cellWidth, drawCursorX, drawCursorY, dunCursorX, dunCursorY, params);
+        } else if (layer == 2) {
+            this->drawCell(dunPainter, cellWidth, drawCursorX, drawCursorY, dunCursorX, dunCursorY, params);
+        } else { // if (layer == 3) {
+            this->drawMeta(dunPainter, cellWidth, drawCursorX, drawCursorY, dunCursorX, dunCursorY, params);
+        }
+
+        dunCursorY--;
+        dunCursorX++;
+
+        drawCursorX += cellWidth;
+    }
+}
+
 void D1Dun::drawLayer(QPainter &dunPainter, const DunDrawParam &params, int layer)
 {
     int maxDunSize = std::max(this->width, this->height);
@@ -1718,21 +1736,7 @@ void D1Dun::drawLayer(QPainter &dunPainter, const DunDrawParam &params, int laye
     for (int i = 0; i < minDunSize; i++) {
         dunCursorX = 0;
         dunCursorY = i;
-        while (dunCursorY >= 0) {
-            if (layer == 1) {
-                this->drawFloor(dunPainter, cellWidth, drawCursorX, drawCursorY, dunCursorX, dunCursorY, params);
-            } else if (layer == 2) {
-                this->drawCell(dunPainter, cellWidth, drawCursorX, drawCursorY, dunCursorX, dunCursorY, params);
-            } else { // if (layer == 3) {
-                this->drawMeta(dunPainter, cellWidth, drawCursorX, drawCursorY, dunCursorX, dunCursorY, params);
-            }
-            dunCursorY--;
-            dunCursorX++;
-
-            drawCursorX += cellWidth;
-        }
-        // move back to start
-        drawCursorX -= cellWidth * (i + 1);
+        this->drawRowFrom(dunCursorX, dunCursorY, layer, dunPainter, cellWidth, drawCursorX, drawCursorY, params);
         // move down one row (+ half left)
         drawCursorX -= cellWidth / 2;
         drawCursorY += cellHeight / 2;
@@ -1743,21 +1747,7 @@ void D1Dun::drawLayer(QPainter &dunPainter, const DunDrawParam &params, int laye
         for (int i = 0; i < this->width - this->height; i++) {
             dunCursorX = i + 1;
             dunCursorY = this->height - 1;
-            while (dunCursorY >= 0) {
-                if (layer == 1) {
-                    this->drawFloor(dunPainter, cellWidth, drawCursorX, drawCursorY, dunCursorX, dunCursorY, params);
-                } else if (layer == 2) {
-                    this->drawCell(dunPainter, cellWidth, drawCursorX, drawCursorY, dunCursorX, dunCursorY, params);
-                } else { // if (layer == 3) {
-                    this->drawMeta(dunPainter, cellWidth, drawCursorX, drawCursorY, dunCursorX, dunCursorY, params);
-                }
-                dunCursorY--;
-                dunCursorX++;
-
-                drawCursorX += cellWidth;
-            }
-            // move back to start
-            drawCursorX -= cellWidth * this->height;
+            this->drawRowFrom(dunCursorX, dunCursorY, layer, dunPainter, cellWidth, drawCursorX, drawCursorY, params);
             // move down one row (+ half right)
             drawCursorX += cellWidth / 2;
             drawCursorY += cellHeight / 2;
@@ -1768,21 +1758,7 @@ void D1Dun::drawLayer(QPainter &dunPainter, const DunDrawParam &params, int laye
         for (int i = 0; i < this->height - this->width; i++) {
             dunCursorX = 0;
             dunCursorY = this->width + i;
-            while (dunCursorX < this->width) {
-                if (layer == 1) {
-                    this->drawFloor(dunPainter, cellWidth, drawCursorX, drawCursorY, dunCursorX, dunCursorY, params);
-                } else if (layer == 2) {
-                    this->drawCell(dunPainter, cellWidth, drawCursorX, drawCursorY, dunCursorX, dunCursorY, params);
-                } else { // if (layer == 3) {
-                    this->drawMeta(dunPainter, cellWidth, drawCursorX, drawCursorY, dunCursorX, dunCursorY, params);
-                }
-                dunCursorY--;
-                dunCursorX++;
-
-                drawCursorX += cellWidth;
-            }
-            // move back to start
-            drawCursorX -= cellWidth * this->width;
+            this->drawRowFrom(dunCursorX, dunCursorY, layer, dunPainter, cellWidth, drawCursorX, drawCursorY, params);
             // move down one row (+ half left)
             drawCursorX -= cellWidth / 2;
             drawCursorY += cellHeight / 2;
@@ -1793,21 +1769,7 @@ void D1Dun::drawLayer(QPainter &dunPainter, const DunDrawParam &params, int laye
     for (int i = minDunSize - 1; i > 0; i--) {
         dunCursorX = this->width - i;
         dunCursorY = this->height - 1;
-        while (dunCursorX < this->width) {
-            if (layer == 1) {
-                this->drawFloor(dunPainter, cellWidth, drawCursorX, drawCursorY, dunCursorX, dunCursorY, params);
-            } else if (layer == 2) {
-                this->drawCell(dunPainter, cellWidth, drawCursorX, drawCursorY, dunCursorX, dunCursorY, params);
-            } else { // if (layer == 3) {
-                this->drawMeta(dunPainter, cellWidth, drawCursorX, drawCursorY, dunCursorX, dunCursorY, params);
-            }
-            dunCursorY--;
-            dunCursorX++;
-
-            drawCursorX += cellWidth;
-        }
-        // move back to start
-        drawCursorX -= cellWidth * i;
+        this->drawRowFrom(dunCursorX, dunCursorY, layer, dunPainter, cellWidth, drawCursorX, drawCursorY, params);
         // move down one row (+ half right)
         drawCursorX += cellWidth / 2;
         drawCursorY += cellHeight / 2;
