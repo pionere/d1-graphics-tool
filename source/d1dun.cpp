@@ -1849,7 +1849,11 @@ static void InitAutomapScale(int subtileWidth)
 bool D1Dun::microColumnEmpty(int pn, int column) const
 {
     unsigned levelCelBlock;
-    std::vector<unsigned> frameRefs = this->min->getFrameReferences(pn - 1);
+    // if (pn >= this->min->getSubtileCount()) {
+    //     dProgressWarn() << QApplication::tr("Unknown subtile (%1) referenced in the dungeon.").arg(pn);
+    //     return false;
+    // }
+    std::vector<unsigned> frameRefs = this->min->getFrameReferences(pn);
     const unsigned assetMpl = this->min->getSubtileWidth() / 2u;
     unsigned i = (column & ~1) * assetMpl * assetMpl + (column & 1) * assetMpl;
     for ( ; i < frameRefs.size(); ) {
@@ -1868,6 +1872,11 @@ bool D1Dun::subtileFloorLeft(int pn) const
 {
     if (pn <= 0) // 0 || UNDEF_SUBTILE
         return false;
+    pn--;
+    if (pn >= this->sla->getSubtileCount()) {
+        dProgressWarn() << QApplication::tr("Unknown subtile (%1) referenced in the dungeon.").arg(pn);
+        return false;
+    }
     if (this->sla->getRenderProperties(pn) & TMIF_LEFT_REDRAW)
         return false;
     if (this->sla->getSubProperties(pn) & PSF_BLOCK_MISSILE)
@@ -1881,6 +1890,11 @@ bool D1Dun::subtileFloorRight(int pn) const
 {
     if (pn <= 0) // 0 || UNDEF_SUBTILE
         return false;
+    pn--;
+    if (pn >= this->sla->getSubtileCount()) {
+        dProgressWarn() << QApplication::tr("Unknown subtile (%1) referenced in the dungeon.").arg(pn);
+        return false;
+    }
     if (this->sla->getRenderProperties(pn) & TMIF_RIGHT_REDRAW)
         return false;
     if (this->sla->getSubProperties(pn) & PSF_BLOCK_MISSILE)
@@ -1905,11 +1919,15 @@ void D1Dun::InitSubtileZOrder()
             sx ^= 128;
             sx &= 0xFF;
             // assert(sy <= 0xFF);
-            this->subtilesZOrder[x][y] = (sx << 0) | (sy << 8);
+            this->subtilesZOrder[y][x] = (sx << 0) | (sy << 8);
         }
     }
     if (this->levelType == DTYPE_TOWN)
         return;
+    if (this->sla == nullptr || this->min == nullptr) {
+        dProgressWarn() << QApplication::tr("Missing SLA/MIN information to calculate zorder.");
+        return;
+    }
     // adjust zorder for better visual
     constexpr int DBORDER = 1; // DBORDERX >= DBORDERY ? DBORDERX : DBORDERY;
     for (i = 0; i < this->width + this->height - 1 - 4 * DBORDER; i++) {
@@ -1930,6 +1948,7 @@ next:
             if (pn <= 0) {
                 break; // 0 || UNDEF_SUBTILE
             }
+            pn--;
             // if (!subtileFloor(pn)) {
             if (this->sla->getSubProperties(pn) & PSF_BLOCK_MISSILE) {
                 break;
@@ -1968,7 +1987,7 @@ next:
         x = ex;
         y = ey;
         while (ex > sx) {
-            std::swap(this->subtilesZOrder[sx][sy], this->subtilesZOrder[ex][ey]);
+            std::swap(this->subtilesZOrder[sy][sx], this->subtilesZOrder[ey][ex]);
             sx += 1;
             sy -= 1;
             ex -= 1;
