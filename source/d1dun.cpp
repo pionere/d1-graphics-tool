@@ -2317,6 +2317,10 @@ void D1Dun::drawRowFrom(int dunCursorX, int dunCursorY, int layer, QPainter &dun
             }
         }*/
         len--;
+
+        dunCursorY -= len;
+        dunCursorX += len;
+
         drawCursorX += cellWidth * len;
         for (int k = len; k >= 0; k--) {
             if (layer == 1) {
@@ -2326,11 +2330,17 @@ void D1Dun::drawRowFrom(int dunCursorX, int dunCursorY, int layer, QPainter &dun
             } else { // if (layer == 3) {
                 this->drawMeta(dunPainter, cellWidth, drawCursorX, drawCursorY, dunCursorX, dunCursorY, params);
             }
+
+            dunCursorY++;
+            dunCursorX--;
+
             drawCursorX -= cellWidth;
         }
         len++;
         dunCursorY -= len;
         dunCursorX += len;
+
+        drawCursorX += cellWidth * len;
     }
 }
 
@@ -2773,6 +2783,13 @@ bool D1Dun::setTileAt(int posx, int posy, int tileRef)
 
 int D1Dun::getSubtileAt(int posx, int posy) const
 {
+    if (posx < 0 || posx >= this->width || posy < 0 || posy >= this->height) {
+#ifdef QT_DEBUG
+        QMessageBox::critical(nullptr, "Error", QStringLiteral("Invalid subtile %1:%2 requested. dimensions: %3:%4").arg(posx).arg(posy).arg(this->width).arg(this->height));
+#endif
+        dProgressErr() << QApplication::tr("Invalid subtile %1:%2 requested. dimensions: %3:%4").arg(posx).arg(posy).arg(this->width).arg(this->height));
+        return UNDEF_SUBTILE;
+    }
     return this->subtiles[posy][posx];
 }
 

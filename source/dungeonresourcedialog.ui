@@ -165,6 +165,9 @@
       </item>
       <item row="8" column="2">
        <widget class="QComboBox" name="preFlagComboBox">
+        <property name="toolTip">
+         <string>Draw order adjustment</string>
+        </property>
         <item>
          <property name="text">
           <string>Normal</string>
