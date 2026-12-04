@@ -1346,7 +1346,7 @@
            <widget class="QCheckBox" name="dungeonObjectAddButton"/>
           </item-->
           <item row="1" column="4">
-           <widget class="QCheckBox" name="dungeonObjectPreComboBox">
+           <widget class="QComboBox" name="dungeonObjectPreComboBox">
             <item>
              <property name="text">
               <string>-</string>
