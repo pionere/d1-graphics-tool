@@ -2787,7 +2787,7 @@ int D1Dun::getSubtileAt(int posx, int posy) const
 #ifdef QT_DEBUG
         QMessageBox::critical(nullptr, "Error", QStringLiteral("Invalid subtile %1:%2 requested. dimensions: %3:%4").arg(posx).arg(posy).arg(this->width).arg(this->height));
 #endif
-        dProgressErr() << QApplication::tr("Invalid subtile %1:%2 requested. dimensions: %3:%4").arg(posx).arg(posy).arg(this->width).arg(this->height));
+        dProgressErr() << QApplication::tr("Invalid subtile %1:%2 requested. dimensions: %3:%4").arg(posx).arg(posy).arg(this->width).arg(this->height);
         return UNDEF_SUBTILE;
     }
     return this->subtiles[posy][posx];
