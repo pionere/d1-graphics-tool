@@ -1622,6 +1622,7 @@ static unsigned OffsetZOrder(POS32 pos)
 	return sy >> 1;
 }
 
+static std::map<const MapMonster*, POS32> mapMonsters;
 void D1Dun::drawCell(QPainter &dungeon, unsigned cellWidth, int drawCursorX, int drawCursorY, int dunCursorX, int dunCursorY, const DunDrawParam &params, std::vector<SceneEntry> &scene)
 {
 // void scene_addCell(int pn, int x, int y, int sx, int sy)
@@ -1779,6 +1780,7 @@ void D1Dun::drawCell(QPainter &dungeon, unsigned cellWidth, int drawCursorX, int
         // draw the monster
         const MapMonster &mon = this->monsters[dunCursorY][dunCursorX];
         if ((mon.moType.monIndex != 0 || mon.moType.monUnique) && !mon.moType.monDeadFlag) {
+            mapMonsters[&mon] = { drawCursorX, drawCursorY };
             QImage monImage = this->getMonsterImage(mon);
             if (!monImage.isNull()) {
                 int xo = mon.mox;
@@ -1844,6 +1846,37 @@ static void InitAutomapScale(int subtileWidth)
     AmLine64 = (AutoMapScale * subtileWidth) / 128;
     AmLine32 = AmLine64 >> 1;
     AmLine16 = AmLine32 >> 1;
+}
+
+#define SET_GRID(x, y, horizontal, vertical) \
+	{                                        \
+		x = (vertical) + (horizontal);       \
+		y = (vertical) - (horizontal);       \
+	}
+
+static POS32 DunToScreen(POS32 pos, int subtileWidth, int subtileHeight)
+{
+	POS32 gp;
+	SET_GRID(gp.y, gp.x, pos.y, pos.x);
+
+if (DUN_WIDTH <= subtileWidth / 2) {
+	// static_assert((TILE_WIDTH / 2) % DUN_WIDTH == 0, "dun to screen conversion must be adjusted I.");
+	gp.x *= (subtileWidth / 2) / DUN_WIDTH;
+} else {
+	// static_assert(DUN_WIDTH % (subtileWidth / 2) == 0, "dun to screen conversion must be adjusted II.");
+	gp.x /= DUN_WIDTH / (subtileWidth / 2);
+}
+if (DUN_WIDTH <= subtileHeight / 2) {
+	// static_assert((subtileHeight / 2) % DUN_WIDTH == 0, "dun to screen conversion must be adjusted III.");
+	gp.y *= (subtileHeight / 2) / DUN_WIDTH;
+} else {
+	// static_assert(DUN_WIDTH % (subtileHeight / 2) == 0, "dun to screen conversion must be adjusted IV.");
+	gp.y /= DUN_WIDTH / (subtileHeight / 2);
+}
+
+	gp.y -= subtileHeight / 2;
+
+	return gp;
 }
 
 bool D1Dun::microColumnEmpty(int pn, int column) const
@@ -2376,7 +2409,7 @@ void D1Dun::drawLayer(QPainter &dunPainter, const DunDrawParam &params, int laye
         this->drawBack(dunPainter, cellWidth, drawCursorX, drawCursorY, params);
         return;
     }
-
+    mapMonsters.clear();
     std::vector<SceneEntry> scene;
     // draw top triangle
     for (int i = 0; i < minDunSize; i++) {
@@ -2514,6 +2547,55 @@ void D1Dun::drawLayer(QPainter &dunPainter, const DunDrawParam &params, int laye
             int lightIdx = 0; // dLight[(unsigned)mis->_mipos.x / DUN_WIDTH][(unsigned)mis->_mipos.y / DUN_WIDTH];
             scene_addMissile(mi, lightIdx, zorder, entry);
         }*/
+
+        // shift positions from dungeon to screen
+        unsigned subtileWidth = this->min->getSubtileWidth() * MICRO_WIDTH;
+        unsigned subtileHeight = this->min->getSubtileHeight() * MICRO_HEIGHT;
+
+        unsigned cellWidth = subtileWidth;
+        unsigned cellHeight = cellWidth / 2;
+
+        int shx = (maxDunSize - 1 - (this->width - this->height)) * cellWidth / 2;
+        int shy = subtileHeight;
+
+        for (unsigned i = 0; i < numEntries; i++) {
+            SceneEntry* entry = &scene[i];
+
+            switch (entry->scType) {
+            case SCT_FLOOR:        break;
+            case SCT_CELL:         break;
+            case SCT_ITEM:
+            case SCT_OBJECT:
+            case SCT_MISSILE:
+            case SCT_TOWNER: break;
+            case SCT_MONSTER:
+                POS32 sp = DunToScreen({ entry->scPosx, entry->scPosy }, subtileWidth, subtileHeight);
+
+                POS32 rp = mapMonsters[entry->mapMon];
+
+                sp.x += shx;
+                sp.y += shy;
+
+                if (rp.x != sp.x || rp.y != sp.y) {
+                    dProgressErr() << QString("%1:%2 vs %3:%4 shift %5:%6 sub %7:%8 pos %9:%10").arg(rp.x).arg(rp.y).arg(sp.x).arg(sp.y).arg(shx).arg(shy).arg(subtileWidth).arg(subtileHeight).arg(entry->scPosx).arg(entry->scPosy);
+                }
+
+                entry->scPosx = sp.x;
+                entry->scPosy = sp.y;
+                break;
+            case SCT_DEAD_MONSTER:
+            case SCT_PLAYER:
+            case SCT_DEAD_PLAYER: {
+                POS32 sp = DunToScreen({ entry->scPosx, entry->scPosy }, subtileWidth, subtileHeight);
+
+                entry->scPosx = sp.x;
+                entry->scPosy = sp.y;
+            } break;
+            case SCT_SPECIAL:      break;
+            case SCT_DUMMY:        break;
+            default: ASSUME_UNREACHABLE
+            }
+        }
     }
 }
 
