@@ -2556,7 +2556,7 @@ void D1Dun::drawLayer(QPainter &dunPainter, const DunDrawParam &params, int laye
         unsigned cellHeight = cellWidth / 2;
 
         int shx = (maxDunSize - 1 - (this->width - this->height)) * cellWidth / 2;
-        int shy = subtileHeight;
+        int shy = cellHeight;
 
         for (unsigned i = 0; i < scene.size(); i++) {
             SceneEntry* entry = &scene[i];
@@ -2569,7 +2569,7 @@ void D1Dun::drawLayer(QPainter &dunPainter, const DunDrawParam &params, int laye
             case SCT_MISSILE:
             case SCT_TOWNER: break;
             case SCT_MONSTER:
-                POS32 sp = DunToScreen({ entry->scPosx, entry->scPosy }, subtileWidth, subtileHeight);
+                POS32 sp = DunToScreen({ entry->scPosx, entry->scPosy }, cellWidth, cellHeight);
 
                 POS32 rp = mapMonsters[entry->mapMon];
 
