@@ -2558,7 +2558,7 @@ void D1Dun::drawLayer(QPainter &dunPainter, const DunDrawParam &params, int laye
         int shx = (maxDunSize - 1 - (this->width - this->height)) * cellWidth / 2;
         int shy = subtileHeight;
 
-        for (unsigned i = 0; i < numEntries; i++) {
+        for (unsigned i = 0; i < scene.size(); i++) {
             SceneEntry* entry = &scene[i];
 
             switch (entry->scType) {
