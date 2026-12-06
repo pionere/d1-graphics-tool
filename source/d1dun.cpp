@@ -2574,12 +2574,11 @@ void D1Dun::drawLayer(QPainter &dunPainter, const DunDrawParam &params, int laye
             const MapMissile &mis = this->missiles[y][x];
             if (mis.miType == 0) continue;
             POS32 mipos = DungeonToDunPos(x, y);
-            const unsigned zorder = SubtileZOrder(mipos) | (((!mis._miPreFlag) ? ZOR_MISSILE : ZOR_PRE_MISSILE) << ZOR_SHIFT) | OffsetZOrder(mipos);
+            const unsigned zorder = SubtileZOrder(mipos) | (((!mis.miPreFlag) ? ZOR_MISSILE : ZOR_PRE_MISSILE) << ZOR_SHIFT) | OffsetZOrder(mipos);
             SceneEntry* entry = scene_placeEntry(numCells, numDungeonEntries, zorder, scene);
             // if (entry == NULL) continue;
             int lightIdx = 0; // dLight[(unsigned)mis->_mipos.x / DUN_WIDTH][(unsigned)mis->_mipos.y / DUN_WIDTH];
             scene_addMissile(mis, mipos, lightIdx, zorder, entry, scene);
-        }
         }
         }
         }
