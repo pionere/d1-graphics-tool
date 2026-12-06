@@ -1577,6 +1577,7 @@ typedef struct SceneEntry {
         int scIdx;
         const MapObject* mapObj;
         const MapMonster* mapMon;
+        const MapMissile* mapMis;
     };
 	int scPosx;
 	int scPosy;
@@ -2338,6 +2339,29 @@ static void scene_addDeadMonsterEntry(const MapMonster &mon, POS32 mpos, BYTE bF
     scene.push_back(sceneEntry);
 }
 
+static void scene_addMissile(const MapMissile &mis, POS32 mipos, int lightIdx, unsigned zorder, SceneEntry* entry, std::vector<SceneEntry> &scene)
+{
+    SceneEntry sceneEntry;
+//	BYTE trans;
+
+//	trans = mis->_miUniqTrans == 0 ? (mis->_miLightFlag ? lightIdx : 0) : mis->_miUniqTrans;
+
+	sceneEntry.scType = SCT_MISSILE;
+	// sceneEntry.scLight = lightIdx;
+//	sceneEntry.scTrans = trans; // gbCelTransparencyActive;
+	sceneEntry.scPosx = mipos.x;
+	sceneEntry.scPosy = mipos.y;
+	// sceneEntry.scPosz = 0;
+	sceneEntry.mapMis = &mis;
+
+	sceneEntry.scZOrder = zorder;
+	sceneEntry.scNext = entry->scNext;
+
+	entry->scNext = scene.size();
+
+    scene.push_back(sceneEntry);
+}
+
 void D1Dun::drawRowFrom(int dunCursorX, int dunCursorY, int layer, QPainter &dunPainter, unsigned cellWidth, int drawCursorX, int drawCursorY, const DunDrawParam &params, std::vector<SceneEntry> &scene)
 {
     // LogErrorF("drawRowFrom %d:%d", dunCursorX, dunCursorY);
@@ -2465,6 +2489,7 @@ void D1Dun::drawLayer(QPainter &dunPainter, const DunDrawParam &params, int laye
 
         unsigned numDungeonEntries = scene.size();
         // insert objects
+        if (params.showObjects) {
         // for (int oi = 0; oi < numobjects; ++oi) {
         for (int y = 0; y < this->height; y++) {
         for (int x = 0; x < this->width; x++) {
@@ -2503,7 +2528,9 @@ void D1Dun::drawLayer(QPainter &dunPainter, const DunDrawParam &params, int laye
             scene_addObject(obj, opos, lightIdx, zorder, entry, scene);
         }
         }
+        }
         // insert items
+        if (params.showItems) {
         // for (int i = 0; i < numitems; i++) {
         for (int y = 0; y < this->height; y++) {
         for (int x = 0; x < this->width; x++) {
@@ -2517,7 +2544,9 @@ void D1Dun::drawLayer(QPainter &dunPainter, const DunDrawParam &params, int laye
             scene_addItem(ii, ipos, lightIdx, zorder, entry, scene);
         }
         }
+        }
         // insert monsters
+        if (params.showMonsters) {
         // for (int mnum = 0; mnum < MAXMONSTERS; mnum++) {
         for (int y = 0; y < this->height; y++) {
         for (int x = 0; x < this->width; x++) {
@@ -2536,17 +2565,24 @@ void D1Dun::drawLayer(QPainter &dunPainter, const DunDrawParam &params, int laye
             }
         }
         }
+        }
         // insert missiles
-        /*for (int i = 0; i < nummissiles; i++) {
-            int mi = missileactive[i];
-            MissileStruct* mis = &missile[mi];
-            if (!mis->_miDrawFlag) continue;
-            const unsigned zorder = SubtileZOrder(mis->_mipos) | (((!mis->_miPreFlag) ? ZOR_MISSILE : ZOR_PRE_MISSILE) << ZOR_SHIFT) | OffsetZOrder(mis->_mipos);
-            SceneEntry* entry = scene_placeEntry(area, mis->_mipos, mis->_miAnimWidth, numCells, zorder);
-            if (entry == NULL) continue;
+        if (params.showMissiles) {
+        //for (int i = 0; i < nummissiles; i++) {
+        for (int y = 0; y < this->height; y++) {
+        for (int x = 0; x < this->width; x++) {
+            const MapMissile &mis = this->missiles[y][x];
+            if (mis.miType == 0) continue;
+            POS32 mipos = DungeonToDunPos(x, y);
+            const unsigned zorder = SubtileZOrder(mipos) | (((!mis._miPreFlag) ? ZOR_MISSILE : ZOR_PRE_MISSILE) << ZOR_SHIFT) | OffsetZOrder(mipos);
+            SceneEntry* entry = scene_placeEntry(numCells, numDungeonEntries, zorder, scene);
+            // if (entry == NULL) continue;
             int lightIdx = 0; // dLight[(unsigned)mis->_mipos.x / DUN_WIDTH][(unsigned)mis->_mipos.y / DUN_WIDTH];
-            scene_addMissile(mi, lightIdx, zorder, entry);
-        }*/
+            scene_addMissile(mis, mipos, lightIdx, zorder, entry, scene);
+        }
+        }
+        }
+        }
 
         // shift positions from dungeon to screen
         unsigned subtileWidth = this->min->getSubtileWidth() * MICRO_WIDTH;
@@ -2556,7 +2592,7 @@ void D1Dun::drawLayer(QPainter &dunPainter, const DunDrawParam &params, int laye
         unsigned cellHeight = cellWidth / 2;
 
         int shx = (maxDunSize - 1 - (this->width - this->height)) * cellWidth / 2;
-        int shy = cellHeight;
+        int shy = subtileHeight;
 
         for (unsigned i = 0; i < scene.size(); i++) {
             SceneEntry* entry = &scene[i];
