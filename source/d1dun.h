@@ -341,7 +341,7 @@ private:
     void DrawSceneMissile(QPainter &dungeon, const SceneEntry &sceneEntry, unsigned cellWidth);
     void drawBack(QPainter &dungeon, unsigned cellWidth, int drawCursorX, int drawCursorY, const DunDrawParam &params);
     void drawFloor(QPainter &dungeon, unsigned cellWidth, int drawCursorX, int drawCursorY, int dunCursorX, int dunCursorY, const DunDrawParam &params);
-    void drawCell(QPainter &dungeon, unsigned cellWidth, int drawCursorX, int drawCursorY, int dunCursorX, int dunCursorY, const DunDrawParam &params, std::vector<SceneEntry> &scene);
+    void prepareCell(QPainter &dungeon, unsigned cellWidth, int drawCursorX, int drawCursorY, int dunCursorX, int dunCursorY, const DunDrawParam &params, std::vector<SceneEntry> &scene);
     void drawMeta(QPainter &dungeon, unsigned cellWidth, int drawCursorX, int drawCursorY, int dunCursorX, int dunCursorY, const DunDrawParam &params);
     void drawRowFrom(int dunCursorX, int dunCursorY, int layer, QPainter &dunPainter, unsigned cellWidth, int drawCursorX, int drawCursorY, const DunDrawParam &params, std::vector<SceneEntry> &scene);
     void drawLayer(QPainter &dungeon, const DunDrawParam &params, int layer);

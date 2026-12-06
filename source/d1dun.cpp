@@ -1833,14 +1833,8 @@ void D1Dun::DrawSceneMissile(QPainter &dungeon, const SceneEntry &sceneEntry, un
     }
 }
 
-void D1Dun::drawCell(QPainter &dungeon, unsigned cellWidth, int drawCursorX, int drawCursorY, int dunCursorX, int dunCursorY, const DunDrawParam &params, std::vector<SceneEntry> &scene)
+void D1Dun::prepareCell(QPainter &dungeon, unsigned cellWidth, int drawCursorX, int drawCursorY, int dunCursorX, int dunCursorY, const DunDrawParam &params, std::vector<SceneEntry> &scene)
 {
-    const unsigned backWidth = cellWidth;
-    const unsigned backHeight = cellWidth / 2;
-    unsigned cellCenterX = drawCursorX + backWidth / 2;
-    unsigned cellCenterY = drawCursorY - backHeight / 2;
-    bool middleText = false;
-    bool bottomText = false;
     scene_addCell(this->subtiles[dunCursorY][dunCursorX], this->tiles[dunCursorY / TILE_HEIGHT][dunCursorX / TILE_WIDTH], dunCursorX, dunCursorY, drawCursorX, drawCursorY, scene);
     if (params.tileState == Qt::Checked) {
         int subtileRef = this->subtiles[dunCursorY][dunCursorX];
@@ -1848,191 +1842,6 @@ void D1Dun::drawCell(QPainter &dungeon, unsigned cellWidth, int drawCursorX, int
             int specRef = this->sla->getSpecProperty(subtileRef - 1);
             if (specRef != 0 && this->cls->getFrameCount() >= specRef) {
                 scene_addSpecialCell(specRef, dunCursorX, dunCursorY, drawCursorX, drawCursorY, scene);
-            }
-        }
-    }
-    return;
-    if (params.tileState != Qt::Unchecked) {
-        // draw the subtile
-        int tileRef = this->tiles[dunCursorY / TILE_HEIGHT][dunCursorX / TILE_WIDTH];
-        int subtileRef = this->subtiles[dunCursorY][dunCursorX];
-        if (subtileRef != 0) {
-            if (subtileRef >= 0 && subtileRef <= this->min->getSubtileCount()) {
-                if (params.tileState == Qt::Checked) {
-                    QImage subtileImage = this->min->getSubtileImage(subtileRef - 1);
-                    quint8 rp = this->sla->getRenderProperties(subtileRef - 1);
-                    unsigned drawMask = DM_WALL;
-                    if (rp & TMIF_LEFT_REDRAW) {
-                        drawMask |= (rp & TMIF_LEFT_FOLIAGE) ? DM_LFOL : DM_LMASK;
-                    }
-                    if (rp & TMIF_RIGHT_REDRAW) {
-                        drawMask |= (rp & TMIF_RIGHT_FOLIAGE) ? DM_RFOL : DM_RMASK;
-                    }
-                    drawSubtile(dungeon, subtileImage, drawCursorX, drawCursorY, backWidth, backHeight, drawMask);
-                }
-            } else {
-                middleText = subtileRef != UNDEF_SUBTILE || tileRef == UNDEF_TILE;
-                if (middleText) {
-                    QString text = tr("Subtile%1");
-                    if (subtileRef == UNDEF_SUBTILE) {
-                        text = text.arg("???");
-                    } else {
-                        text = text.arg(subtileRef);
-                    }
-                    QFontMetrics fm(dungeon.font());
-                    unsigned textWidth = fm.horizontalAdvance(text);
-                    dungeon.drawText(cellCenterX - textWidth / 2, cellCenterY - fm.height() / 2, text);
-                }
-            }
-        }
-        // draw tile text
-        static_assert(TILE_WIDTH == 2 && TILE_HEIGHT == 2, "D1Dun::drawImage skips boundary checks.");
-        if (tileRef > 0 && (dunCursorX & 1) && (dunCursorY & 1)) { // !0 || !UNDEF_TILE
-            int undefSubtiles = 0;
-            for (int dy = TILE_HEIGHT - 1; dy >= 0; dy--) {
-                for (int dx = TILE_WIDTH - 1; dx >= 0; dx--) {
-                    int subtileRef = this->subtiles[dunCursorY - dy][dunCursorX - dx];
-                    if (subtileRef == UNDEF_SUBTILE) {
-                        undefSubtiles++;
-                    }
-                }
-            }
-            if (undefSubtiles != 0) {
-                QString text = tr("Tile%1").arg(tileRef);
-                QFontMetrics fm(dungeon.font());
-                unsigned textWidth = fm.horizontalAdvance(text);
-                dungeon.drawText(cellCenterX - textWidth / 2, drawCursorY - backHeight - fm.height() / 2, text);
-            }
-        }
-    }
-    if (params.showMissiles) {
-        // draw the missile
-        const MapMissile &mis = this->missiles[dunCursorY][dunCursorX];
-        if (mis.miType != 0 && mis.miPreFlag) {
-            QImage misImage = this->getMissileImage(mis);
-            if (!misImage.isNull()) {
-                int xo = mis.mix;
-                int yo = mis.miy;
-                dungeon.drawImage(drawCursorX + ((int)backWidth - misImage.width()) / 2 + xo, drawCursorY - misImage.height() + yo, misImage, 0, 0, -1, -1, Qt::NoFormatConversion | Qt::NoOpaqueDetection);
-            } else {
-                QString text = this->getMissileName(mis.miType);
-                QFontMetrics fm(dungeon.font());
-                unsigned textWidth = fm.horizontalAdvance(text);
-                dungeon.drawText(cellCenterX - textWidth / 2, cellCenterY - (3 * fm.height() / 2), text);
-            }
-        }
-    }
-    if (params.showMonsters) {
-        // draw the monster
-        const MapMonster &mon = this->monsters[dunCursorY][dunCursorX];
-        if ((mon.moType.monIndex != 0 || mon.moType.monUnique) && mon.moType.monDeadFlag) {
-            QImage monImage = this->getMonsterImage(mon);
-            if (!monImage.isNull()) {
-                int xo = mon.mox;
-                int yo = mon.moy;
-                dungeon.drawImage(drawCursorX + ((int)backWidth - monImage.width()) / 2 + xo, drawCursorY - monImage.height() + yo, monImage, 0, 0, -1, -1, Qt::NoFormatConversion | Qt::NoOpaqueDetection);
-            } else {
-                QString text = this->getMonsterName(mon.moType);
-                QFontMetrics fm(dungeon.font());
-                unsigned textWidth = fm.horizontalAdvance(text);
-                dungeon.drawText(cellCenterX - textWidth / 2, cellCenterY - (3 * fm.height() / 2), text);
-            }
-        }
-    }
-    if (params.showObjects) {
-        // draw the object
-        const MapObject &obj = this->objects[dunCursorY][dunCursorX];
-        if (obj.oType != 0 && obj.oPreFlag) {
-            QImage objectImage = this->getObjectImage(obj);
-            if (!objectImage.isNull()) {
-                dungeon.drawImage(drawCursorX + ((int)backWidth - objectImage.width()) / 2, drawCursorY - objectImage.height(), objectImage, 0, 0, -1, -1, Qt::NoFormatConversion | Qt::NoOpaqueDetection);
-            } else {
-                QString text = this->getObjectName(obj.oType);
-                QFontMetrics fm(dungeon.font());
-                unsigned textWidth = fm.horizontalAdvance(text);
-                dungeon.drawText(cellCenterX - textWidth / 2, cellCenterY + (middleText ? 1 : -1) * fm.height() / 2, text);
-                bottomText = middleText;
-            }
-        }
-    }
-    if (params.showItems) {
-        // draw the item
-        int itemIndex = this->items[dunCursorY][dunCursorX];
-        if (itemIndex != 0) {
-            QImage itemImage = this->getItemImage(itemIndex);
-            if (!itemImage.isNull()) {
-                dungeon.drawImage(drawCursorX + ((int)backWidth - itemImage.width()) / 2, drawCursorY - itemImage.height(), itemImage, 0, 0, -1, -1, Qt::NoFormatConversion | Qt::NoOpaqueDetection);
-            } else {
-                QString text = this->getItemName(itemIndex);
-                // dungeon.setFont(font);
-                // dungeon.setPen(font);
-                QFontMetrics fm(dungeon.font());
-                unsigned textWidth = fm.horizontalAdvance(text);
-                dungeon.drawText(cellCenterX - textWidth / 2, cellCenterY + (bottomText ? 3 : 1) * fm.height() / 2, text);
-            }
-        }
-    }
-    // params.showPlayers && pDeadFlag
-    // params.showPlayers && !pDeadFlag
-    if (params.showMonsters) {
-        // draw the monster
-        const MapMonster &mon = this->monsters[dunCursorY][dunCursorX];
-        if ((mon.moType.monIndex != 0 || mon.moType.monUnique) && !mon.moType.monDeadFlag) {
-            mapMonsters[&mon] = { drawCursorX, drawCursorY };
-            QImage monImage = this->getMonsterImage(mon);
-            if (!monImage.isNull()) {
-                int xo = mon.mox;
-                int yo = mon.moy;
-                dungeon.drawImage(drawCursorX + ((int)backWidth - monImage.width()) / 2 + xo, drawCursorY - monImage.height() + yo, monImage, 0, 0, -1, -1, Qt::NoFormatConversion | Qt::NoOpaqueDetection);
-            } else {
-                QString text = this->getMonsterName(mon.moType);
-                QFontMetrics fm(dungeon.font());
-                unsigned textWidth = fm.horizontalAdvance(text);
-                dungeon.drawText(cellCenterX - textWidth / 2, cellCenterY - (3 * fm.height() / 2), text);
-            }
-        }
-    }
-    if (params.showMissiles) {
-        // draw the missile
-        const MapMissile &mis = this->missiles[dunCursorY][dunCursorX];
-        if (mis.miType != 0 && !mis.miPreFlag) {
-            QImage misImage = this->getMissileImage(mis);
-            if (!misImage.isNull()) {
-                int xo = mis.mix;
-                int yo = mis.miy;
-                dungeon.drawImage(drawCursorX + ((int)backWidth - misImage.width()) / 2 + xo, drawCursorY - misImage.height() + yo, misImage, 0, 0, -1, -1, Qt::NoFormatConversion | Qt::NoOpaqueDetection);
-            } else {
-                QString text = this->getMissileName(mis.miType);
-                QFontMetrics fm(dungeon.font());
-                unsigned textWidth = fm.horizontalAdvance(text);
-                dungeon.drawText(cellCenterX - textWidth / 2, cellCenterY - (3 * fm.height() / 2), text);
-            }
-        }
-    }
-    if (params.showObjects) {
-        // draw the object
-        const MapObject &obj = this->objects[dunCursorY][dunCursorX];
-        if (obj.oType != 0 && !obj.oPreFlag) {
-            QImage objectImage = this->getObjectImage(obj);
-            if (!objectImage.isNull()) {
-                dungeon.drawImage(drawCursorX + ((int)backWidth - objectImage.width()) / 2, drawCursorY - objectImage.height(), objectImage, 0, 0, -1, -1, Qt::NoFormatConversion | Qt::NoOpaqueDetection);
-            } else {
-                QString text = this->getObjectName(obj.oType);
-                QFontMetrics fm(dungeon.font());
-                unsigned textWidth = fm.horizontalAdvance(text);
-                dungeon.drawText(cellCenterX - textWidth / 2, cellCenterY + (middleText ? 1 : -1) * fm.height() / 2, text);
-                bottomText = middleText;
-            }
-        }
-    }
-    if (params.tileState == Qt::Checked) {
-        // draw special cel
-        int subtileRef = this->subtiles[dunCursorY][dunCursorX];
-        if (subtileRef > 0 && subtileRef <= this->min->getSubtileCount()) {
-            int specRef = this->sla->getSpecProperty(subtileRef - 1);
-            if (specRef != 0 && this->cls->getFrameCount() >= specRef) {
-                QImage specImage = this->cls->getFrameImage(specRef - 1);
-                dungeon.drawImage(drawCursorX, drawCursorY - specImage.height(), specImage, 0, 0, -1, -1, Qt::NoFormatConversion | Qt::NoOpaqueDetection);
             }
         }
     }
@@ -2564,7 +2373,7 @@ void D1Dun::drawRowFrom(int dunCursorX, int dunCursorY, int layer, QPainter &dun
     // LogErrorF("drawRowFrom %d:%d", dunCursorX, dunCursorY);
     while (dunCursorX < this->width && dunCursorY >= 0) {
         int len = 1;
-        /*if (layer == 2) {
+        if (layer == 2) {
             unsigned zorder = this->subtilesZOrder[dunCursorY][dunCursorX];
             while (true) {
                 if (dunCursorX + len == this->width) {
@@ -2577,7 +2386,7 @@ void D1Dun::drawRowFrom(int dunCursorX, int dunCursorY, int layer, QPainter &dun
                     break;
                 len++;
             }
-        }*/
+        }
         len--;
 
         dunCursorY -= len;
@@ -2589,7 +2398,7 @@ void D1Dun::drawRowFrom(int dunCursorX, int dunCursorY, int layer, QPainter &dun
             if (layer == 1) {
                 this->drawFloor(dunPainter, cellWidth, drawCursorX, drawCursorY, dunCursorX, dunCursorY, params);
             } else if (layer == 2) {
-                this->drawCell(dunPainter, cellWidth, drawCursorX, drawCursorY, dunCursorX, dunCursorY, params, scene);
+                this->prepareCell(dunPainter, cellWidth, drawCursorX, drawCursorY, dunCursorX, dunCursorY, params, scene);
             } else { // if (layer == 3) {
                 this->drawMeta(dunPainter, cellWidth, drawCursorX, drawCursorY, dunCursorX, dunCursorY, params);
             }
@@ -2809,13 +2618,6 @@ void D1Dun::drawLayer(QPainter &dunPainter, const DunDrawParam &params, int laye
 
                 sp.x += shx;
                 sp.y += shy;
-
-                if (entry->scType == SCT_MONSTER) {
-                    POS32 rp = mapMonsters[entry->mapMon];
-                    if (rp.x != sp.x || rp.y != sp.y) {
-                        dProgressErr() << QString("%1:%2 vs %3:%4 shift %5:%6 sub %7:%8 pos %9:%10").arg(rp.x).arg(rp.y).arg(sp.x).arg(sp.y).arg(shx).arg(shy).arg(subtileWidth).arg(subtileHeight).arg(entry->scPosx).arg(entry->scPosy);
-                    }
-                }
 
                 entry->scPosx = sp.x;
                 entry->scPosy = sp.y;
