@@ -1627,7 +1627,7 @@ static unsigned OffsetZOrder(POS32 pos)
 }
 
 static std::map<const MapMonster*, POS32> mapMonsters;
-static void scene_addCell(int pn, int tn, int x, int y, int dx, int dy, std::vector<SceneEntry> &scene)
+void D1Dun::scene_addCell(int pn, int tn, int x, int y, int dx, int dy, std::vector<SceneEntry> &scene)
 {
     SceneEntry sceneEntry;
 
@@ -1650,7 +1650,7 @@ static void scene_addCell(int pn, int tn, int x, int y, int dx, int dy, std::vec
     scene.push_back(sceneEntry);
 }
 
-static void scene_addSpecialCell(BYTE bv, int x, int y, int dx, int dy, std::vector<SceneEntry> &scene)
+void D1Dun::scene_addSpecialCell(int bv, int x, int y, int dx, int dy, std::vector<SceneEntry> &scene)
 {
     SceneEntry sceneEntry;
 
@@ -1669,7 +1669,7 @@ static void scene_addSpecialCell(BYTE bv, int x, int y, int dx, int dy, std::vec
     scene.push_back(sceneEntry);
 }
 
-void D1Dun::DrawSceneCell(QPainter &dungeon, SceneEntry &sceneEntry, unsigned cellWidth, const DunDrawParam &params, bool &middleText)
+void D1Dun::DrawSceneCell(QPainter &dungeon, const SceneEntry &sceneEntry, unsigned cellWidth, const DunDrawParam &params, bool &middleText)
 {
     const unsigned backWidth = cellWidth;
     const unsigned backHeight = cellWidth / 2;
@@ -1734,7 +1734,7 @@ void D1Dun::DrawSceneCell(QPainter &dungeon, SceneEntry &sceneEntry, unsigned ce
     }
 }
 
-void D1Dun::DrawSceneSpecial(QPainter &dungeon, SceneEntry &sceneEntry)
+void D1Dun::DrawSceneSpecial(QPainter &dungeon, const SceneEntry &sceneEntry)
 {
     int drawCursorX = sceneEntry.scPosx;
     int drawCursorY = sceneEntry.scPosy;
@@ -1743,7 +1743,7 @@ void D1Dun::DrawSceneSpecial(QPainter &dungeon, SceneEntry &sceneEntry)
     dungeon.drawImage(drawCursorX, drawCursorY - specImage.height(), specImage, 0, 0, -1, -1, Qt::NoFormatConversion | Qt::NoOpaqueDetection);
 }
 
-void D1Dun::DrawSceneItem(QPainter &dungeon, SceneEntry &sceneEntry, unsigned cellWidth, bool &bottomText)
+void D1Dun::DrawSceneItem(QPainter &dungeon, const SceneEntry &sceneEntry, unsigned cellWidth, bool &bottomText)
 {
     const unsigned backWidth = cellWidth;
     const unsigned backHeight = cellWidth / 2;
@@ -1768,7 +1768,7 @@ void D1Dun::DrawSceneItem(QPainter &dungeon, SceneEntry &sceneEntry, unsigned ce
     }
 }
 
-void D1Dun::DrawSceneObject(QPainter &dungeon, SceneEntry &sceneEntry, unsigned cellWidth, bool &middleText, bool &bottomText)
+void D1Dun::DrawSceneObject(QPainter &dungeon, const SceneEntry &sceneEntry, unsigned cellWidth, bool &middleText, bool &bottomText)
 {
     const unsigned backWidth = cellWidth;
     const unsigned backHeight = cellWidth / 2;
@@ -1789,7 +1789,7 @@ void D1Dun::DrawSceneObject(QPainter &dungeon, SceneEntry &sceneEntry, unsigned 
         }
 }
 
-void D1Dun::DrawSceneMonster(QPainter &dungeon, SceneEntry &sceneEntry, unsigned cellWidth)
+void D1Dun::DrawSceneMonster(QPainter &dungeon, const SceneEntry &sceneEntry, unsigned cellWidth)
 {
     const unsigned backWidth = cellWidth;
     const unsigned backHeight = cellWidth / 2;
@@ -1811,7 +1811,7 @@ void D1Dun::DrawSceneMonster(QPainter &dungeon, SceneEntry &sceneEntry, unsigned
     }
 }
 
-void D1Dun::DrawSceneMissile(QPainter &dungeon, SceneEntry &sceneEntry, unsigned cellWidth)
+void D1Dun::DrawSceneMissile(QPainter &dungeon, const SceneEntry &sceneEntry, unsigned cellWidth)
 {
     const unsigned backWidth = cellWidth;
     const unsigned backHeight = cellWidth / 2;
@@ -2803,7 +2803,8 @@ void D1Dun::drawLayer(QPainter &dunPainter, const DunDrawParam &params, int laye
             case SCT_MONSTER:
             case SCT_DEAD_MONSTER:
             // case SCT_PLAYER:
-            // case SCT_DEAD_PLAYER: {
+            // case SCT_DEAD_PLAYER:
+            {
                 POS32 sp = DunToScreen({ entry->scPosx, entry->scPosy }, cellWidth, cellHeight);
 
                 sp.x += shx;
@@ -2830,8 +2831,8 @@ void D1Dun::drawLayer(QPainter &dunPainter, const DunDrawParam &params, int laye
         const SceneEntry* entry = &scene[0];
         for (; ; entry = &scene[entry->scNext]) {
             // i++;
-            gbCelTransparencyActive = entry->scTrans;
-            light_trn_index = entry->scLight;
+            // gbCelTransparencyActive = entry->scTrans;
+            // light_trn_index = entry->scLight;
             switch (entry->scType) {
             // case SCT_FLOOR:        DrawSceneFloor(dunPainter, *entry, cellWidth);       continue; // light
             case SCT_CELL:         DrawSceneCell(dunPainter, *entry, cellWidth, params, middleText);       continue; // light, transp
