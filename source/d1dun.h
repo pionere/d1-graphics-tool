@@ -331,6 +331,12 @@ private:
     static void DrawAutomapStairs(int sx, int sy);
     static void DrawAutomapDoorDiamond(int dir, int sx, int sy);
     static void DrawMap(int drawCursorX, int drawCursorY, uint8_t automap_type);
+    void DrawSceneCell(QPainter &dungeon, SceneEntry &sceneEntry, unsigned cellWidth, const DunDrawParam &params, bool &middleText);
+    void DrawSceneSpecial(QPainter &dungeon, SceneEntry &sceneEntry);
+    void DrawSceneItem(QPainter &dungeon, SceneEntry &sceneEntry, unsigned cellWidth, bool &bottomText);
+    void DrawSceneObject(QPainter &dungeon, SceneEntry &sceneEntry, unsigned cellWidth, bool &middleText, bool &bottomText);
+    void DrawSceneMonster(QPainter &dungeon, SceneEntry &sceneEntry, unsigned cellWidth);
+    void DrawSceneMissile(QPainter &dungeon, SceneEntry &sceneEntry, unsigned cellWidth);
     void drawBack(QPainter &dungeon, unsigned cellWidth, int drawCursorX, int drawCursorY, const DunDrawParam &params);
     void drawFloor(QPainter &dungeon, unsigned cellWidth, int drawCursorX, int drawCursorY, int dunCursorX, int dunCursorY, const DunDrawParam &params);
     void drawCell(QPainter &dungeon, unsigned cellWidth, int drawCursorX, int drawCursorY, int dunCursorX, int dunCursorY, const DunDrawParam &params, std::vector<SceneEntry> &scene);
