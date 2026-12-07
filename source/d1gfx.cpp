@@ -2365,7 +2365,7 @@ std::pair<int, D1GfxFrame*> D1GfxFrame::getShadowFrame() const
             for (int x = 0; x < this->width; x++) {
                 D1GfxPixel pixel = shadow->getPixel(x, y);
                 if (pixel.isTransparent()) continue;
-                if (frame->getPixel(x, y).isTransparent()) {
+                if (this->getPixel(x, y).isTransparent()) {
                     missingShadow = true;
                 }
             }
@@ -2406,7 +2406,7 @@ std::pair<int, D1GfxFrame*> D1GfxFrame::getShadowFrame() const
         while (!sources.empty()) {
             QPoint bp;
             int best = 0;
-            for (auto it = source.begin();; it != it.end(); it++) {
+            for (auto it = sources.begin(); it != sources.end(); it++) {
                 int cc = it.value.count();
                 if (cc > best) {
                     best = cc;
@@ -2419,7 +2419,7 @@ std::pair<int, D1GfxFrame*> D1GfxFrame::getShadowFrame() const
             for (const QPoint sp : shp) {
                 shadow->setPixel(sp.x(), sp.y(), D1GfxPixel::colorPixel(0));
             }
-            for (auto it = source.begin();; it != it.end(); it++) {
+            for (auto it = sources.begin(); it != sources.end(); it++) {
                 it.value().remove(bp);
                 it.value().subtract(shp);
             }
@@ -2461,7 +2461,7 @@ bool D1GfxFrame::removeShadows()
 
 bool D1GfxFrame::genShadows(int baseline)
 {
-    D1GfxFrame* work = new D1GfxFrame(this);
+    D1GfxFrame* work = new D1GfxFrame(*this);
 
     work->removeShadows();
 
@@ -2505,7 +2505,7 @@ void D1Gfx::checkShadows() const
     for (const D1GfxFrame* frame : this->frames) {
         int fb = frame->checkShadows();
         baselinesList.append(QString::number(fb));
-        baselinesSet[fb]++;
+        baselinesMap[fb]++;
     }
     bool missingBaseline = baselinesMap.contains(-1);
     if (missingBaseline) {
@@ -2517,7 +2517,7 @@ void D1Gfx::checkShadows() const
         }
         dProgress() << tr("Cound not determine baseline for frame(s) %1.", "", frameList.count()).arg(frameList.join(", "));
 
-        baselinesMap.erase(-1);
+        baselinesMap.remove(-1);
     }
 
     if (baselinesMap.count() > 1) {
@@ -2536,7 +2536,7 @@ void D1Gfx::checkShadows() const
                         uniqs.append(QString::number(i + 1));
                     }
                 }
-                baselinesMap.erase(uniq);
+                baselinesMap.remove(uniq);
                 dProgress() << tr("Frame(s) %1 have baseline %2, while the rest of the frames %3.", "", uniqs.count()).arg(uniqs.join(", ")).arg(uniq).arg(baselinesMap.firstKey());
             } else {
                 for (auto it = baselinesMap.begin(); it != baselinesMap.end(); it++) {

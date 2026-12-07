@@ -2819,7 +2819,7 @@ void MainWindow::on_actionDel_Tile_triggered()
     this->updateWindow();
 }
 
-void on_actionCheck_Shadows_triggered()
+void MainWindow::on_actionCheck_Shadows_triggered()
 {
     const bool gfxOnly = QGuiApplication::queryKeyboardModifiers() & Qt::ShiftModifier;
 
@@ -2833,7 +2833,7 @@ void on_actionCheck_Shadows_triggered()
     }
 }
 
-void on_actionRemove_Shadows_triggered()
+void MainWindow::on_actionRemove_Shadows_triggered()
 {
     const bool gfxOnly = QGuiApplication::queryKeyboardModifiers() & Qt::ShiftModifier;
 
@@ -2848,7 +2848,7 @@ void on_actionRemove_Shadows_triggered()
     this->updateWindow();
 }
 
-void on_actionGenerate_Shadows_triggered()
+void MainWindow::on_actionGenerate_Shadows_triggered()
 {
     if (this->shadowsGenerateDialog == nullptr) {
         this->shadowsGenerateDialog = new ShadowsGenerateDialog(this);

@@ -4874,6 +4874,7 @@ bool D1Dun::changeSubtileAt(int posx, int posy, int subtileRef)
     if (this->type == D1DUN_TYPE::RAW) {
         this->modified = true;
     }
+    return true;
 }
 
 bool D1Dun::changeTileAt(int tilePosX, int tilePosY, int tileRef)
