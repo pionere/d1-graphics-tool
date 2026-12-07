@@ -1842,6 +1842,9 @@ void MainWindow::openFile(const OpenAsParam &params)
     this->ui->actionMerge->setEnabled(fileType != FILE_CONTENT::TBL && fileType != FILE_CONTENT::CPP);
     this->ui->actionMask->setEnabled(fileType != FILE_CONTENT::TBL && fileType != FILE_CONTENT::CPP);
     this->ui->actionOptimize->setEnabled(this->celView != nullptr);
+    this->ui->actionCheck_Shadows->setEnabled(this->celView != nullptr || this->gfxsetView != nullptr);
+    this->ui->actionRemove_Shadows->setEnabled(this->celView != nullptr || this->gfxsetView != nullptr);
+    this->ui->actionGenerate_Shadows->setEnabled(this->celView != nullptr || this->gfxsetView != nullptr);
     // - Reports
     this->ui->actionReportBoundary->setEnabled(this->celView != nullptr || this->gfxsetView != nullptr);
     // this->ui->actionReportColoredFrames->setEnabled(true);
@@ -2046,6 +2049,19 @@ void MainWindow::mergeFrames(const MergeFramesParam &params)
     }
     if (this->gfxsetView != nullptr) {
         this->gfxsetView->mergeFrames(params);
+    }
+    this->updateWindow();
+}
+
+void MainWindow::genShadows(const ShadowsGenerateParam &params)
+{
+    if (params.shadowAll) {
+        for (int i = 0; i < this->gfxset->getGfxCount(); i++) {
+            D1Gfx* currGfx = this->gfxset->getGfx(i);
+            currGfx->genShadows(params);
+        }
+    } else {
+        this->gfx->genShadows(params);
     }
     this->updateWindow();
 }
@@ -2801,6 +2817,44 @@ void MainWindow::on_actionDel_Tile_triggered()
 {
     this->levelCelView->removeCurrentTile();
     this->updateWindow();
+}
+
+void on_actionCheck_Shadows_triggered()
+{
+    const bool gfxOnly = QGuiApplication::queryKeyboardModifiers() & Qt::ShiftModifier;
+
+    if (this->gfxset != nullptr && !gfxOnly) {
+        for (int i = 0; i < this->gfxset->getGfxCount(); i++) {
+            D1Gfx* currGfx = this->gfxset->getGfx(i);
+            currGfx->checkShadows();
+        }
+    } else {
+        this->gfx->checkShadows();
+    }
+}
+
+void on_actionRemove_Shadows_triggered()
+{
+    const bool gfxOnly = QGuiApplication::queryKeyboardModifiers() & Qt::ShiftModifier;
+
+    if (this->gfxset != nullptr && !gfxOnly) {
+        for (int i = 0; i < this->gfxset->getGfxCount(); i++) {
+            D1Gfx* currGfx = this->gfxset->getGfx(i);
+            currGfx->removeShadows();
+        }
+    } else {
+        this->gfx->removeShadows();
+    }
+    this->updateWindow();
+}
+
+void on_actionGenerate_Shadows_triggered()
+{
+    if (this->shadowsGenerateDialog == nullptr) {
+        this->shadowsGenerateDialog = new ShadowsGenerateDialog(this);
+    }
+    this->shadowsGenerateDialog->initialize(this->gfx, this->gfxset);
+    this->shadowsGenerateDialog->show();
 }
 
 void MainWindow::on_actionToggle_View_triggered()

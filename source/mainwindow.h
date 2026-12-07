@@ -39,10 +39,11 @@
 #include "progressdialog.h"
 #include "remapdialog.h"
 #include "resizedialog.h"
-#include "trngeneratedialog.h"
 #include "saveasdialog.h"
 #include "settingsdialog.h"
+#include "shadowsgeneratedialog.h"
 #include "tblview.h"
+#include "trngeneratedialog.h"
 #include "upscaledialog.h"
 #include "upscaletaskdialog.h"
 
@@ -130,6 +131,7 @@ public:
     void resize(const ResizeParam &params);
     void upscale(const UpscaleParam &params);
     void mergeFrames(const MergeFramesParam &params);
+    void genShadows(const ShadowsGenerateParam &params);
 
     void gfxChanged(D1Gfx *gfx);
     void paletteWidget_callback(PaletteWidget *widget, PWIDGET_CALLBACK_TYPE type);
@@ -205,6 +207,10 @@ public slots:
     void on_actionDuplicate_Tile_triggered();
     void on_actionReplace_Tile_triggered();
     void on_actionDel_Tile_triggered();
+
+    void on_actionCheck_Shadows_triggered();
+    void on_actionRemove_Shadows_triggered();
+    void on_actionGenerate_Shadows_triggered();
 
     void on_actionToggle_View_triggered();
     void on_actionToggle_Painter_triggered();
@@ -405,6 +411,7 @@ private:
     PatchDungeonDialog *patchDungeonDialog = nullptr;
     PatchGfxDialog *patchGfxDialog = nullptr;
     PatchTilesetDialog *patchTilesetDialog = nullptr;
+    ShadowsGenerateDialog *shadowsGenerateDialog = nullptr;
     TrnGenerateDialog *trnGenerateDialog = nullptr;
     RemapDialog *remapDialog = nullptr;
     PaletteShowDialog *paletteShowDialog = nullptr;

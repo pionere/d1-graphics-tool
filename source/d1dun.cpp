@@ -1626,7 +1626,6 @@ static unsigned OffsetZOrder(POS32 pos)
     return sy >> 1;
 }
 
-static std::map<const MapMonster*, POS32> mapMonsters;
 void D1Dun::scene_addCell(int pn, int tn, int x, int y, int dx, int dy, std::vector<SceneEntry> &scene)
 {
     SceneEntry sceneEntry;
@@ -2439,7 +2438,6 @@ void D1Dun::drawLayer(QPainter &dunPainter, const DunDrawParam &params, int laye
         this->drawBack(dunPainter, cellWidth, drawCursorX, drawCursorY, params);
         return;
     }
-    mapMonsters.clear();
     std::vector<SceneEntry> scene;
     // draw top triangle
     for (int i = 0; i < minDunSize; i++) {
