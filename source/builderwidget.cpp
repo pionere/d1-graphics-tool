@@ -339,6 +339,20 @@ void BuilderWidget::dunHovered(const QPoint &cell)
     this->redrawOverlay(false);
 }
 
+static bool ImageIsEmpty(const QImage &image)
+{
+    if (image.isNull())
+        return true;
+    for (int y = 0; y < image.height(); y++) {
+        const QRgb *line = (const QRgb *)image.scanLine(y);
+        for (int x = 0; x < image.width(); x++) {
+            if (qAlpha(line[x]) != 0)
+                return false;
+        }
+    }
+    return true;
+}
+
 void BuilderWidget::redrawOverlay(bool forceRedraw)
 {
     unsigned subtileWidth = this->tileset->min->getSubtileWidth() * MICRO_WIDTH;
@@ -398,7 +412,7 @@ void BuilderWidget::redrawOverlay(bool forceRedraw)
             }
             break;
         }
-        if (image.isNull()) {
+        if (ImageIsEmpty(image)) {
             int mpl = (this->overlayType == BEM_TILE || this->overlayType == BEM_TILE_PROTECTION) ? 2 : 1;
             image = QImage(cellWidth * mpl, cellHeight * mpl, QImage::Format_ARGB32);
             image.fill(Qt::transparent);
