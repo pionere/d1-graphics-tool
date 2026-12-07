@@ -777,7 +777,7 @@ void MakeLightTable()
 	}
 }
 
-unsigned AddLight(int x, int y, int r)
+unsigned AddLight(POS32 pos, int r)
 {
     return NO_LIGHT;
 }
@@ -790,23 +790,19 @@ void ChangeLightRadius(unsigned lnum, int r)
 {
 }
 
-void ChangeLightXY(unsigned lnum, int x, int y)
+void ChangeLightXY(unsigned lnum, POS32 pos)
 {
 }
 
-void ChangeLightScreenOff(unsigned lnum, int xsoff, int ysoff)
+void CondChangeLightXY(unsigned lnum, POS32 pos)
 {
 }
 
-void CondChangeLightXY(unsigned lnum, int x, int y)
+void ChangeLight(unsigned lnum, POS32 pos, int r)
 {
 }
 
-void ChangeLight(unsigned lnum, int x, int y, int r)
-{
-}
-
-void ChangeVisionXY(unsigned vnum, int x, int y)
+void ChangeVisionXY(unsigned vnum, POS32 pos)
 {
 }
 

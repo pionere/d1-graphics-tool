@@ -2363,6 +2363,7 @@ typedef enum _monster_ai {
 	AI_LAZHELP,
 	AI_LACHDAN,
 	AI_WARLORD,
+	AI_CLOSER,
 #ifdef HELLFIRE
 	AI_HORKDMN,
 #endif
@@ -3315,6 +3316,7 @@ typedef enum object_anim_mode {
 typedef enum object_break_mode {
 	OBM_UNBREAKABLE,
 	OBM_BREAKABLE,
+	OBM_VOLATILE,
 	OBM_BROKEN
 } object_break_mode;
 
@@ -3323,6 +3325,14 @@ typedef enum object_door_type {
 	ODT_LEFT,
 	ODT_RIGHT,
 } object_door_type;
+
+typedef enum object_pre_flag {
+	OPR_NORMAL,   // draw using ZOR_OBJECT
+	OPR_FLOOR,    // draw using ZOR_PRE_OBJECT
+	OPR_SHIFT_N,  // draw shifted with half subtile to north using with ZOR_OBJECT
+	OPR_SHIFT_NN, // draw shifted with one and a half subtile to north using with ZOR_OBJECT
+	OPR_SHIFT_NE, // draw shifted with one and a half subtile to north-east using with ZOR_OBJECT
+} object_pre_flag;
 
 typedef enum object_trap_mode {
 	OTM_NONE,
@@ -3757,6 +3767,40 @@ typedef enum _draw_mask_type {
 	DMT_FLOOR_TRN_UP_RIGHT,		// UpperRightMask
 	DMT_EMPTY,
 } _draw_mask_type;
+
+typedef enum scene_entry_type {
+	SCT_FLOOR,
+	SCT_CELL,
+	SCT_SPECIAL,
+	SCT_ITEM,
+	SCT_OBJECT,
+	SCT_MISSILE,
+	SCT_MONSTER,
+	SCT_DEAD_MONSTER,
+	SCT_PLAYER,
+	SCT_DEAD_PLAYER,
+	SCT_TOWNER,
+	SCT_DUMMY,
+} scene_entry_type;
+
+typedef enum z_order {
+	ZOR_CELL,
+	ZOR_FLOOR = ZOR_CELL,
+	ZOR_PRE_OBJECT,
+	ZOR_PRE_MISSILE,
+	ZOR_DEAD_MONSTER,
+	ZOR_PRE_ITEM,
+	ZOR_DEAD_PLAYER,
+	ZOR_PLAYER,
+	ZOR_MONSTER = ZOR_PLAYER,
+	ZOR_TOWNER = ZOR_PLAYER,
+	// ZOR_ITEM = ZOR_PLAYER,
+	ZOR_MISSILE = ZOR_PLAYER,
+	ZOR_OBJECT = ZOR_PLAYER,
+	ZOR_SPECIAL_CELL,
+
+	ZOR_SHIFT = 6
+} z_order;
 
 typedef enum _automap_mode {
 	AMM_NONE,

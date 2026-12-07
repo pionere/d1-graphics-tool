@@ -224,7 +224,7 @@ static void LoadGameLevel(int lvldir, D1Dun *dun)
 	// int32_t gameSeed = sglGameSeed;
 
 	IncProgress();
-	InitLvlDungeon();
+	InitLvlDungeon(); // load tiles + meta data, reset pWarps, pSetPieces
 	IncProgress();
 
 	InitLvlAutomap();
@@ -246,7 +246,7 @@ static void LoadGameLevel(int lvldir, D1Dun *dun)
 	CreateDungeon();
 	// LoadLvlPalette();
 	int rv = RandRange(1, 4);
-	InitLvlMap(); // reset: dMonster, dObject, dPlayer, dItem, dMissile, dFlags+, dLight+
+	InitLvlMap(); // reset: dMonster, dObject, dPlayer, dFlags+, dLight+
 	StoreProtections(dun);
 	IncProgress();
 	if (currLvl._dType != DTYPE_TOWN) {
@@ -270,8 +270,8 @@ static void LoadGameLevel(int lvldir, D1Dun *dun)
 	CreateThemeRooms(); // populate theme rooms
 	FreeSetPieces();
 	IncProgress();
-//	InitMissiles();
-//	SavePreLighting();
+//	InitMissiles();  // reset missiles
+//	SavePreLighting(); // fill dPreLight
 	InitView(lvldir);
 
 	IncProgress();
@@ -393,6 +393,11 @@ void EnterGameLevel(D1Dun *dun, D1Tileset *tileset, LevelCelView *view, const Ge
             dun->setTileAt(x, y, baseTile);
         }
     }
+    for (int y = 0; y < MAXDUNY; y++) {
+        for (int x = 0; x < MAXDUNX; x++) {
+            dun->setItemAt(x, y, 0);
+        }
+    }
     for (int y = 0; y < DMAXY; y++) {
         for (int x = 0; x < DMAXX; x++) {
             dun->setTileAt(DBORDERX + x * TILE_WIDTH, DBORDERY + y * TILE_HEIGHT, dungeon[x][y]);
@@ -401,15 +406,15 @@ void EnterGameLevel(D1Dun *dun, D1Tileset *tileset, LevelCelView *view, const Ge
     std::vector<ObjStruct> objectTypes;
     std::set<int> itemTypes;
     // std::vector<int> monUniques;
+    for (int i = 0; i < numitems; i++) {
+        const ItemStruct* is = &items[itemactive[i]];
+        int idx = is->_iIdx + 1;
+        itemTypes.insert(idx - 1);
+        dun->setItemAt((unsigned)is->_ipos.x / DUN_WIDTH, (unsigned)is->_ipos.y / DUN_WIDTH, idx);
+    }
     for (int y = 0; y < MAXDUNY; y++) {
         for (int x = 0; x < MAXDUNX; x++) {
             dun->setSubtileAt(x, y, dPiece[x][y]);
-            int item = dItem[x][y];
-            if (item != 0) {
-                item = items[item - 1]._iIdx + 1;
-                itemTypes.insert(item - 1);
-            }
-            dun->setItemAt(x, y, item);
             int mon = dMonster[x][y];
             DunMonsterType monType = { 0, false };
             if (mon != 0) {

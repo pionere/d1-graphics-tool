@@ -17,6 +17,22 @@ DEVILUTION_BEGIN_NAMESPACE
 #define BASE_MEGATILE_L4 30
 /** The default floor tile. */
 #define DEFAULT_MEGATILE_L4 6
+/** Border to optimize the speed of the dungeon generation (Should be 6 on Hell4). */
+#define GEN_BORDER 1
+/** Size of the additional rooms in the dungeon. */
+#define ROOM_MIN 2
+#define ROOM_MAX 6
+/** Size of the rooms on Hell4. */
+#define DQUAD_ROOM_SIZE 14
+
+#define DIAB_QUAD_1W 6
+#define DIAB_QUAD_1H 6
+#define DIAB_QUAD_2W 11
+#define DIAB_QUAD_2H 12
+#define DIAB_QUAD_3W 11
+#define DIAB_QUAD_3H 11
+#define DIAB_QUAD_4W 9
+#define DIAB_QUAD_4H 9
 
 static_assert(DQUAD_ROOM_SIZE <= L4BLOCKX, "Rooms of diablo-quads must fit to the dungeon blocks of DRLG_L4 I.");
 static_assert(DQUAD_ROOM_SIZE <= L4BLOCKY, "Rooms of diablo-quads must fit to the dungeon blocks of DRLG_L4 II.");
@@ -1193,36 +1209,40 @@ static void L4Block2Dungeon()
 	int i, j;
 	static_assert(sizeof(dungeon[0][0]) == 1, "memset on dungeon does not work in L4Block2Dungeon.");
 	if (sizeof(dungeon) != L4BLOCKX * L4BLOCKY * 4 || sizeof(dungeon[0]) != L4BLOCKY * 2) {
-		memset(dungeon, BASE_MEGATILE_L4, sizeof(dungeon));
+		memset(dungeon, 0, sizeof(dungeon));
 	}
+	// top-left block
 	for (j = 0; j < L4BLOCKY; j++) {
 		for (i = 0; i < L4BLOCKX; i++) {
-			dungeon[i][j] = drlg.dungBlock[i][j];
+			dungeon[i + DMAXX / 2 - L4BLOCKX][j + DMAXY / 2 - L4BLOCKY] = drlg.dungBlock[i][j];
 		}
 	}
+	// top-right block
 	for (j = 0; j < L4BLOCKY; j++) {
 		for (i = 0; i < L4BLOCKX; i++) {
-			dungeon[i][j + L4BLOCKY] = drlg.dungBlock[i][L4BLOCKY - 1 - j];
+			dungeon[i + DMAXX / 2 - L4BLOCKX][DMAXY / 2 + j] = drlg.dungBlock[i][L4BLOCKY - 1 - j];
 		}
 	}
+	// bottom-left block
 	for (j = 0; j < L4BLOCKY; j++) {
 		for (i = 0; i < L4BLOCKX; i++) {
-			dungeon[i + L4BLOCKX][j] = drlg.dungBlock[L4BLOCKX - 1 - i][j];
+			dungeon[DMAXX / 2 + i][DMAXY / 2 - L4BLOCKY + j] = drlg.dungBlock[L4BLOCKX - 1 - i][j];
 		}
 	}
+	// bottom-right block
 	for (j = 0; j < L4BLOCKY; j++) {
 		for (i = 0; i < L4BLOCKX; i++) {
-			dungeon[i + L4BLOCKX][j + L4BLOCKY] = drlg.dungBlock[L4BLOCKX - 1 - i][L4BLOCKY - 1 - j];
+			dungeon[DMAXX / 2 + i][DMAXY / 2 + j] = drlg.dungBlock[L4BLOCKX - 1 - i][L4BLOCKY - 1 - j];
 		}
 	}
 }
 
-static int L4SelectPos(const BYTE (&hall)[20])
+static int L4SelectPos(const BYTE (&hall)[std::max(L4BLOCKX, L4BLOCKY)])
 {
 	int i, n, rv;
-	BYTE match[20];
+	BYTE match[std::max(L4BLOCKX, L4BLOCKY)];
 	n = 0;
-	for (i = 20 - 3; i >= 0; i--) {
+	for (i = lengthof(match) - 3; i >= 0; i--) {
 		if (hall[i] != 0 && hall[i] == hall[i + 1]) {
 			match[n] = i;
 			n++;
@@ -1308,7 +1328,7 @@ static bool L4CheckRoom(int x, int y, int width, int height)
 {
 	int i, j, x2, y2;
 
-	if (x < 0 || y < 0)
+	if (x < GEN_BORDER || y < GEN_BORDER)
 		return false;
 
 	x2 = x + width;
@@ -1335,7 +1355,7 @@ static bool L4CheckVHall(int x, int top, int h)
 	int j = top, bottom;
 
 	//assert((unsigned)x < L4BLOCKX);
-	if (j < 0)
+	if (j < GEN_BORDER)
 		return false;
 	bottom = j + h;
 	if (bottom >= L4BLOCKY)
@@ -1354,7 +1374,7 @@ static bool L4CheckHHall(int y, int left, int w)
 	int i = left, right;
 
 	//assert((unsigned)y < L4BLOCKY);
-	if (i < 0)
+	if (i < GEN_BORDER)
 		return false;
 	right = i + w;
 	if (right >= L4BLOCKX)
@@ -1377,8 +1397,8 @@ static void L4RoomGen(int x, int y, int w, int h, bool dir)
 	if (dir == (dirProb == 0)) {
 		// try to place a room to the left
 		for (i = 20; i != 0; i--) {
-			width = RandRange(2, 6) & ~1;
-			height = RandRange(2, 6) & ~1;
+			width = RandRange(ROOM_MIN, ROOM_MAX) & ~1;
+			height = RandRange(ROOM_MIN, ROOM_MAX) & ~1;
 			ry = h / 2u + y - height / 2u;
 			rx = x - width;
 			if (L4CheckVHall(x, ry - 1, height + 2)
@@ -1407,21 +1427,21 @@ static void L4RoomGen(int x, int y, int w, int h, bool dir)
 			}
 			if (--i == 0)
 				break;
-			width = RandRange(2, 6) & ~1;
-			height = RandRange(2, 6) & ~1;
+			width = RandRange(ROOM_MIN, ROOM_MAX) & ~1;
+			height = RandRange(ROOM_MIN, ROOM_MAX) & ~1;
 			ry = h / 2u + y - height / 2u;
 		}
-		// proceed with the placed a room on the left
+		// proceed with the placed room on the left
 		if (rx >= 0)
 			L4RoomGen(rx, ry, width, height, true);
-		// proceed with the placed a room on the right
+		// proceed with the placed room on the right
 		if (i != 0)
 			L4RoomGen(rxy2, ry, width, height, true);
 	} else {
 		// try to place a room to the top
 		for (i = 20; i != 0; i--) {
-			width = RandRange(2, 6) & ~1;
-			height = RandRange(2, 6) & ~1;
+			width = RandRange(ROOM_MIN, ROOM_MAX) & ~1;
+			height = RandRange(ROOM_MIN, ROOM_MAX) & ~1;
 			rx = w / 2u + x - width / 2u;
 			ry = y - height;
 			if (L4CheckHHall(y, rx - 1, width + 2)
@@ -1451,14 +1471,14 @@ static void L4RoomGen(int x, int y, int w, int h, bool dir)
 			}
 			if (--i == 0)
 				break;
-			width = RandRange(2, 6) & ~1;
-			height = RandRange(2, 6) & ~1;
+			width = RandRange(ROOM_MIN, ROOM_MAX) & ~1;
+			height = RandRange(ROOM_MIN, ROOM_MAX) & ~1;
 			rx = w / 2u + x - width / 2u;
 		}
-		// proceed with the placed a room on the top
+		// proceed with the placed room on the top
 		if (ry >= 0)
 			L4RoomGen(rx, ry, width, height, false);
-		// proceed with the placed a room on the bottom
+		// proceed with the placed room on the bottom
 		if (i != 0)
 			L4RoomGen(rx, rxy2, width, height, false);
 	}
@@ -1479,18 +1499,18 @@ static void L4FirstRoom()
 			if (pSetPieces[0]._sptype == SPT_WARLORD)
 				w--;
 		} else {
-			w = RandRange(2, 6) & ~1;
-			h = RandRange(2, 6) & ~1;
+			w = RandRange(ROOM_MIN, ROOM_MAX) & ~1;
+			h = RandRange(ROOM_MIN, ROOM_MAX) & ~1;
 		}
 	} else {
 		w = DQUAD_ROOM_SIZE;
 		h = DQUAD_ROOM_SIZE;
 	}
-
+	// set xmax DMAXX / 2 - 1 - w to work in dungeon
 	xmax = L4BLOCKX - 1 - w;
 	xmin = (xmax + 1) >> 1;
 	x = RandRange(xmin, xmax);
-
+	// set ymax DMAXY / 2 - 1 - h to work in dungeon
 	ymax = L4BLOCKY - 1 - h;
 	ymin = (ymax + 1) >> 1;
 	y = RandRange(ymin, ymax);
@@ -1501,21 +1521,64 @@ static void L4FirstRoom()
 			pSetPieces[0]._spy = y + 1;
 		}
 	} else {
-		int setpc_x = x + 1;
-		int setpc_y = y + 1;
-		pSetPieces[0]._spx = DIAB_QUAD_1X;
-		pSetPieces[0]._spy = DIAB_QUAD_1Y;
-		pSetPieces[1]._spx = DIAB_QUAD_2X;
-		pSetPieces[1]._spy = DIAB_QUAD_2Y;
-		pSetPieces[2]._spx = DIAB_QUAD_3X;
-		pSetPieces[2]._spy = DIAB_QUAD_3Y;
-		pSetPieces[3]._spx = DIAB_QUAD_4X;
-		pSetPieces[3]._spy = DIAB_QUAD_4Y;
+		int sp1x, sp1y, sp2x, sp2y, sp3x, sp3y, sp4x, sp4y;
+		assert(SwapLE16(*(uint16_t*)&pSetPieces[0]._spData[0]) == DIAB_QUAD_1W);
+		assert(SwapLE16(*(uint16_t*)&pSetPieces[0]._spData[2]) == DIAB_QUAD_1H);
+		assert(SwapLE16(*(uint16_t*)&pSetPieces[1]._spData[0]) == DIAB_QUAD_2W);
+		assert(SwapLE16(*(uint16_t*)&pSetPieces[1]._spData[2]) == DIAB_QUAD_2H);
+		assert(SwapLE16(*(uint16_t*)&pSetPieces[2]._spData[0]) == DIAB_QUAD_3W);
+		assert(SwapLE16(*(uint16_t*)&pSetPieces[2]._spData[2]) == DIAB_QUAD_3H);
+		assert(SwapLE16(*(uint16_t*)&pSetPieces[3]._spData[0]) == DIAB_QUAD_4W);
+		assert(SwapLE16(*(uint16_t*)&pSetPieces[3]._spData[2]) == DIAB_QUAD_4H);
+		sp1x = x;
+		sp1y = y;
+		sp2x = DMAXX - x - DQUAD_ROOM_SIZE;
+		sp2y = y;
+		sp3x = x;
+		sp3y = DMAXY - y - DQUAD_ROOM_SIZE;
+		sp4x = DMAXX - x - DQUAD_ROOM_SIZE;
+		sp4y = DMAXY - y - DQUAD_ROOM_SIZE;
+
+		int config = random_(0, 8);
+		if (config & 1) {
+			std::swap(sp1x, sp4x);
+			std::swap(sp1y, sp4y);
+		}
+		if (config & 2) {
+			std::swap(sp1x, sp2x);
+			std::swap(sp1y, sp2y);
+			std::swap(sp3x, sp4x);
+			std::swap(sp3y, sp4y);
+		}
+		if (config & 4) {
+			std::swap(sp2x, sp3x);
+			std::swap(sp2y, sp3y);
+		}
+
+		sp1x += (DQUAD_ROOM_SIZE - DIAB_QUAD_1W) / 2;
+		sp1y += (DQUAD_ROOM_SIZE - DIAB_QUAD_1H) / 2;
+		sp2x += (DQUAD_ROOM_SIZE - DIAB_QUAD_2W) / 2;
+		sp2y += (DQUAD_ROOM_SIZE - DIAB_QUAD_2H) / 2;
+		sp3x += (DQUAD_ROOM_SIZE - DIAB_QUAD_3W) / 2;
+		sp3y += (DQUAD_ROOM_SIZE - DIAB_QUAD_3H) / 2;
+		sp4x += (DQUAD_ROOM_SIZE - DIAB_QUAD_4W) / 2;
+		sp4y += (DQUAD_ROOM_SIZE - DIAB_QUAD_4H) / 2;
+
+		pSetPieces[0]._spx = sp1x;
+		pSetPieces[0]._spy = sp1y;
+		pSetPieces[1]._spx = sp2x;
+		pSetPieces[1]._spy = sp2y;
+		pSetPieces[2]._spx = sp3x;
+		pSetPieces[2]._spy = sp3y;
+		pSetPieces[3]._spx = sp4x;
+		pSetPieces[3]._spy = sp4y;
 	}
 
 	L4DrawRoom(x, y, w, h);
-	static_assert((int)true == 1, "Bool to int conversion in L4FirstRoom.");
-	L4RoomGen(x, y, w, h, random_(0, 2));
+	if (currLvl._dLevelIdx != DLV_HELL4) {
+		static_assert((int)true == 1, "Bool to int conversion in L4FirstRoom.");
+		L4RoomGen(x, y, w, h, random_(0, 2));
+	}
 }
 
 static void DRLG_LoadDiabQuads()
@@ -2035,9 +2098,6 @@ static void DRLG_L4()
 	while (true) {
 		do {
 			memset(drlg.dungBlock, 0, sizeof(drlg.dungBlock));
-
-			//static_assert(sizeof(dungeon) == DMAXX * DMAXY, "Linear traverse of dungeon does not work in DRLG_L4.");
-			//memset(dungeon, 30, sizeof(dungeon));
 			L4FirstRoom();
 			L4ConnectBlock();
 			i = DRLG_L4GetArea();

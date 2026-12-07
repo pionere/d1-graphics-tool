@@ -37,6 +37,14 @@ BYTE automaptype[MAXSUBTILES + 1];
  * Flags of tiles to specify room propagation and shadow-type flags (_tile_flags)
  */
 BYTE nTrnShadowTable[MAXTILES + 1];
+/*
+ * The micros of the subtiles
+ */
+//static uint16_t* pSubtiles; //[MAXSUBTILES + 1][16 * ASSET_MPL * ASSET_MPL];
+/**
+ * Flags to control the drawing of a subtile (piece_micro_flag)
+ */
+BYTE microFlags[MAXSUBTILES + 1];
 /**
  * Flags of subtiles to specify collision properties and the light radius
  */
@@ -61,6 +69,7 @@ BYTE nSpecTrapTable[MAXSUBTILES + 1];
 int gnDifficulty;
 /** Contains the data of the active dungeon level. */
 LevelStruct currLvl;
+// int MicroTileLen;
 /** Specifies the number of transparency blocks on the map. */
 BYTE numtrans;
 /* Specifies whether the transvals should be re-processed. */
@@ -73,14 +82,16 @@ BYTE dTransVal[MAXDUNX][MAXDUNY];
 // BYTE dPreLight[MAXDUNX][MAXDUNY];
 /** Specifies the current darkness levels of each square on the map. */
 // BYTE dLight[MAXDUNX][MAXDUNY];
+/** Specifies the draw order of each square on the map. */
+// uint16_t dSubtileZOrder[MAXDUNX][MAXDUNY];
 /** Specifies the (runtime) flags of each square on the map (dflag) */
 BYTE dFlags[MAXDUNX][MAXDUNY];
 /**
  * Contains the player numbers (players array indices) of the map.
  *   pnum + 1 : the player is on the given location.
- * -(pnum + 1): reserved for a moving player
  */
-int8_t dPlayer[MAXDUNX][MAXDUNY];
+BYTE dPlayer[MAXDUNX][MAXDUNY];
+static_assert(MAX_PLRS <= UCHAR_MAX, "Index of a player might not fit to dPlayer.");
 /**
  * Contains the NPC numbers of the map. The NPC number represents a
  * towner number (towners array index) in Tristram and a monster number
@@ -96,25 +107,12 @@ int dMonster[MAXDUNX][MAXDUNY];
  */
 int8_t dObject[MAXDUNX][MAXDUNY];
 static_assert(MAXOBJECTS <= CHAR_MAX, "Index of an object might not fit to dObject.");
-/**
- * Contains the item numbers (items array indices) of the map.
- *   ii + 1 : the item is on the floor on the given location.
- */
-BYTE dItem[MAXDUNX][MAXDUNY];
-static_assert(MAXITEMS <= UCHAR_MAX, "Index of an item might not fit to dItem.");
-/**
- * Contains the missile numbers (missiles array indices) of the map.
- *   mi + 1 : the missile is on the given location.
- * MIS_MULTI: more than one missile on the given location.
- */
-BYTE dMissile[MAXDUNX][MAXDUNY];
-static_assert(MAXMISSILES <= UCHAR_MAX, "Index of a missile might not fit to dMissile.");
-static_assert((BYTE)(MAXMISSILES + 1) < (BYTE)MIS_MULTI, "Multi-missile in dMissile reserves one entry.");
 
 void InitLvlDungeon()
 {
 	size_t dwSubtiles;
 	BYTE* pTmp;
+//	uint16_t blocks, *minFile, *pSubtile, *pPTmp;
 	const LevelData* lds = &AllLevels[currLvl._dLevelNum];
 	const LevelFileData* lfd = &levelfiledata[lds->dfindex];
 
@@ -187,7 +185,7 @@ void InitLvlDungeon()
 		memcpy(nSpecTrapTable, pTmp, dwSubtiles);
 		pTmp += dwSubtiles;
 		// read the render-properties
-		// memcpy(nSpecTrapTable, pTmp, dwSubtiles);
+		// memcpy(microFlags, pTmp, dwSubtiles);
 		pTmp += dwSubtiles;
 		// read the map-properties
 		memcpy(automaptype, pTmp, dwSubtiles);
@@ -195,7 +193,63 @@ void InitLvlDungeon()
 
 		mem_free_dbg(subFile);
 	}
-
+#if 0
+	{
+		size_t dwMinSize;
+		minFile = (uint16_t*)LoadFileInMem(lfd->dMiniTiles, &dwMinSize); // .MIN
+		if (minFile == NULL) {
+			dProgressErr() << QApplication::tr("MIN file (%1) is missing.").arg(lfd->dMiniTiles);
+			MicroTileLen = 0;
+			return;
+		}
+		blocks = lds->dBlocks;
+		if (dwMinSize == (2 * blocks * (dwSubtiles + 1))) {
+			assetMpl = 1;
+			rowLen = 16;
+			pSubtiles = minFile;
+			for (unsigned i = 1; i <= dwSubtiles; i++) {
+				pPTmp = &pSubtiles[i * 16];
+				pSubtile = &minFile[blocks * i];
+				for (uint16_t bv = 0; bv < blocks; bv += 2) {
+					pSubtile -= 2;
+#if SDL_BYTEORDER == SDL_BIG_ENDIAN
+					pPTmp[0] = SwapLE16(pSubtile[0]);
+					pPTmp[1] = SwapLE16(pSubtile[1]);
+#else
+					*((uint32_t*)pPTmp) = *((uint32_t*)pSubtile);
+#endif
+					pPTmp += 2;
+				}
+			}
+		} else {
+			if (dwMinSize % (2 * blocks) != 0) {
+				mem_free_dbg(minFile);
+				dProgressErr() << QApplication::tr("MIN file (%1) is invalid.").arg(lfd->dMiniTiles);
+				MicroTileLen = 0;
+				return;
+			}
+			assetMpl = sqrt(dwMinSize / (2 * blocks * dwSubtiles));
+			if (2 * blocks * dwSubtiles * assetMpl * assetMpl != dwMinSize) {
+				mem_free_dbg(minFile);
+				dProgressErr() << QApplication::tr("MIN file (%1) blocksize is invalid.").arg(lfd->dMiniTiles);
+				MicroTileLen = 0;
+				return;
+			}
+			rowLen = 16 * assetMpl * assetMpl;
+			pSubtiles = (uint16_t*)malloc(dwMinSize + sizeof(*pSubtiles) * rowLen);
+			memcpy(&pSubtiles[rowLen], minFile, dwMinSize);
+#if SDL_BYTEORDER == SDL_BIG_ENDIAN
+			for (unsigned i = 1; i < dwSubtiles; i++) {
+				for (unsigned bv = 0; bv < rowLen; bv++) {
+					pSubtiles[i * rowLen + bv] = SwapLE16(pSubtiles[i * rowLen + bv]);
+				}
+			}
+#endif
+		}
+		MicroTileLen = lds->dMicroTileLen * ASSET_MPL * ASSET_MPL;
+		mem_free_dbg(minFile);
+	}
+#endif
 	switch (currLvl._dType) {
 	case DTYPE_TOWN:
 		// patch dSolidTable - Town.SOL
@@ -1223,10 +1277,7 @@ void DRLG_LoadSP(int idx, BYTE bv)
 
 static void DRLG_InitFlags()
 {
-	BYTE c;
-
-	c = currLvl._dType == DTYPE_TOWN ? BFLAG_VISIBLE : 0;
-	memset(dFlags, c, sizeof(dFlags));
+	memset(dFlags, 0, sizeof(dFlags));
 
 	if (!currLvl._dSetLvl) {
 		for (int i = lengthof(pWarps) - 1; i >= 0; i--) {
@@ -1286,11 +1337,7 @@ static void DRLG_LightSubtiles()
 	int i, j, pn;
 
 	c = currLvl._dType == DTYPE_TOWN ? 0 : MAXDARKNESS;
-#if DEBUG_MODE
-	if (lightflag)
-		c = 0;
-#endif
-	memset(dLight, c, sizeof(dLight));
+	memset(dPreLight, c, sizeof(dPreLight));
 
 	if (!nCollLightTable[0]) {
 		for (i = 0; i < MAXDUNX; i++) {
@@ -1304,18 +1351,159 @@ static void DRLG_LightSubtiles()
 		}
 	}*/
 }
+#if 0
+static bool microColumnEmpty(int pn, int column)
+{
+	int i;
+	uint16_t levelCelBlock;
+	uint16_t* pMap;
+	pMap = &pSubtiles[pn * rowLen];
+	i = (column & ~1) * ASSET_MPL * ASSET_MPL + (column & 1) * ASSET_MPL;
+	while (i < MicroTileLen) {
+		for (int k = 0; k < ASSET_MPL; k++) {
+			levelCelBlock = pMap[i + k];
+			if (levelCelBlock != 0) {
+				return false;
+			}
+		}
+		i += (TILE_WIDTH / MICRO_WIDTH);
+	}
+	return true;
+}
+
+static bool subtileFloorLeft(int pn)
+{
+	if (microFlags[pn] & TMIF_LEFT_REDRAW)
+		return false;
+	if (nMissileTable[pn])
+		return false;
+	if (nSpecTrapTable[pn] & PST_SPEC_TYPE)
+		return false;
+	return microColumnEmpty(pn, 2);
+}
+
+static bool subtileFloorRight(int pn)
+{
+	if (microFlags[pn] & TMIF_RIGHT_REDRAW)
+		return false;
+	if (nMissileTable[pn])
+		return false;
+	if (nSpecTrapTable[pn] & PST_SPEC_TYPE)
+		return false;
+	return microColumnEmpty(pn, 3);
+}
+
+static void DRLG_InitSubtileZOrder()
+{
+	int x, y, sx, sy, i;
+	// calculate base zorder
+	for (x = 0; x < MAXDUNX; x++) {
+		for (y = 0; y < MAXDUNY; y++) {
+			sx = x - y;
+			sy = x + y;
+			static_assert(MAXDUNX <= 128 && MAXDUNY <= 128, "Higher bits of the zOrder might overflow.");
+			sx ^= 128;
+			sx &= 0xFF;
+			// assert(sy <= 0xFF);
+			dSubtileZOrder[x][y] = (sx << 0) | (sy << 8);
+		}
+	}
+	if (currLvl._dType == DTYPE_TOWN)
+		return;
+	// adjust zorder for better visual
+	constexpr int DBORDER = DBORDERX >= DBORDERY ? DBORDERX : DBORDERY;
+	for (i = 0; i < MAXDUNX + MAXDUNY - 1 - 4 * DBORDER; i++) {
+		y = i + DBORDER;
+		x = DBORDER;
+		if (y > MAXDUNY - DBORDER - 1) {
+			x += y - (MAXDUNY - DBORDER - 1);
+			y = MAXDUNY - DBORDER - 1;
+		}
+next:
+		sx = x;
+		sy = y;
+		int state = 0;
+		int ex = x, ey = y;
+
+		while (true) {
+			// if (!subtileFloor(dPiece[x][y])) {
+			if (nMissileTable[dPiece[x][y]]) {
+				break;
+			}
+
+			bool needSwap = false;
+			if (state >= 0) {
+				assert(y + 1 < MAXDUNY && x > 0);
+				if (!subtileFloorLeft(dPiece[x + 0][y + 1]) && !subtileFloorRight(dPiece[x - 1][y + 1])) {
+					if (x - 1 < sx) {
+						sx = x - 1;
+						sy = y + 1;
+					}
+					ex = x;
+					ey = y;
+					needSwap = true;
+					state = -1;
+				}
+			}
+			if (state <= 0) {
+				assert(x + 1 < MAXDUNX && y > 0);
+				if (subtileFloorLeft(dPiece[x + 1][y + 0]) && !subtileFloorRight(dPiece[x + 0][y - 1]) && !subtileFloorLeft(dPiece[x + 1][y - 1])) {
+					ex = x + 1;
+					ey = y - 1;
+					needSwap = true;
+					state = 1;
+				}
+			}
+			if (!needSwap) {
+				break;
+			}
+			x += 2;
+			y -= 2;
+		}
+
+		x = ex;
+		y = ey;
+		while (ex > sx) {
+			std::swap(dSubtileZOrder[sx][sy], dSubtileZOrder[ex][ey]);
+			sx += 1;
+			sy -= 1;
+			ex -= 1;
+			ey += 1;
+		}
+
+		x += 1;
+		y -= 1;
+		// if (y >= 0 && x < MAXDUNX)
+		if (y >= DBORDERY && x < MAXDUNX - DBORDERX)
+			goto next;
+	}
+}
+#endif
+static void DRLG_InitLight()
+{
+	DRLG_LightSubtiles();
+	ObjInitLight();
+//	LoadPreLighting();
+}
 
 void InitLvlMap()
 {
-	DRLG_LightSubtiles();
 	DRLG_InitFlags();
 
 	// memset(dPlayer, 0, sizeof(dPlayer));
 	memset(dMonster, 0, sizeof(dMonster));
-	// memset(dDead, 0, sizeof(dDead));
 	memset(dObject, 0, sizeof(dObject));
-	memset(dItem, 0, sizeof(dItem));
-	// memset(dMissile, 0, sizeof(dMissile));
+}
+
+void FinishLvlMap()
+{
+	BYTE c;
+	// reset BFLAG_MON_PROTECT/BFLAG_OBJ_PROTECT flags, initialize visible town
+	c = currLvl._dType == DTYPE_TOWN ? (BFLAG_VISIBLE | BFLAG_ALERT) : 0;
+	memset(dFlags, c, sizeof(dFlags));
+
+//	DRLG_InitSubtileZOrder();
+	DRLG_InitLight();
 }
 
 /**

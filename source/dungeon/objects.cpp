@@ -55,10 +55,6 @@ static int leverid;
 ObjectStruct objects[MAXOBJECTS];
 //bool gbInitObjFlag;
 
-/** Specifies the X-coordinate delta between barrels. */
-static const int bxadd[8] = { -1, 0, 1, -1, 1, -1, 0, 1 };
-/** Specifies the Y-coordinate delta between barrels. */
-static const int byadd[8] = { -1, -1, -1, 0, 0, 1, 1, 1 };
 /** Maps from shrine_id to shrine name. */
 static const char* const shrinestrs[NUM_SHRINETYPE] = {
 	"Hidden",
@@ -419,8 +415,8 @@ static void InitRndBarrels(int numobjs, int otype)
 		do {
 			for (t = 0; t < 3; t++) {
 				dir = random_(143, NUM_DIRS);
-				xp += bxadd[dir];
-				yp += byadd[dir];
+				xp += offset_x[dir];
+				yp += offset_y[dir];
 				if (RndLocOk(xp, yp))
 					break;
 			}
@@ -576,8 +572,8 @@ static void ObjAddTraps()
 			continue;
 		if (random_(144, 128) >= rndv)
 			continue;
-		ox = os->_ox;
-		oy = os->_oy;
+		ox = (unsigned)os->_opos.x / DUN_WIDTH;
+		oy = (unsigned)os->_opos.y / DUN_WIDTH;
 		if (random_(144, 2) == 0) {
 			tx = ox - 1;
 			while (!nSolidTable[dPiece[tx][oy]])
@@ -663,6 +659,31 @@ std::pair<int, int> themeLoc(int x, int y)
 		}
 	}
 	return std::pair<int, bool>(0, 0);
+}
+
+static void PlaceObject(int oi)
+{
+	ObjectStruct* os;
+	int ox, oy;
+
+	os = &objects[oi];
+	ox = (unsigned)os->_opos.x / DUN_WIDTH;
+	oy = (unsigned)os->_opos.y / DUN_WIDTH;
+	assert(dObject[ox][oy] == 0);
+	dObject[ox][oy] = oi + 1;
+	const int noi = -(oi + 1);
+	if (os->_oSolidFlag & 2) {
+		assert(dObject[ox][oy - 1] == 0);
+		dObject[ox][oy - 1] = noi;
+	}
+	if (os->_oSolidFlag & 4) {
+		assert(dObject[ox - 1][oy] == 0);
+		dObject[ox - 1][oy] = noi;
+	}
+	if (os->_oSolidFlag & 8) {
+		assert(dObject[ox - 1][oy - 1] == 0);
+		dObject[ox - 1][oy - 1] = noi;
+	}
 }
 
 static ObjectStruct* ObjectAt(int x, int y)
@@ -832,7 +853,7 @@ void ObjAddDoorLock(int ox, int oy, int oi)
 		objects[on]._oVar1 = oi + 1; // LOCK_OI_REF
 		objects[oi]._oVar4 = DOOR_LOCKED;
 
-		// dProgressWarn() << QString("Locked door %1:%2 plate %3:%4").arg(objects[oi]._ox).arg(objects[oi]._oy).arg(ox).arg(oy);
+		// dProgressWarn() << QString("Locked door %1:%2 plate %3:%4").arg(objects[oi]._opos.x).arg(objects[oi]._opos.y).arg(ox).arg(oy);
 	}
 }
 
@@ -982,7 +1003,9 @@ void InitObjects()
 /*static void DeleteObject_(int oi, int idx)
 {
 	//objectavail[MAXOBJECTS - numobjects] = oi;
-	dObject[objects[oi]._ox][objects[oi]._oy] = 0;
+	int ox = (unsigned)objects[oi]._opos.x / DUN_WIDTH;
+	int oy = (unsigned)objects[oi]._opos.y / DUN_WIDTH;
+	dObject[ox][oy] = 0;
 	//objectavail[numobjects] = oi;
 	numobjects--;
 	if (numobjects > 0 && idx != numobjects)
@@ -1045,12 +1068,21 @@ static void AddBanner(int oi)
 static void AddSarc(int oi)
 {
 	ObjectStruct* os;
+	int rnd;
 
 	os = &objects[oi];
-	os->_oVar1 = random_(153, 10);       // SARC_ITEM
 	//os->_oRndSeed = NextRndSeed();
-	if (os->_oVar1 >= 8)
-		os->_oVar2 = PreSpawnSkeleton(); // SARC_SKELE
+	rnd = random_(153, 128);
+	if (rnd < 64)
+		rnd = -1;                 // SARC_EMPTY
+	else if (rnd < 103)
+		rnd = 0;                  // SARC_ITEM
+	else {
+		rnd = PreSpawnSkeleton(); // SARC_SKELE
+		// assert(rnd1 == -1 || rnd1 >= MAX_MINIONS);
+		static_assert(MAX_MINIONS > 0, "AddSarc might not spawn a skeleton");
+	}
+	os->_oVar1 = rnd;
 }
 
 /*static void AddFlameTrap(int oi)
@@ -1094,13 +1126,22 @@ static void AddTrap(int oi)
 static void AddBarrel(int oi)
 {
 	ObjectStruct* os;
+	int rnd1, rnd2;
 
 	os = &objects[oi];
 	//os->_oRndSeed = NextRndSeed();
-	os->_oVar3 = random_(149, 3);  // BARREL_ITEM_TYPE
-	os->_oVar2 = random_(149, 10); // BARREL_ITEM
-	if (os->_oVar2 >= 8)
-		os->_oVar4 = PreSpawnSkeleton(); // BARREL_SKELE
+	rnd1 = random_(149, 128);
+	rnd2 = random_(149, 128);
+	if (rnd1 < 77) {
+		rnd1 = -1;                     // BARREL_EMPTY
+	} else if (rnd1 < 103) {
+		rnd1 = rnd2 >= 43 ? 1 : 0;     // BARREL_ITEM / BARREL_ITEM_TYPE
+	} else {
+		rnd1 = PreSpawnSkeleton() + 1; // BARREL_SKELE
+		// assert(rnd1 == -1 || rnd1 >= MAX_MINIONS);
+		static_assert(MAX_MINIONS + 1 > 1, "AddBarrel might not spawn a skeleton");
+	}
+	os->_oVar1 = rnd1;
 }
 
 static int FindValidShrine(int filter)
@@ -1320,10 +1361,9 @@ static void AddDecap(int oi)
 
 static void AddMagicCircle(int oi)
 {
-	ObjectStruct* os;
+	// ObjectStruct* os;
 
-	os = &objects[oi];
-	os->_oVar5 = 0;                                          // VILE_CIRCLE_PROGRESS
+	// os = &objects[oi];
 	// assert(objectdata[OBJ_MCIRCLE1].oBaseFrame == os->_oGfxFrame);
 	// os->_oVar6 = objectdata[OBJ_MCIRCLE1].oBaseFrame + 1; // CIRCLE_ACTIVE_FRAME
 }
@@ -1416,7 +1456,6 @@ int AddObject(int type, int ox, int oy)
 	LoadCelMetaInfo(os->_oAnimData, mi);
 	os->_oAnimFrameLen = mi.cmiAnimDelay == 0 ? 1 : mi.cmiAnimDelay;
 	os->_oAnimWidth = objanimdim[ods->ofindex];
-	os->_oAnimXOffset = (os->_oAnimWidth - TILE_WIDTH) >> 1;
 #endif
 	ofd = &objfiledata[ods->ofindex];
 //	os->_oSFX = ofd->oSFX;
@@ -1446,8 +1485,7 @@ int AddObject(int type, int ox, int oy)
 	// os->_oUniqAnim = TRN_NONE;
 	os->_oRndSeed = NextRndSeed();
 	// place object
-	os->_ox = ox;
-	os->_oy = oy;
+	os->_opos = DungeonToDunPos(ox, oy);
 	// dFlags[ox][oy] |= BFLAG_OBJ_PROTECT | BFLAG_MON_PROTECT;
 	const bool ready = !nSolidTable[dPiece[ox][oy]] || !(os->_oModeFlags & OMF_FLOOR);
 	if (dObject[ox][oy] != 0) {
@@ -1460,34 +1498,8 @@ int AddObject(int type, int ox, int oy)
 		msg = msg.arg(i).arg(tl.second).arg(themes[i]._tsx1).arg(themes[i]._tsy1).arg(themes[i]._tsx2).arg(themes[i]._tsy2).arg(themes[i]._tsTransVal);
 		dProgressErr() << msg;
 	}
-	dObject[ox][oy] = ready ? oi + 1 : 0;
-	const int noi = -(oi + 1);
-	if (ofd->oSolidFlags & 2) {
-		assert(dObject[ox][oy - 1] == 0);
-		dObject[ox][oy - 1] = noi;
-	}
-	if (ofd->oSolidFlags & 4) {
-		assert(dObject[ox - 1][oy] == 0);
-		dObject[ox - 1][oy] = noi;
-	}
-	if (ofd->oSolidFlags & 8) {
-		assert(dObject[ox - 1][oy - 1] == 0);
-		dObject[ox - 1][oy - 1] = noi;
-	}
 	if (ready) {
-#if 0
-		const BYTE olr = ods->oLightRadius;
-		if (olr != 0) {
-#if FLICKER_LIGHT
-			if (type == OBJ_L1LIGHT) {
-				os->_olid = NO_LIGHT;
-			} else
-#endif
-			{
-				TraceLightSource(ox + ((olr & OLF_XO) ? 1 : 0), oy + ((olr & OLF_YO) ? 1 : 0), olr & OLF_MASK);
-			}
-		}
-#endif
+		PlaceObject(oi);
 		if (ods->oDoorFlag != ODT_NONE) {
 			os->_oVar4 = DOOR_CLOSED;
 			//os->_oPreFlag = FALSE;
@@ -1569,11 +1581,11 @@ int AddObject(int type, int ox, int oy)
 		case OBJ_WEAPONRACK:
 			AddWeaponRack(oi, realType);
 			break;
+		case OBJ_BLINDBOOK:
 		case OBJ_BLOODBOOK:
 		case OBJ_STEELTOME:
-		case OBJ_BLINDBOOK:
-		case OBJ_MYTHICBOOK:
 		case OBJ_VILEBOOK:
+		case OBJ_MYTHICBOOK:
 			AddBook(oi);
 			break;
 		case OBJ_BOOK1:
@@ -1655,6 +1667,34 @@ int AddObject(int type, int ox, int oy)
 	}
 #endif
 	return oi;
+}
+
+void ObjInitLight()
+{
+#if 0
+	int i;
+
+	for (i = 0; i < numobjects; i++) {
+		int oi = i; // objectactive[i];
+		ObjectStruct* os = &objects[oi];
+		if (os->_oModeFlags & OMF_RESERVED)
+			continue;
+		const ObjectData* ods = &objectdata[os->_otype];
+		const BYTE olr = ods->oLightRadius;
+		if (olr != 0) {
+#if FLICKER_LIGHT
+			if (type == OBJ_L1LIGHT) {
+				os->_olid = NO_LIGHT;
+			} else
+#endif
+			{
+				int ox = (unsigned)os->_opos.x / DUN_WIDTH;
+				int oy = (unsigned)os->_opos.y / DUN_WIDTH;
+				TraceLightSource(ox + ((olr & OLF_XO) ? 1 : 0), oy + ((olr & OLF_YO) ? 1 : 0), olr & OLF_MASK);
+			}
+		}
+	}
+#endif
 }
 
 void GetObjectStr(int oi)
@@ -1774,11 +1814,11 @@ void GetObjectStr(int oi)
 	case OBJ_TEARFTN:
 		txt0 = "Fountain of Tears";
 		break;
+	case OBJ_BLINDBOOK:
+	case OBJ_BLOODBOOK:
+	case OBJ_STEELTOME:
 	case OBJ_VILEBOOK:
 	case OBJ_MYTHICBOOK:
-	case OBJ_BLOODBOOK:
-	case OBJ_BLINDBOOK:
-	case OBJ_STEELTOME:
 	case OBJ_STORYBOOK:
 	case OBJ_BOOK1:
 	case OBJ_BOOK2:
