@@ -4149,6 +4149,25 @@ void MainWindow::on_actionSmack_Colors_triggered()
 #endif
 }
 
+void MainWindow::on_actionMergeTrns_Colors_triggered()
+{
+    if (this->trnBase == nullptr || this->trnUnique == nullptr)
+        return;
+
+    for (int i = 0; i < D1PAL_COLORS; i++) {
+        quint8 c = this->trnBase->getTranslation(i);
+        c = this->trnUnique->getTranslation(c);
+        this->trnBase->setTranslation(i, c);
+    }
+
+    for (int i = 0; i < D1PAL_COLORS; i++) {
+        this->trnUnique->setTranslation(i, i);
+    }
+
+    this->trnUnique->refreshResultingPalette();
+    this->trnBase->refreshResultingPalette();
+}
+
 void MainWindow::on_actionGenTrns_Colors_triggered()
 {
     if (this->trnGenerateDialog == nullptr) {
