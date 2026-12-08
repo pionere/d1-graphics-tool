@@ -2342,6 +2342,7 @@ QRect bodyPos(int x, int y, int baseline)
             if (sp.x() != x || sp.y() != y) {
                 dProgressWarn() << QString("Failed to deshadow (%1:%2) : base %3 at (%4:%5) not in (%6:%7..%8:%9) falls to %10:%11.").arg(x).arg(y).arg(baseline).arg(xx).arg(yy).arg(x0).arg(y0).arg(x1).arg(y1).arg(sp.x()).arg(sp.y());
 LogErrorF("Failed to deshadow (%d:%d) : base %d at (%d:%d) not in (%d:%d..%d:%d) falls to %d:%d.", x, y, baseline, xx, yy, x0, y0, x1, y1, sp.x(), sp.y());
+// Failed to deshadow (45:45) : base 115 at (-6:319) not in (-6:319..-6:321) falls to 45:181.
             }
         }
     }
@@ -2365,6 +2366,9 @@ std::pair<int, D1GfxFrame*> D1GfxFrame::getShadowFrame() const
 
                 QPoint sp = shadowPos(x, y, baseline);
                 if (sp.x() >= 0 && sp.x() < this->width && sp.y() >= 0 && sp.y() < this->height) {
+if (sp.x() == 50 && sp.y() == 75) {
+    LogErrorF("%d:%d shadowing 50:75", x, y);
+}
                     shadow->setPixel(sp.x(), sp.y(), D1GfxPixel::colorPixel(0)); // must be a shadow
                 }
             }
@@ -2376,8 +2380,8 @@ std::pair<int, D1GfxFrame*> D1GfxFrame::getShadowFrame() const
                 D1GfxPixel pixel = shadow->getPixel(x, y);
                 if (pixel.isTransparent()) continue;
                 if (this->getPixel(x, y).isTransparent()) {
-if (!missingShadow)
-LogErrorF("Missing shadow %d:%d with baseline %d", x, y, baseline);
+//if (!missingShadow)
+//LogErrorF("Missing shadow %d:%d with baseline %d", x, y, baseline);
                     missingShadow = true;
                 }
             }
@@ -2408,6 +2412,9 @@ LogErrorF("Missing shadow %d:%d with baseline %d", x, y, baseline);
                             QPair<int, int> sp = QPair<int, int>(xx, yy);
                             // if (cp != sp) 
                                 sources[sp].insert(cp);
+if (x == 50 && y == 75) {
+    LogErrorF("Possible source for 50:75 is %d:%d", xx, yy);
+}
                         } else {
                             hasSrc = true;
                         }
@@ -2417,8 +2424,8 @@ LogErrorF("Missing shadow %d:%d with baseline %d", x, y, baseline);
                 QPoint sp = shadowPos(x, y, baseline);
                 if (sp.x() >= 0 && sp.x() < this->width && sp.y() >= 0 && sp.y() < this->height) {
                     if (this->getPixel(sp.x(), sp.y()).isTransparent()) {
-if (!missingShadow)
-LogErrorF("Missing shadow %d:%d with baseline %d for black pixel", x, y, baseline);
+//if (!missingShadow)
+//LogErrorF("Missing shadow %d:%d with baseline %d for black pixel", x, y, baseline);
                         missingShadow = true;
                     }
                 }
@@ -2441,6 +2448,9 @@ LogErrorF("Missing shadow %d:%d with baseline %d for black pixel", x, y, baselin
 
             QSet<QPair<int, int>> &shp = sources[bp];
             for (const QPair<int, int> sp : shp) {
+if (sp.first == 50 && sp.second == 75) {
+    LogErrorF("Source for black 50:75 is %d:%d", bp.first, bp.second);
+}
                 shadow->setPixel(sp.first, sp.second, D1GfxPixel::colorPixel(0));
             }
             shadow->setPixel(bp.first, bp.second, D1GfxPixel::transparentPixel());
