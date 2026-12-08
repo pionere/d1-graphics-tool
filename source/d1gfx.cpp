@@ -2379,7 +2379,7 @@ std::pair<int, D1GfxFrame*> D1GfxFrame::getShadowFrame() const
             }
         }
         // check the black pixels
-        QMap<QPoint, QSet<QPoint>> sources;
+        QMap<QPair<int, int>, QSet<QPair<int, int>>> sources;
         for (int y = 0; y < this->height; y++) {
             for (int x = 0; x < this->width; x++) {
                 {
@@ -2391,7 +2391,7 @@ std::pair<int, D1GfxFrame*> D1GfxFrame::getShadowFrame() const
                 if (!shpx.isTransparent()) continue; // the black pixel is part of the shadow
                 }
                 // must be part of the body or shadow of a black pixel
-                const QPoint cp = QPoint(x, y);
+                const QPair<int, int> cp = QPair<int, int>(x, y);
                 QRect src = bodyPos(x, y, baseline);
                 bool hasSrc = false;
                 for (int yy = src.top(); yy <= src.bottom(); yy++) {
@@ -2401,7 +2401,7 @@ std::pair<int, D1GfxFrame*> D1GfxFrame::getShadowFrame() const
                             if (pixel.isTransparent()) continue;
                             // assert(pixel.getPaletteIndex() == 0);
                             hasSrc = true;
-                            QPoint sp = QPoint(xx, yy);
+                            QPair<int, int> sp = QPair<int, int>(xx, yy);
                             if (cp != sp) 
                                 sources[sp].insert(cp);
                         } else {
@@ -2422,7 +2422,7 @@ std::pair<int, D1GfxFrame*> D1GfxFrame::getShadowFrame() const
             continue;
         }
         while (!sources.empty()) {
-            QPoint bp;
+            QPair<int, int> bp;
             int best = 0;
             for (auto it = sources.begin(); it != sources.end(); it++) {
                 int cc = it.value().count();
@@ -2433,9 +2433,9 @@ std::pair<int, D1GfxFrame*> D1GfxFrame::getShadowFrame() const
             }
 
             shadow->setPixel(bp.x(), bp.y(), D1GfxPixel::transparentPixel());
-            const QSet<QPoint> &shp = sources[bp];
-            for (const QPoint sp : shp) {
-                shadow->setPixel(sp.x(), sp.y(), D1GfxPixel::colorPixel(0));
+            const QSet<QPair<int, int>> &shp = sources[bp];
+            for (const QPair<int, int> sp : shp) {
+                shadow->setPixel(sp.first, sp.second, D1GfxPixel::colorPixel(0));
             }
             for (auto it = sources.begin(); it != sources.end(); it++) {
                 it.value().remove(bp);
