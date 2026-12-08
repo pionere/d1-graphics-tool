@@ -2055,6 +2055,8 @@ void MainWindow::mergeFrames(const MergeFramesParam &params)
 
 void MainWindow::genShadows(const ShadowsGenerateParam &params)
 {
+    ProgressDialog::start(PROGRESS_DIALOG_STATE::BACKGROUND, tr("Processing..."), 1, PAF_UPDATE_WINDOW);
+
     if (params.shadowAll) {
         for (int i = 0; i < this->gfxset->getGfxCount(); i++) {
             D1Gfx* currGfx = this->gfxset->getGfx(i);
@@ -2063,7 +2065,8 @@ void MainWindow::genShadows(const ShadowsGenerateParam &params)
     } else {
         this->gfx->genShadows(params);
     }
-    this->updateWindow();
+    // Clear loading message from status bar
+    ProgressDialog::done();
 }
 
 void MainWindow::supportedImageFormats(QStringList &allSupportedImageFormats)
@@ -2823,6 +2826,8 @@ void MainWindow::on_actionCheck_Shadows_triggered()
 {
     const bool gfxOnly = QGuiApplication::queryKeyboardModifiers() & Qt::ShiftModifier;
 
+    ProgressDialog::start(PROGRESS_DIALOG_STATE::BACKGROUND, tr("Processing..."), 1, PAF_OPEN_DIALOG);
+
     if (this->gfxset != nullptr && !gfxOnly) {
         for (int i = 0; i < this->gfxset->getGfxCount(); i++) {
             D1Gfx* currGfx = this->gfxset->getGfx(i);
@@ -2831,11 +2836,16 @@ void MainWindow::on_actionCheck_Shadows_triggered()
     } else {
         this->gfx->checkShadows();
     }
+
+    // Clear loading message from status bar
+    ProgressDialog::done();
 }
 
 void MainWindow::on_actionRemove_Shadows_triggered()
 {
     const bool gfxOnly = QGuiApplication::queryKeyboardModifiers() & Qt::ShiftModifier;
+
+    ProgressDialog::start(PROGRESS_DIALOG_STATE::BACKGROUND, tr("Processing..."), 1, PAF_UPDATE_WINDOW);
 
     if (this->gfxset != nullptr && !gfxOnly) {
         for (int i = 0; i < this->gfxset->getGfxCount(); i++) {
@@ -2845,7 +2855,9 @@ void MainWindow::on_actionRemove_Shadows_triggered()
     } else {
         this->gfx->removeShadows();
     }
-    this->updateWindow();
+
+    // Clear loading message from status bar
+    ProgressDialog::done();
 }
 
 void MainWindow::on_actionGenerate_Shadows_triggered()
