@@ -20,6 +20,7 @@
 #include "shadowsgeneratedialog.h"
 
 #include "dungeon/patchdat.h"
+#include "dungeon/interfac.h"
 
 D1GfxPixel D1GfxPixel::transparentPixel()
 {
@@ -2335,11 +2336,12 @@ QRect bodyPos(int x, int y, int baseline)
     int x1 = x0;
     // int x1 = x + (3 * ((baseline - y0 + 2) / 3)) / 4;
 
-    for (int yy = y0; yy <= y0 + 2; yy++) {
+    for (int yy = y0; yy <= y1; yy++) {
         for (int xx = x0; xx <= x1; xx++) {
             QPoint sp = shadowPos(xx, yy, baseline);
             if (sp.x() != x || sp.y() != y) {
-                dProgress() << QString("Failed to deshadow (%1:%2) : base %3 at (%4:%5) not in (%6:%7..%8:%9) falls to %10:%11.").arg(x).arg(y).arg(baseline).arg(xx).arg(yy).arg(x0).arg(y0).arg(x1).arg(y1).arg(sp.x()).arg(sp.y());
+                dProgressWarn() << QString("Failed to deshadow (%1:%2) : base %3 at (%4:%5) not in (%6:%7..%8:%9) falls to %10:%11.").arg(x).arg(y).arg(baseline).arg(xx).arg(yy).arg(x0).arg(y0).arg(x1).arg(y1).arg(sp.x()).arg(sp.y());
+LogErrorF("Failed to deshadow (%d:%d) : base %d at (%d:%d) not in (%d:%d..%d:%d) falls to %d:%d.", x, y, baseline, xx, yy, x0, y0, x1, y1, sp.x(), sp.y());
             }
         }
     }
@@ -2374,6 +2376,8 @@ std::pair<int, D1GfxFrame*> D1GfxFrame::getShadowFrame() const
                 D1GfxPixel pixel = shadow->getPixel(x, y);
                 if (pixel.isTransparent()) continue;
                 if (this->getPixel(x, y).isTransparent()) {
+if (!missingShadow)
+LogErrorF("Missing shadow %d:%d with baseline %d", x, y, baseline);
                     missingShadow = true;
                 }
             }
@@ -2412,8 +2416,11 @@ std::pair<int, D1GfxFrame*> D1GfxFrame::getShadowFrame() const
                 if (hasSrc) continue;
                 QPoint sp = shadowPos(x, y, baseline);
                 if (sp.x() >= 0 && sp.x() < this->width && sp.y() >= 0 && sp.y() < this->height) {
-                    if (this->getPixel(sp.x(), sp.y()).isTransparent())
+                    if (this->getPixel(sp.x(), sp.y()).isTransparent()) {
+if (!missingShadow)
+LogErrorF("Missing shadow %d:%d with baseline %d for black pixel", x, y, baseline);
                         missingShadow = true;
+                    }
                 }
             }
         }
@@ -2444,7 +2451,7 @@ std::pair<int, D1GfxFrame*> D1GfxFrame::getShadowFrame() const
             }
             sources.remove(bp);
         }
-
+LogErrorF("Found baseline %d", baseline);
         return std::pair<int, D1GfxFrame*>(baseline, shadow);
     }
     return std::pair<int, D1GfxFrame*>(-1, nullptr);
@@ -2534,13 +2541,14 @@ void D1Gfx::checkShadows() const
                 frameList.append(QString::number(i + 1));
             }
         }
-        dProgress() << tr("Cound not determine baseline for frame(s) %1.", "", frameList.count()).arg(frameList.join(", "));
-
+        dProgressWarn() << tr("Cound not determine baseline for frame(s) %1.", "", frameList.count()).arg(frameList.join(", "));
+LogErrorF("Cound not determine baseline for frame(s) %d.", frameList.count());
         baselinesMap.remove(-1);
     }
 
     if (baselinesMap.count() > 1) {
-        dProgress() << tr("Baselines are inconsistent:");
+        dProgressWarn() << tr("Baselines are inconsistent:");
+LogErrorF("Baselines are inconsistent:");
         if (baselinesMap.count() == 2 && this->getFrameCount() > 4) {
             int uniq = -1;
             if (baselinesMap.first() <= 2) {
@@ -2576,6 +2584,10 @@ void D1Gfx::checkShadows() const
             dProgress() << tr("The rest of the graphics has a consistent baseline of %1.").arg(baselinesMap.firstKey());
         else
             dProgress() << tr("The graphics has a consistent baseline of %1.").arg(baselinesMap.firstKey());
+if (missingBaseline)
+    LogErrorF("The rest of the graphics has a consistent baseline of %d.", baselinesMap.firstKey());
+else
+    LogErrorF("The graphics has a consistent baseline of %d.", baselinesMap.firstKey());
     }
 }
 
