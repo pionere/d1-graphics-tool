@@ -1642,8 +1642,8 @@ void D1Dun::scene_addCell(int pn, int tn, int x, int y, int dx, int dy, std::vec
     sceneEntry.scPosz = 0;
     sceneEntry.scIdx = pn;
     sceneEntry.scIdx1 = tn;
-    sceneEntry.scCellIdxFrom = 0;
-    sceneEntry.scCellIdxTo = 0xFF; // MicroTileLen;
+//    sceneEntry.scCellIdxFrom = 0;
+//    sceneEntry.scCellIdxTo = 0xFF; // MicroTileLen;
     sceneEntry.dx = x;
     sceneEntry.dy = y;
 
@@ -2378,7 +2378,7 @@ void D1Dun::drawRowFrom(int dunCursorX, int dunCursorY, int layer, QPainter &dun
     while (dunCursorX < this->width && dunCursorY >= 0) {
         int len = 1;
         if (layer == 2) {
-            unsigned zorder = this->subtilesZOrder[dunCursorY][dunCursorX];
+            int zorder = this->subtilesZOrder[dunCursorY][dunCursorX];
             while (true) {
                 if (dunCursorX + len == this->width) {
                     break;
