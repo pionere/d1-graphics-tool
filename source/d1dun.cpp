@@ -322,6 +322,10 @@ void D1Dun::initVectors(int dunWidth, int dunHeight)
     for (int i = 0; i < dunHeight * TILE_HEIGHT; i++) {
         subtiles[i].resize(dunWidth * TILE_WIDTH);
     }
+    subtilesZOrder.resize(dunHeight * TILE_HEIGHT);
+    for (int i = 0; i < dunHeight * TILE_HEIGHT; i++) {
+        subtilesZOrder[i].resize(dunWidth * TILE_WIDTH);
+    }
     tileProtections.resize(dunHeight);
     for (int i = 0; i < dunHeight; i++) {
         tileProtections[i].resize(dunWidth);
@@ -512,6 +516,7 @@ bool D1Dun::load(const QString &filePath, const OpenAsParam &params)
     this->height = dunHeight * TILE_HEIGHT;
     this->dunFilePath = filePath;
     this->modified = changed;
+    this->zOrderDirty = true;
     this->numLayers = numLayers;
     this->defaultTile = UNDEF_TILE;
     return true;
@@ -1388,18 +1393,118 @@ void D1Dun::drawFloor(QPainter &dungeon, unsigned cellWidth, int drawCursorX, in
     }
 }
 
-void D1Dun::drawCell(QPainter &dungeon, unsigned cellWidth, int drawCursorX, int drawCursorY, int dunCursorX, int dunCursorY, const DunDrawParam &params)
+typedef struct SceneEntry {
+    BYTE scType;
+    BYTE scLight;
+    BYTE scTrans;
+    BYTE scOutClr;
+    union {
+        struct {
+            int scIdx;
+            int scIdx1;
+        };
+        const MapMonster* mapMon;
+    };
+    int scPosx;
+    int scPosy;
+    int scPosz;
+    unsigned scZOrder;
+//    union {
+//        struct {
+//            int scCellIdxFrom;
+//            int scCellIdxTo;
+//        };
+//        BYTE scPlrTrn;
+//    };
+    unsigned scNext;
+    int dx;
+    int dy;
+} SceneEntry;
+
+unsigned D1Dun::SubtileZOrderAt(int x, int y) const
+{
+    if (this->subtilesZOrder.size() <= y || this->subtilesZOrder[y].size() <= x) {
+#ifdef QT_DEBUG
+        QMessageBox::critical(nullptr, "Error", QStringLiteral("Invalid zorder %1:%2 requested. dimensions: %3:%4").arg(x).arg(y).arg(this->width).arg(this->height));
+#endif
+        return 0;
+    }
+    return (unsigned)this->subtilesZOrder[y][x] << 16;
+}
+
+unsigned D1Dun::SubtileZOrder(POS32 pos) const
+{
+    int x = (unsigned)pos.x / DUN_WIDTH;
+    int y = (unsigned)pos.y / DUN_WIDTH;
+    return SubtileZOrderAt(x, y);
+}
+
+static unsigned OffsetZOrder(POS32 pos)
+{
+    int x = (pos.x >> DUN_SHIFT) & ((DUN_WIDTH >> DUN_SHIFT) - 1);
+    int y = (pos.y >> DUN_SHIFT) & ((DUN_WIDTH >> DUN_SHIFT) - 1);
+    // int sx = x - y;
+    int sy = x + y;
+    static_assert((DUN_WIDTH >> DUN_SHIFT) <= (1 << ZOR_SHIFT), "Lower bits of the zOrder might overflow.");
+    return sy >> 1;
+}
+
+void D1Dun::scene_addCell(int pn, int tn, int x, int y, int dx, int dy, std::vector<SceneEntry> &scene)
+{
+    SceneEntry sceneEntry;
+
+    sceneEntry.scType = SCT_CELL;
+    sceneEntry.scLight = 0; //  light_trn_index;
+    sceneEntry.scTrans = FALSE; //  gbCelTransparencyActive;
+    sceneEntry.scPosx = dx;
+    sceneEntry.scPosy = dy;
+    sceneEntry.scPosz = 0;
+    sceneEntry.scIdx = pn;
+    sceneEntry.scIdx1 = tn;
+//    sceneEntry.scCellIdxFrom = 0;
+//    sceneEntry.scCellIdxTo = 0xFF; // MicroTileLen;
+    sceneEntry.dx = x;
+    sceneEntry.dy = y;
+
+    sceneEntry.scZOrder = SubtileZOrderAt(x, y) | (ZOR_CELL << ZOR_SHIFT);
+    sceneEntry.scNext = scene.size() + 1;
+
+    scene.push_back(sceneEntry);
+}
+
+void D1Dun::scene_addSpecialCell(int bv, int x, int y, int dx, int dy, std::vector<SceneEntry> &scene)
+{
+    SceneEntry sceneEntry;
+
+    sceneEntry.scType = SCT_SPECIAL;
+    sceneEntry.scLight = 0; //  light_trn_index;
+    sceneEntry.scTrans = FALSE; //  gbCelTransparencyActive;
+    sceneEntry.scPosx = dx;
+    sceneEntry.scPosy = dy;
+    sceneEntry.scIdx = bv;
+    sceneEntry.dx = x;
+    sceneEntry.dy = y;
+
+    sceneEntry.scZOrder = SubtileZOrderAt(x, y) | (ZOR_SPECIAL_CELL << ZOR_SHIFT);
+    sceneEntry.scNext = scene.size() + 1;
+
+    scene.push_back(sceneEntry);
+}
+
+void D1Dun::DrawSceneCell(QPainter &dungeon, const SceneEntry &sceneEntry, unsigned cellWidth, const DunDrawParam &params, bool &middleText)
 {
     const unsigned backWidth = cellWidth;
     const unsigned backHeight = cellWidth / 2;
+    int drawCursorX = sceneEntry.scPosx;
+    int drawCursorY = sceneEntry.scPosy;
+    int dunCursorX = sceneEntry.dx;
+    int dunCursorY = sceneEntry.dy;
     unsigned cellCenterX = drawCursorX + backWidth / 2;
     unsigned cellCenterY = drawCursorY - backHeight / 2;
-    bool middleText = false;
-    bool bottomText = false;
     if (params.tileState != Qt::Unchecked) {
         // draw the subtile
-        int tileRef = this->tiles[dunCursorY / TILE_HEIGHT][dunCursorX / TILE_WIDTH];
-        int subtileRef = this->subtiles[dunCursorY][dunCursorX];
+        int tileRef = sceneEntry.scIdx1;
+        int subtileRef = sceneEntry.scIdx;
         if (subtileRef != 0) {
             if (subtileRef >= 0 && subtileRef <= this->min->getSubtileCount()) {
                 if (params.tileState == Qt::Checked) {
@@ -1449,64 +1554,92 @@ void D1Dun::drawCell(QPainter &dungeon, unsigned cellWidth, int drawCursorX, int
             }
         }
     }
-    if (params.showObjects) {
-        // draw the object
-        int objectIndex = this->objects[dunCursorY][dunCursorX];
-        if (objectIndex != 0) {
-            QImage objectImage = this->getObjectImage(objectIndex, params.time);
-            if (!objectImage.isNull()) {
-                dungeon.drawImage(drawCursorX + ((int)backWidth - objectImage.width()) / 2, drawCursorY - objectImage.height(), objectImage, 0, 0, -1, -1, Qt::NoFormatConversion | Qt::NoOpaqueDetection);
-            } else {
-                QString text = this->getObjectName(objectIndex);
-                QFontMetrics fm(dungeon.font());
-                unsigned textWidth = fm.horizontalAdvance(text);
-                dungeon.drawText(cellCenterX - textWidth / 2, cellCenterY + (middleText ? 1 : -1) * fm.height() / 2, text);
-                bottomText = middleText;
-            }
-        }
+}
+
+void D1Dun::DrawSceneSpecial(QPainter &dungeon, const SceneEntry &sceneEntry)
+{
+    int drawCursorX = sceneEntry.scPosx;
+    int drawCursorY = sceneEntry.scPosy;
+    int specRef = sceneEntry.scIdx;
+    QImage specImage = this->cls->getFrameImage(specRef - 1);
+    dungeon.drawImage(drawCursorX, drawCursorY - specImage.height(), specImage, 0, 0, -1, -1, Qt::NoFormatConversion | Qt::NoOpaqueDetection);
+}
+
+void D1Dun::DrawSceneItem(QPainter &dungeon, const SceneEntry &sceneEntry, unsigned cellWidth, bool &bottomText)
+{
+    const unsigned backWidth = cellWidth;
+    const unsigned backHeight = cellWidth / 2;
+    int drawCursorX = sceneEntry.scPosx;
+    int drawCursorY = sceneEntry.scPosy;
+    unsigned cellCenterX = drawCursorX + backWidth / 2;
+    unsigned cellCenterY = drawCursorY - backHeight / 2;
+    int itemIndex = sceneEntry.scIdx;
+    QImage itemImage = this->getItemImage(itemIndex);
+    if (!itemImage.isNull()) {
+        dungeon.drawImage(drawCursorX + ((int)backWidth - itemImage.width()) / 2, drawCursorY - itemImage.height(), itemImage, 0, 0, -1, -1, Qt::NoFormatConversion | Qt::NoOpaqueDetection);
+    } else {
+        QString text = this->getItemName(itemIndex);
+        // dungeon.setFont(font);
+        // dungeon.setPen(font);
+        QFontMetrics fm(dungeon.font());
+        unsigned textWidth = fm.horizontalAdvance(text);
+        dungeon.drawText(cellCenterX - textWidth / 2, cellCenterY + (bottomText ? 3 : 1) * fm.height() / 2, text);
     }
-    if (params.showItems) {
-        // draw the item
-        int itemIndex = this->items[dunCursorY][dunCursorX];
-        if (itemIndex != 0) {
-            QImage itemImage = this->getItemImage(itemIndex);
-            if (!itemImage.isNull()) {
-                dungeon.drawImage(drawCursorX + ((int)backWidth - itemImage.width()) / 2, drawCursorY - itemImage.height(), itemImage, 0, 0, -1, -1, Qt::NoFormatConversion | Qt::NoOpaqueDetection);
-            } else {
-                QString text = this->getItemName(itemIndex);
-                // dungeon.setFont(font);
-                // dungeon.setPen(font);
-                QFontMetrics fm(dungeon.font());
-                unsigned textWidth = fm.horizontalAdvance(text);
-                dungeon.drawText(cellCenterX - textWidth / 2, cellCenterY + (bottomText ? 3 : 1) * fm.height() / 2, text);
-            }
-        }
+}
+
+void D1Dun::DrawSceneObject(QPainter &dungeon, const SceneEntry &sceneEntry, unsigned cellWidth, bool &middleText, bool &bottomText, const DunDrawParam &params)
+{
+    const unsigned backWidth = cellWidth;
+    const unsigned backHeight = cellWidth / 2;
+    int drawCursorX = sceneEntry.scPosx;
+    int drawCursorY = sceneEntry.scPosy;
+    unsigned cellCenterX = drawCursorX + backWidth / 2;
+    unsigned cellCenterY = drawCursorY - backHeight / 2;
+    int objectIndex = sceneEntry.scIdx;
+    QImage objectImage = this->getObjectImage(objectIndex, params.time);
+    if (!objectImage.isNull()) {
+        dungeon.drawImage(drawCursorX + ((int)backWidth - objectImage.width()) / 2, drawCursorY - objectImage.height(), objectImage, 0, 0, -1, -1, Qt::NoFormatConversion | Qt::NoOpaqueDetection);
+    } else {
+        QString text = this->getObjectName(objectIndex);
+        QFontMetrics fm(dungeon.font());
+        unsigned textWidth = fm.horizontalAdvance(text);
+        dungeon.drawText(cellCenterX - textWidth / 2, cellCenterY + (middleText ? 1 : -1) * fm.height() / 2, text);
+        bottomText = middleText;
     }
-    if (params.showMonsters) {
-        // draw the monster
-        const DunMonsterType &monType = this->monsters[dunCursorY][dunCursorX].type;
-        if (monType.monIndex != 0) {
-            QImage monImage = this->getMonsterImage(monType, params.time);
-            if (!monImage.isNull()) {
-                int xo = this->monsters[dunCursorY][dunCursorX].mox;
-                int yo = this->monsters[dunCursorY][dunCursorX].moy;
-                dungeon.drawImage(drawCursorX + ((int)backWidth - monImage.width()) / 2 + xo, drawCursorY - monImage.height() + yo, monImage, 0, 0, -1, -1, Qt::NoFormatConversion | Qt::NoOpaqueDetection);
-            } else {
-                QString text = this->getMonsterName(monType);
-                QFontMetrics fm(dungeon.font());
-                unsigned textWidth = fm.horizontalAdvance(text);
-                dungeon.drawText(cellCenterX - textWidth / 2, cellCenterY - (3 * fm.height() / 2), text);
-            }
-        }
+}
+
+void D1Dun::DrawSceneMonster(QPainter &dungeon, const SceneEntry &sceneEntry, unsigned cellWidth, const DunDrawParam &params)
+{
+    const unsigned backWidth = cellWidth;
+    const unsigned backHeight = cellWidth / 2;
+    int drawCursorX = sceneEntry.scPosx;
+    int drawCursorY = sceneEntry.scPosy;
+    unsigned cellCenterX = drawCursorX + backWidth / 2;
+    unsigned cellCenterY = drawCursorY - backHeight / 2;
+    const MapMonster* mon = sceneEntry.mapMon;
+    const DunMonsterType &monType = mon->type;
+    QImage monImage = this->getMonsterImage(monType, params.time);
+    if (!monImage.isNull()) {
+        int xo = mon->mox;
+        int yo = mon->moy;
+        dungeon.drawImage(drawCursorX + ((int)backWidth - monImage.width()) / 2 + xo, drawCursorY - monImage.height() + yo, monImage, 0, 0, -1, -1, Qt::NoFormatConversion | Qt::NoOpaqueDetection);
+    } else {
+        QString text = this->getMonsterName(monType);
+        QFontMetrics fm(dungeon.font());
+        unsigned textWidth = fm.horizontalAdvance(text);
+        dungeon.drawText(cellCenterX - textWidth / 2, cellCenterY - (3 * fm.height() / 2), text);
     }
+}
+
+void D1Dun::prepareCell(QPainter &dungeon, unsigned cellWidth, int drawCursorX, int drawCursorY, int dunCursorX, int dunCursorY, const DunDrawParam &params, std::vector<SceneEntry> &scene)
+{
+    scene_addCell(this->subtiles[dunCursorY][dunCursorX], this->tiles[dunCursorY / TILE_HEIGHT][dunCursorX / TILE_WIDTH], dunCursorX, dunCursorY, drawCursorX, drawCursorY, scene);
     if (params.tileState == Qt::Checked) {
-        // draw special cel
         int subtileRef = this->subtiles[dunCursorY][dunCursorX];
         if (subtileRef > 0 && subtileRef <= this->min->getSubtileCount()) {
             int specRef = this->sla->getSpecProperty(subtileRef - 1);
             if (specRef != 0 && this->cls->getFrameCount() >= specRef) {
-                QImage specImage = this->cls->getFrameImage(specRef - 1);
-                dungeon.drawImage(drawCursorX, drawCursorY - specImage.height(), specImage, 0, 0, -1, -1, Qt::NoFormatConversion | Qt::NoOpaqueDetection);
+                scene_addSpecialCell(specRef, dunCursorX, dunCursorY, drawCursorX, drawCursorY, scene);
             }
         }
     }
@@ -1518,6 +1651,196 @@ static void InitAutomapScale(int subtileWidth)
     AmLine64 = (AutoMapScale * subtileWidth) / 128;
     AmLine32 = AmLine64 >> 1;
     AmLine16 = AmLine32 >> 1;
+}
+
+#define SET_GRID(x, y, horizontal, vertical) \
+    {                                        \
+        x = (vertical) + (horizontal);       \
+        y = (vertical) - (horizontal);       \
+    }
+
+static POS32 DunToScreen(POS32 pos, int subtileWidth, int subtileHeight)
+{
+    POS32 gp;
+    SET_GRID(gp.y, gp.x, pos.y, pos.x);
+
+if (DUN_WIDTH <= subtileWidth / 2) {
+    // static_assert((TILE_WIDTH / 2) % DUN_WIDTH == 0, "dun to screen conversion must be adjusted I.");
+    gp.x *= (subtileWidth / 2) / DUN_WIDTH;
+} else {
+    // static_assert(DUN_WIDTH % (subtileWidth / 2) == 0, "dun to screen conversion must be adjusted II.");
+    gp.x /= DUN_WIDTH / (subtileWidth / 2);
+}
+if (DUN_WIDTH <= subtileHeight / 2) {
+    // static_assert((subtileHeight / 2) % DUN_WIDTH == 0, "dun to screen conversion must be adjusted III.");
+    gp.y *= (subtileHeight / 2) / DUN_WIDTH;
+} else {
+    // static_assert(DUN_WIDTH % (subtileHeight / 2) == 0, "dun to screen conversion must be adjusted IV.");
+    gp.y /= DUN_WIDTH / (subtileHeight / 2);
+}
+
+    gp.y -= subtileHeight / 2;
+
+    return gp;
+}
+
+bool D1Dun::microColumnEmpty(int pn, int column) const
+{
+    unsigned levelCelBlock;
+    // if (pn >= this->min->getSubtileCount()) {
+    //     dProgressWarn() << QApplication::tr("Unknown subtile (%1) referenced in the dungeon.").arg(pn);
+    //     return false;
+    // }
+    std::vector<unsigned> frameRefs = this->min->getFrameReferences(pn);
+    const unsigned assetMpl = this->min->getSubtileWidth() / 2u;
+    unsigned i = (column & ~1) * assetMpl * assetMpl + (column & 1) * assetMpl;
+    while (i < frameRefs.size()) {
+        for (unsigned k = 0; k < assetMpl; k++) {
+            levelCelBlock = frameRefs[i + k];
+            if (levelCelBlock != 0) {
+                return false;
+            }
+        }
+        i += 2 * assetMpl; // TILE_WIDTH / MICRO_WIDTH
+    }
+    return true;
+}
+
+bool D1Dun::subtileFloorLeft(int pn) const
+{
+    if (pn <= 0) // 0 || UNDEF_SUBTILE
+        return false;
+    pn--;
+    if (pn >= this->sla->getSubtileCount()) {
+        dProgressWarn() << QApplication::tr("Unknown subtile (%1) referenced in the dungeon.").arg(pn);
+        return false;
+    }
+    if (this->sla->getRenderProperties(pn) & TMIF_LEFT_REDRAW)
+        return false;
+    if (this->sla->getSubProperties(pn) & PSF_BLOCK_MISSILE)
+        return false;
+    if ((this->sla->getSpecProperty(pn) | this->sla->getTrapProperty(pn)) & PST_SPEC_TYPE)
+        return false;
+    return microColumnEmpty(pn, 2);
+}
+
+bool D1Dun::subtileFloorRight(int pn) const
+{
+    if (pn <= 0) // 0 || UNDEF_SUBTILE
+        return false;
+    pn--;
+    if (pn >= this->sla->getSubtileCount()) {
+        dProgressWarn() << QApplication::tr("Unknown subtile (%1) referenced in the dungeon.").arg(pn);
+        return false;
+    }
+    if (this->sla->getRenderProperties(pn) & TMIF_RIGHT_REDRAW)
+        return false;
+    if (this->sla->getSubProperties(pn) & PSF_BLOCK_MISSILE)
+        return false;
+    if ((this->sla->getSpecProperty(pn) | this->sla->getTrapProperty(pn)) & PST_SPEC_TYPE)
+        return false;
+    return microColumnEmpty(pn, 3);
+}
+// keep in sync with DRLG_InitSubtileZOrder
+void D1Dun::InitSubtileZOrder()
+{
+    int x, y, sx, sy, i;
+    if (this->width > 128 || this->height > 128) {
+        dProgressWarn() << QApplication::tr("Higher bits of the zOrder might overflow.");
+    }
+    // calculate base zorder
+    for (x = 0; x < this->width; x++) {
+        for (y = 0; y < this->height; y++) {
+            sx = x - y;
+            sy = x + y;
+            // static_assert(this->width <= 128 && this->height <= 128, "Higher bits of the zOrder might overflow.");
+            sx ^= 128;
+            sx &= 0xFF;
+            // assert(sy <= 0xFF);
+            this->subtilesZOrder[y][x] = (sx << 0) | (sy << 8);
+        }
+    }
+    if (this->levelType == DTYPE_TOWN)
+        return;
+    if (this->sla == nullptr || this->min == nullptr) {
+        dProgressWarn() << QApplication::tr("Missing SLA/MIN information to calculate zorder.");
+        return;
+    }
+    // adjust zorder for better visual
+    constexpr int DBORDER = 1; // DBORDERX >= DBORDERY ? DBORDERX : DBORDERY;
+    for (i = 0; i < this->width + this->height - 1 - 4 * DBORDER; i++) {
+        y = i + DBORDER;
+        x = DBORDER;
+        if (y > this->height - DBORDER - 1) {
+            x += y - (this->height - DBORDER - 1);
+            y = this->height - DBORDER - 1;
+        }
+next:
+        sx = x;
+        sy = y;
+        int state = 0;
+        int ex = x, ey = y;
+
+        while (true) {
+            if (x < 0 || x >= this->width || y < 0 || y >= this->height) {
+                break;
+            }
+            int pn = this->getSubtileAt(x, y);
+            if (pn <= 0) {
+                break; // 0 || UNDEF_SUBTILE
+            }
+            pn--;
+            // if (!subtileFloor(pn)) {
+            if (this->sla->getSubProperties(pn) & PSF_BLOCK_MISSILE) {
+                break;
+            }
+
+            bool needSwap = false;
+            if (state >= 0 && x > 0 && y + 1 < this->height) {
+                // assert(y + 1 < this->height && x > 0);
+                if (!subtileFloorLeft(this->getSubtileAt(x + 0, y + 1)) && !subtileFloorRight(this->getSubtileAt(x - 1, y + 1))) {
+                    if (x - 1 < sx) {
+                        sx = x - 1;
+                        sy = y + 1;
+                    }
+                    ex = x;
+                    ey = y;
+                    needSwap = true;
+                    state = -1;
+                }
+            }
+            if (state <= 0 && x + 1 < this->width && y > 0) {
+                // assert(x + 1 < this->width && y > 0);
+                if (subtileFloorLeft(this->getSubtileAt(x + 1, y + 0)) && !subtileFloorRight(this->getSubtileAt(x + 0, y - 1)) && !subtileFloorLeft(this->getSubtileAt(x + 1, y - 1))) {
+                    ex = x + 1;
+                    ey = y - 1;
+                    needSwap = true;
+                    state = 1;
+                }
+            }
+            if (!needSwap) {
+                break;
+            }
+            x += 2;
+            y -= 2;
+        }
+
+        x = ex;
+        y = ey;
+        while (ex > sx) {
+            std::swap(this->subtilesZOrder[sy][sx], this->subtilesZOrder[ey][ex]);
+            sx += 1;
+            sy -= 1;
+            ex -= 1;
+            ey += 1;
+        }
+
+        x += 1;
+        y -= 1;
+        if (y >= 0 && x < this->width)
+        // if (y >= DBORDERY && x < this->width - DBORDERX)
+            goto next;
+    }
 }
 
 void D1Dun::DrawPixel(int sx, int sy, uint8_t color)
@@ -1693,21 +2016,137 @@ void D1Dun::drawMeta(QPainter &dungeon, unsigned cellWidth, int drawCursorX, int
     }
 }
 
-void D1Dun::drawRowFrom(int dunCursorX, int dunCursorY, int layer, QPainter &dunPainter, unsigned cellWidth, int drawCursorX, int drawCursorY, const DunDrawParam &params)
+unsigned bSearchLess(unsigned From, unsigned To, unsigned zorder, const std::vector<SceneEntry> &scene)
+{
+    if (From == To) return From;
+    // assert(To > From);
+    unsigned curr = (From + To) / 2;
+    // assert(curr < numEntries);
+    if (scene[curr].scZOrder < zorder) {
+        return bSearchLess(curr + 1, To, zorder, scene);
+    } else {
+        return bSearchLess(From, curr, zorder, scene);
+    }
+}
+
+static SceneEntry* scene_placeEntry(unsigned numCells, unsigned numDungeonEntries, unsigned zorder, std::vector<SceneEntry> &scene)
+{
+    unsigned idx = bSearchLess(numCells, numDungeonEntries, zorder, scene);
+    // assert(idx >= numCells);
+    // assert(numCells != 0);
+    SceneEntry* cellEntry = &scene[idx - 1];
+    while (true) {
+        unsigned nextIdx = cellEntry->scNext;
+        SceneEntry* nextEntry = &scene[nextIdx];
+        if (nextEntry->scZOrder > zorder)
+            break;
+        cellEntry = nextEntry;
+    }
+    return cellEntry;
+}
+
+static void scene_addObject(int oi, POS32 opos, int lightIdx, unsigned zorder, SceneEntry* entry, std::vector<SceneEntry> &scene)
+{
+    SceneEntry sceneEntry;
+
+    sceneEntry.scType = SCT_OBJECT;
+//    sceneEntry.scLight = lightIdx;
+    // sceneEntry.scTrans = FALSE; // gbCelTransparencyActive;
+    sceneEntry.scPosx = opos.x;
+    sceneEntry.scPosy = opos.y;
+    sceneEntry.scIdx = oi;
+
+    sceneEntry.scZOrder = zorder;
+    sceneEntry.scNext = entry->scNext;
+
+    entry->scNext = scene.size();
+
+    scene.push_back(sceneEntry);
+}
+
+static void scene_addItem(int ii, POS32 ipos, int lightIdx, unsigned zorder, SceneEntry* entry, std::vector<SceneEntry> &scene)
+{
+    SceneEntry sceneEntry;
+
+    sceneEntry.scType = SCT_ITEM;
+//    sceneEntry.scLight = lightIdx;
+    // sceneEntry.scTrans = FALSE; // gbCelTransparencyActive;
+    sceneEntry.scPosx = ipos.x;
+    sceneEntry.scPosy = ipos.y;
+    sceneEntry.scIdx = ii;
+
+    sceneEntry.scZOrder = zorder;
+    sceneEntry.scNext = entry->scNext;
+
+    entry->scNext = scene.size();
+
+    scene.push_back(sceneEntry);
+}
+
+static void scene_addMonster(const MapMonster &mon, POS32 mpos, BYTE bFlag, int lightIdx, unsigned zorder, SceneEntry* entry, std::vector<SceneEntry> &scene)
+{
+    SceneEntry sceneEntry;
+    BYTE trans = lightIdx;
+
+    sceneEntry.scType = SCT_MONSTER;
+    // sceneEntry.scLight = lightIdx;
+    sceneEntry.scTrans = trans; // gbCelTransparencyActive;
+    sceneEntry.scOutClr = PAL16_RED + 9;
+    sceneEntry.scPosx = mpos.x;
+    sceneEntry.scPosy = mpos.y;
+    sceneEntry.mapMon = &mon;
+
+    sceneEntry.scZOrder = zorder;
+    sceneEntry.scNext = entry->scNext;
+
+    entry->scNext = scene.size();
+
+    scene.push_back(sceneEntry);
+}
+
+void D1Dun::drawRowFrom(int dunCursorX, int dunCursorY, int layer, QPainter &dunPainter, unsigned cellWidth, int drawCursorX, int drawCursorY, const DunDrawParam &params, std::vector<SceneEntry> &scene)
 {
     while (dunCursorX < this->width && dunCursorY >= 0) {
-        if (layer == 1) {
-            this->drawFloor(dunPainter, cellWidth, drawCursorX, drawCursorY, dunCursorX, dunCursorY, params);
-        } else if (layer == 2) {
-            this->drawCell(dunPainter, cellWidth, drawCursorX, drawCursorY, dunCursorX, dunCursorY, params);
-        } else { // if (layer == 3) {
-            this->drawMeta(dunPainter, cellWidth, drawCursorX, drawCursorY, dunCursorX, dunCursorY, params);
+        int len = 1;
+        if (layer == 2) {
+            unsigned zorder = this->subtilesZOrder[dunCursorY][dunCursorX];
+            while (true) {
+                if (dunCursorX + len == this->width) {
+                    break;
+                }
+                if (dunCursorY - len < 0) {
+                    break;
+                }
+                if (this->subtilesZOrder[dunCursorY - len][dunCursorX + len] < zorder)
+                    break;
+                len++;
+            }
         }
+        len--;
 
-        dunCursorY--;
-        dunCursorX++;
+        dunCursorY -= len;
+        dunCursorX += len;
 
-        drawCursorX += cellWidth;
+        drawCursorX += cellWidth * len;
+        for (int k = len; k >= 0; k--) {
+            if (layer == 1) {
+                this->drawFloor(dunPainter, cellWidth, drawCursorX, drawCursorY, dunCursorX, dunCursorY, params);
+            } else if (layer == 2) {
+                this->prepareCell(dunPainter, cellWidth, drawCursorX, drawCursorY, dunCursorX, dunCursorY, params, scene);
+            } else { // if (layer == 3) {
+                this->drawMeta(dunPainter, cellWidth, drawCursorX, drawCursorY, dunCursorX, dunCursorY, params);
+            }
+
+            dunCursorY++;
+            dunCursorX--;
+
+            drawCursorX -= cellWidth;
+        }
+        len += 2;
+        dunCursorY -= len;
+        dunCursorX += len;
+
+        drawCursorX += cellWidth * len;
     }
 }
 
@@ -1731,12 +2170,12 @@ void D1Dun::drawLayer(QPainter &dunPainter, const DunDrawParam &params, int laye
         this->drawBack(dunPainter, cellWidth, drawCursorX, drawCursorY, params);
         return;
     }
-
+    std::vector<SceneEntry> scene;
     // draw top triangle
     for (int i = 0; i < minDunSize; i++) {
         dunCursorX = 0;
         dunCursorY = i;
-        this->drawRowFrom(dunCursorX, dunCursorY, layer, dunPainter, cellWidth, drawCursorX, drawCursorY, params);
+        this->drawRowFrom(dunCursorX, dunCursorY, layer, dunPainter, cellWidth, drawCursorX, drawCursorY, params, scene);
         // move down one row (+ half left)
         drawCursorX -= cellWidth / 2;
         drawCursorY += cellHeight / 2;
@@ -1747,7 +2186,7 @@ void D1Dun::drawLayer(QPainter &dunPainter, const DunDrawParam &params, int laye
         for (int i = 0; i < this->width - this->height; i++) {
             dunCursorX = i + 1;
             dunCursorY = this->height - 1;
-            this->drawRowFrom(dunCursorX, dunCursorY, layer, dunPainter, cellWidth, drawCursorX, drawCursorY, params);
+            this->drawRowFrom(dunCursorX, dunCursorY, layer, dunPainter, cellWidth, drawCursorX, drawCursorY, params, scene);
             // move down one row (+ half right)
             drawCursorX += cellWidth / 2;
             drawCursorY += cellHeight / 2;
@@ -1758,7 +2197,7 @@ void D1Dun::drawLayer(QPainter &dunPainter, const DunDrawParam &params, int laye
         for (int i = 0; i < this->height - this->width; i++) {
             dunCursorX = 0;
             dunCursorY = this->width + i;
-            this->drawRowFrom(dunCursorX, dunCursorY, layer, dunPainter, cellWidth, drawCursorX, drawCursorY, params);
+            this->drawRowFrom(dunCursorX, dunCursorY, layer, dunPainter, cellWidth, drawCursorX, drawCursorY, params, scene);
             // move down one row (+ half left)
             drawCursorX -= cellWidth / 2;
             drawCursorY += cellHeight / 2;
@@ -1769,10 +2208,141 @@ void D1Dun::drawLayer(QPainter &dunPainter, const DunDrawParam &params, int laye
     for (int i = minDunSize - 1; i > 0; i--) {
         dunCursorX = this->width - i;
         dunCursorY = this->height - 1;
-        this->drawRowFrom(dunCursorX, dunCursorY, layer, dunPainter, cellWidth, drawCursorX, drawCursorY, params);
+        this->drawRowFrom(dunCursorX, dunCursorY, layer, dunPainter, cellWidth, drawCursorX, drawCursorY, params, scene);
         // move down one row (+ half right)
         drawCursorX += cellWidth / 2;
         drawCursorY += cellHeight / 2;
+    }
+
+    if (layer == 2) {
+        int numCells = 0;
+        // add CORK to simplify the insertion
+        SceneEntry cork;
+        cork.scType = SCT_DUMMY;
+        cork.scZOrder = UINT_MAX;
+        scene.push_back(cork);
+
+        unsigned numDungeonEntries = scene.size();
+        // insert objects
+        if (params.showObjects) {
+        // for (int oi = 0; oi < numobjects; ++oi) {
+        for (int y = 0; y < this->height; y++) {
+        for (int x = 0; x < this->width; x++) {
+            int oi = this->objects[y][x];
+            if (oi == 0) continue;
+            // if (obj._oModeFlags & OMF_RESERVED) continue;
+            // adjust subtile position of large objects
+            POS32 opos = DungeonToDunPos(x, y);
+            POS32 pos = opos;
+            unsigned typeOrder = ZOR_OBJECT << ZOR_SHIFT;
+            const unsigned zorder = SubtileZOrder(pos) | typeOrder | OffsetZOrder(pos);
+            SceneEntry* entry = scene_placeEntry(numCells, numDungeonEntries, zorder, scene);
+            // if (entry == NULL) continue;
+            int lightIdx = 0; // dLight[(unsigned)opos.x / DUN_WIDTH][(unsigned)os->_opos.y / DUN_WIDTH];
+            scene_addObject(oi, opos, lightIdx, zorder, entry, scene);
+        }
+        }
+        }
+        // insert items
+        if (params.showItems) {
+        // for (int i = 0; i < numitems; i++) {
+        for (int y = 0; y < this->height; y++) {
+        for (int x = 0; x < this->width; x++) {
+            int ii = this->items[y][x];
+            if (ii == 0) continue;
+            POS32 ipos = DungeonToDunPos(x, y);
+            const unsigned zorder = SubtileZOrder(ipos) | (/*is->_iPostDraw ? ZOR_ITEM : */ZOR_PRE_ITEM << ZOR_SHIFT) | OffsetZOrder(ipos);
+            SceneEntry* entry = scene_placeEntry(numCells, numDungeonEntries, zorder, scene);
+            // if (entry == NULL) continue;
+            int lightIdx = 0; // dLight[(unsigned)is->_ipos.x / DUN_WIDTH][(unsigned)is->_ipos.y / DUN_WIDTH];
+            scene_addItem(ii, ipos, lightIdx, zorder, entry, scene);
+        }
+        }
+        }
+        // insert monsters
+        if (params.showMonsters) {
+        // for (int mnum = 0; mnum < MAXMONSTERS; mnum++) {
+        for (int y = 0; y < this->height; y++) {
+        for (int x = 0; x < this->width; x++) {
+            const MapMonster &mon = this->monsters[y][x];
+            if (mon.type.monIndex == 0) continue;
+            POS32 mpos = DungeonToDunPos(x, y);
+            const unsigned zorder = SubtileZOrder(mpos) | ((ZOR_MONSTER) << ZOR_SHIFT) | OffsetZOrder(mpos);
+            SceneEntry* entry = scene_placeEntry(numCells, numDungeonEntries, zorder, scene);
+            // if (entry == NULL) continue;
+            BYTE bFlag = 0; // dFlags[(unsigned)mon->_mpos.x / DUN_WIDTH][(unsigned)mon->_mpos.y / DUN_WIDTH];
+            int lightIdx = 0; // dLight[(unsigned)mon->_mpos.x / DUN_WIDTH][(unsigned)mon->_mpos.y / DUN_WIDTH];
+            scene_addMonster(mon, mpos, bFlag, lightIdx, zorder, entry, scene);
+        }
+        }
+        }
+
+        // shift positions from dungeon to screen
+        unsigned subtileWidth = this->min->getSubtileWidth() * MICRO_WIDTH;
+        unsigned subtileHeight = this->min->getSubtileHeight() * MICRO_HEIGHT;
+
+        unsigned cellWidth = subtileWidth;
+        unsigned cellHeight = cellWidth / 2;
+
+        int shx = ((maxDunSize - 1) * cellWidth) / 2 - (this->width - this->height) * (cellWidth / 2);
+        int shy = subtileHeight;
+
+        for (unsigned i = 0; i < scene.size(); i++) {
+            SceneEntry* entry = &scene[i];
+
+            switch (entry->scType) {
+            // case SCT_FLOOR:        break;
+            case SCT_CELL:         break;
+            case SCT_ITEM:
+            case SCT_OBJECT:
+            // case SCT_MISSILE:
+            // case SCT_TOWNER:
+            case SCT_MONSTER:
+            case SCT_DEAD_MONSTER:
+            // case SCT_PLAYER:
+            // case SCT_DEAD_PLAYER:
+            {
+                POS32 sp = DunToScreen({ entry->scPosx, entry->scPosy }, cellWidth, cellHeight);
+
+                sp.x += shx;
+                sp.y += shy;
+
+                entry->scPosx = sp.x;
+                entry->scPosy = sp.y;
+            } break;
+            case SCT_SPECIAL:      break;
+            case SCT_DUMMY:        break;
+            default: ASSUME_UNREACHABLE
+            }
+        }
+        // draw the entities
+        bool middleText = false;
+        bool bottomText = false;
+        const SceneEntry* entry = &scene[0];
+        for (; ; entry = &scene[entry->scNext]) {
+            // i++;
+            // gbCelTransparencyActive = entry->scTrans;
+            // light_trn_index = entry->scLight;
+            switch (entry->scType) {
+            // case SCT_FLOOR:        DrawSceneFloor(dunPainter, *entry, cellWidth);       continue; // light
+            case SCT_CELL:         DrawSceneCell(dunPainter, *entry, cellWidth, params, middleText);               continue; // light, transp
+            case SCT_ITEM:         DrawSceneItem(dunPainter, *entry, cellWidth, bottomText);                       continue; // light
+            case SCT_OBJECT:       DrawSceneObject(dunPainter, *entry, cellWidth, middleText, bottomText, params); continue; // light
+            // case SCT_MISSILE:      DrawSceneMissile(dunPainter, *entry, cellWidth);     continue; // trn
+            // case SCT_TOWNER:       DrawSceneTowner(dunPainter, *entry, cellWidth);      continue;
+            case SCT_MONSTER:
+            case SCT_DEAD_MONSTER: DrawSceneMonster(dunPainter, *entry, cellWidth, params);                        continue; // trn
+            // case SCT_PLAYER:
+            // case SCT_DEAD_PLAYER:  DrawScenePlayer(dunPainter, *entry, cellWidth);      continue; // trn
+            case SCT_SPECIAL:      DrawSceneSpecial(dunPainter, *entry);                                           continue; // light, transp
+            case SCT_DUMMY:
+                // DrawSceneDummy(*entry);
+                break;
+            default: ASSUME_UNREACHABLE
+            }
+
+            break;
+        }
     }
 }
 
@@ -1786,11 +2356,15 @@ QImage D1Dun::getImage(const DunDrawParam &params)
     unsigned cellWidth = subtileWidth;
     unsigned cellHeight = cellWidth / 2;
 
+    InitAutomapScale(subtileWidth);
+    if (this->zOrderDirty) {
+        this->zOrderDirty = false;
+        this->InitSubtileZOrder();
+    }
+
     QImage dungeon = QImage(maxDunSize * cellWidth,
         (maxDunSize - 1) * cellHeight + subtileHeight, QImage::Format_ARGB32);
     dungeon.fill(Qt::transparent);
-
-    InitAutomapScale(subtileWidth);
 
     QPainter dunPainter(&dungeon);
     dunPainter.setPen(QColor(Config::getPaletteUndefinedColor()));
@@ -1909,6 +2483,9 @@ bool D1Dun::setWidth(int newWidth, bool force)
     for (std::vector<int> &subtilesRow : this->subtiles) {
         subtilesRow.resize(newWidth);
     }
+    for (std::vector<int> &subtilesRow : this->subtilesZOrder) {
+        subtilesRow.resize(newWidth);
+    }
     for (std::vector<Qt::CheckState> &tileProtectionsRow : this->tileProtections) {
         tileProtectionsRow.resize(newWidth / TILE_WIDTH);
     }
@@ -1977,6 +2554,7 @@ bool D1Dun::setHeight(int newHeight, bool force)
     // resize the dungeon
     this->tiles.resize(newHeight / TILE_HEIGHT);
     this->subtiles.resize(newHeight);
+    this->subtilesZOrder.resize(newHeight);
     this->tileProtections.resize(newHeight / TILE_HEIGHT);
     this->subtileProtections.resize(newHeight);
     this->items.resize(newHeight);
@@ -1986,6 +2564,7 @@ bool D1Dun::setHeight(int newHeight, bool force)
     for (int y = prevHeight; y < newHeight; y++) {
         this->tiles[y / TILE_HEIGHT].resize(width / TILE_WIDTH);
         this->subtiles[y].resize(width);
+        this->subtilesZOrder[y].resize(width);
         this->tileProtections[y / TILE_HEIGHT].resize(width / TILE_WIDTH);
         this->subtileProtections[y].resize(width);
         this->items[y].resize(width);
@@ -2464,6 +3043,7 @@ bool D1Dun::setLevelType(int levelType)
         return false;
     }
     this->levelType = levelType;
+    this->zOrderDirty = true;
     this->setDefaultTile(dungeonTbl[levelType].defaultTile);
     return true;
 }
@@ -3438,6 +4018,7 @@ bool D1Dun::resetSubtiles()
                             dProgress() << tr("Subtile%1 at %2:%3 was replaced with %4.").arg(currSubtileRef).arg(dunx).arg(duny).arg(newSubtileRef);
                         }
                         this->subtiles[duny][dunx] = newSubtileRef;
+                        this->zOrderDirty = true;
                         result = true;
                     }
                 }
@@ -3626,6 +4207,7 @@ void D1Dun::insertTileRow(int posy)
     for (int i = 0; i < TILE_HEIGHT; i++) {
         this->subtileProtections.insert(this->subtileProtections.begin() + TILE_HEIGHT * tilePosY, std::vector<int>(this->width));
         this->subtiles.insert(this->subtiles.begin() + TILE_HEIGHT * tilePosY, std::vector<int>(this->width));
+        this->subtilesZOrder.insert(this->subtilesZOrder.begin() + TILE_HEIGHT * tilePosY, std::vector<int>(this->width));
         this->items.insert(this->items.begin() + TILE_HEIGHT * tilePosY, std::vector<int>(this->width));
         this->monsters.insert(this->monsters.begin() + TILE_HEIGHT * tilePosY, std::vector<MapMonster>(this->width));
         this->objects.insert(this->objects.begin() + TILE_HEIGHT * tilePosY, std::vector<int>(this->width));
@@ -3653,6 +4235,9 @@ void D1Dun::insertTileColumn(int posx)
     }
     for (int i = 0; i < TILE_WIDTH; i++) {
         for (std::vector<int> &subtilesRow : this->subtiles) {
+            subtilesRow.insert(subtilesRow.begin() + TILE_WIDTH * tilePosX, 0);
+        }
+        for (std::vector<int> &subtilesRow : this->subtilesZOrder) {
             subtilesRow.insert(subtilesRow.begin() + TILE_WIDTH * tilePosX, 0);
         }
         for (std::vector<int> &subtileProtectionsRow : this->subtileProtections) {
@@ -3690,6 +4275,7 @@ void D1Dun::removeTileRow(int posy)
     for (int i = 0; i < TILE_HEIGHT; i++) {
         this->subtileProtections.erase(this->subtileProtections.begin() + TILE_WIDTH * tilePosY);
         this->subtiles.erase(this->subtiles.begin() + TILE_WIDTH * tilePosY);
+        this->subtilesZOrder.erase(this->subtilesZOrder.begin() + TILE_WIDTH * tilePosY);
         this->items.erase(this->items.begin() + TILE_WIDTH * tilePosY);
         this->monsters.erase(this->monsters.begin() + TILE_WIDTH * tilePosY);
         this->objects.erase(this->objects.begin() + TILE_WIDTH * tilePosY);
@@ -3713,6 +4299,9 @@ void D1Dun::removeTileColumn(int posx)
     }
     for (int i = 0; i < TILE_WIDTH; i++) {
         for (std::vector<int> &subtilesRow : this->subtiles) {
+            subtilesRow.erase(subtilesRow.begin() + TILE_WIDTH * tilePosX);
+        }
+        for (std::vector<int> &subtilesRow : this->subtilesZOrder) {
             subtilesRow.erase(subtilesRow.begin() + TILE_WIDTH * tilePosX);
         }
         for (std::vector<int> &subtileProtectionsRow : this->subtileProtections) {

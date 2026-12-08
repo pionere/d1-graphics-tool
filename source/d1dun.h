@@ -18,6 +18,8 @@ class D1Sla;
 class D1Til;
 class D1Trn;
 struct LoadFileContent;
+struct SceneEntry;
+struct POS32;
 
 #define UNDEF_SUBTILE -1
 #define UNDEF_TILE -1
@@ -269,11 +271,19 @@ private:
     static void DrawAutomapStairs(int sx, int sy);
     static void DrawAutomapDoorDiamond(int dir, int sx, int sy);
     static void DrawMap(int drawCursorX, int drawCursorY, uint8_t automap_type);
+    void scene_addCell(int pn, int tn, int x, int y, int dx, int dy, std::vector<SceneEntry> &scene);
+    void scene_addSpecialCell(int bv, int x, int y, int dx, int dy, std::vector<SceneEntry> &scene);
+    void DrawSceneCell(QPainter &dungeon, const SceneEntry &sceneEntry, unsigned cellWidth, const DunDrawParam &params, bool &middleText);
+    void DrawSceneSpecial(QPainter &dungeon, const SceneEntry &sceneEntry);
+    void DrawSceneItem(QPainter &dungeon, const SceneEntry &sceneEntry, unsigned cellWidth, bool &bottomText);
+    void DrawSceneObject(QPainter &dungeon, const SceneEntry &sceneEntry, unsigned cellWidth, bool &middleText, bool &bottomText, const DunDrawParam &params);
+    void DrawSceneMonster(QPainter &dungeon, const SceneEntry &sceneEntry, unsigned cellWidth, const DunDrawParam &params);
+    void DrawSceneMissile(QPainter &dungeon, const SceneEntry &sceneEntry, unsigned cellWidth);
     void drawBack(QPainter &dungeon, unsigned cellWidth, int drawCursorX, int drawCursorY, const DunDrawParam &params);
     void drawFloor(QPainter &dungeon, unsigned cellWidth, int drawCursorX, int drawCursorY, int dunCursorX, int dunCursorY, const DunDrawParam &params);
-    void drawCell(QPainter &dungeon, unsigned cellWidth, int drawCursorX, int drawCursorY, int dunCursorX, int dunCursorY, const DunDrawParam &params);
+    void prepareCell(QPainter &dungeon, unsigned cellWidth, int drawCursorX, int drawCursorY, int dunCursorX, int dunCursorY, const DunDrawParam &params, std::vector<SceneEntry> &scene);
     void drawMeta(QPainter &dungeon, unsigned cellWidth, int drawCursorX, int drawCursorY, int dunCursorX, int dunCursorY, const DunDrawParam &params);
-    void drawRowFrom(int dunCursorX, int dunCursorY, int layer, QPainter &dungeon, unsigned cellWidth, int drawCursorX, int drawCursorY, const DunDrawParam &params);
+    void drawRowFrom(int dunCursorX, int dunCursorY, int layer, QPainter &dungeon, unsigned cellWidth, int drawCursorX, int drawCursorY, const DunDrawParam &params, std::vector<SceneEntry> &scene);
     void drawLayer(QPainter &dungeon, const DunDrawParam &params, int layer);
     void initVectors(int width, int height);
     void loadObjectGfx(const QString &filePath, ObjectCacheEntry &result);
@@ -292,6 +302,13 @@ private:
     bool needsProtectionAt(int posx, int posy) const;
     bool hasContentAt(int posx, int posy) const;
 
+    bool microColumnEmpty(int pn, int column) const;
+    bool subtileFloorLeft(int pn) const;
+    bool subtileFloorRight(int pn) const;
+    unsigned SubtileZOrderAt(int x, int y) const;
+    unsigned SubtileZOrder(POS32 pos) const;
+    void InitSubtileZOrder();
+
 private:
     D1DUN_TYPE type = D1DUN_TYPE::NORMAL;
     QString dunFilePath;
@@ -302,11 +319,13 @@ private:
     D1Sla *sla;
     D1Gfx *cls;
     bool modified;
+    bool zOrderDirty;
     uint8_t numLayers;
     int width;
     int height;
     std::vector<std::vector<int>> tiles;
     std::vector<std::vector<int>> subtiles;
+    std::vector<std::vector<int>> subtilesZOrder;
     std::vector<std::vector<Qt::CheckState>> tileProtections;
     std::vector<std::vector<int>> subtileProtections;
     std::vector<std::vector<int>> items;
