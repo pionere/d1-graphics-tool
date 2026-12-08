@@ -1842,9 +1842,7 @@ void MainWindow::openFile(const OpenAsParam &params)
     this->ui->actionMerge->setEnabled(fileType != FILE_CONTENT::TBL && fileType != FILE_CONTENT::CPP);
     this->ui->actionMask->setEnabled(fileType != FILE_CONTENT::TBL && fileType != FILE_CONTENT::CPP);
     this->ui->actionOptimize->setEnabled(this->celView != nullptr);
-    this->ui->actionCheck_Shadows->setEnabled(this->celView != nullptr || this->gfxsetView != nullptr);
-    this->ui->actionRemove_Shadows->setEnabled(this->celView != nullptr || this->gfxsetView != nullptr);
-    this->ui->actionGenerate_Shadows->setEnabled(this->celView != nullptr || this->gfxsetView != nullptr);
+    this->ui->menuShadows->setEnabled(this->celView != nullptr || this->gfxsetView != nullptr);
     // - Reports
     this->ui->actionReportBoundary->setEnabled(this->celView != nullptr || this->gfxsetView != nullptr);
     // this->ui->actionReportColoredFrames->setEnabled(true);

@@ -136,6 +136,10 @@ void LevelCelView::initialize(D1Pal *p, D1Tileset *ts, D1Dun *d, bool bottomPane
             QLayout *layout = this->ui->dungeonMonsterHBoxLayout;
             PushButtonWidget::addButton(this, layout, QStyle::SP_FileDialogNewFolder, tr("Add Custom Monster"), this, &LevelCelView::on_dungeonMonsterAddButton_clicked);
         }
+        { // add monster button
+            QLayout *layout = this->ui->dungeonMissileHBoxLayout;
+            PushButtonWidget::addButton(this, layout, QStyle::SP_FileDialogNewFolder, tr("Add Custom Missile"), this, &LevelCelView::on_dungeonMissileAddButton_clicked);
+        }
         // initialize the fields which are not updated
         this->on_dungeonDefaultTileLineEdit_escPressed();
         this->ui->levelTypeComboBox->setCurrentIndex(d->getLevelType());
