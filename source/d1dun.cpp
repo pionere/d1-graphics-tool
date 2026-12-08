@@ -3598,7 +3598,7 @@ void D1Dun::checkItems() const
                 result = true;
             } else {
                 quint8 solFlags = this->sla->getSubProperties(subtileRef - 1);
-                if (solFlags & ((1 << 0) | (1 << 2))) {
+                if (solFlags & (PSF_BLOCK_PATH | PSF_BLOCK_MISSILE)) {
                     dProgressErr() << tr("'%1' at %2:%3 is on a subtile which is not accessible (solid or missile blocker).").arg(itemName).arg(x).arg(y);
                     result = true;
                 }
@@ -3642,7 +3642,7 @@ void D1Dun::checkMonsters() const
                 result = true;
             } else {
                 quint8 solFlags = this->sla->getSubProperties(subtileRef - 1);
-                if (solFlags & ((1 << 0) | (1 << 2))) {
+                if (solFlags & (PSF_BLOCK_PATH | PSF_BLOCK_MISSILE)) {
                     dProgressErr() << tr("'%1' at %2:%3 is on a subtile which is not accessible (solid or missile blocker).").arg(monsterName).arg(x).arg(y);
                     result = true;
                 }
@@ -3680,6 +3680,12 @@ void D1Dun::checkObjects() const
             } else if (subtileRef == 0) {
                 dProgressWarn() << tr("'%1' at %2:%3 is on an empty subtile.").arg(objectName).arg(x).arg(y);
                 result = true;
+            } else if (objectIndex < lengthof(ObjConvTbl) && ObjConvTbl[objectIndex] != 0 && (objectdata[ObjConvTbl[objectIndex]].oModeFlags & OMF_FLOOR)) {
+                quint8 solFlags = this->sla->getSubProperties(subtileRef - 1);
+                if (solFlags & (PSF_BLOCK_PATH | PSF_BLOCK_MISSILE)) {
+                    dProgressErr() << tr("'%1' at %2:%3 is on a subtile which is not accessible (solid or missile blocker).").arg(objectName).arg(x).arg(y);
+                    result = true;
+                }
             }
             if (this->monsters[y][x].type.monIndex != 0) {
                 dProgressErr() << tr("'%1' at %2:%3 is sharing a subtile with a monster.").arg(objectName).arg(x).arg(y);
