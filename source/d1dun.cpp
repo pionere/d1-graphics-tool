@@ -1573,6 +1573,7 @@ typedef struct SceneEntry {
     BYTE scType;
     BYTE scLight;
     BYTE scTrans;
+    BYTE scOutClr;
     union {
         struct {
             int scIdx;
@@ -2312,6 +2313,7 @@ static void scene_addMonster(const MapMonster &mon, POS32 mpos, BYTE bFlag, int 
     sceneEntry.scType = SCT_MONSTER;
     // sceneEntry.scLight = lightIdx;
     sceneEntry.scTrans = trans; // gbCelTransparencyActive;
+    sceneEntry.scOutClr = PAL16_RED + 9;
     sceneEntry.scPosx = mpos.x;
     sceneEntry.scPosy = mpos.y;
     sceneEntry.mapMon = &mon;
@@ -2639,7 +2641,7 @@ void D1Dun::drawLayer(QPainter &dunPainter, const DunDrawParam &params, int laye
             case SCT_ITEM:         DrawSceneItem(dunPainter, *entry, cellWidth, bottomText);               continue; // light
             case SCT_OBJECT:       DrawSceneObject(dunPainter, *entry, cellWidth, middleText, bottomText); continue; // light
             case SCT_MISSILE:      DrawSceneMissile(dunPainter, *entry, cellWidth);                        continue; // trn
-            // case SCT_TOWNER:       DrawSceneTowner(dunPainter, *entry, cellWidth);      continue;
+            // case SCT_TOWNER:
             case SCT_MONSTER:
             case SCT_DEAD_MONSTER: DrawSceneMonster(dunPainter, *entry, cellWidth);                        continue; // trn
             // case SCT_PLAYER:

@@ -2402,7 +2402,7 @@ std::pair<int, D1GfxFrame*> D1GfxFrame::getShadowFrame() const
                             // assert(pixel.getPaletteIndex() == 0);
                             hasSrc = true;
                             QPair<int, int> sp = QPair<int, int>(xx, yy);
-                            if (cp != sp) 
+                            // if (cp != sp) 
                                 sources[sp].insert(cp);
                         } else {
                             hasSrc = true;
@@ -2432,13 +2432,14 @@ std::pair<int, D1GfxFrame*> D1GfxFrame::getShadowFrame() const
                 }
             }
 
-            shadow->setPixel(bp.x(), bp.y(), D1GfxPixel::transparentPixel());
-            const QSet<QPair<int, int>> &shp = sources[bp];
+            QSet<QPair<int, int>> &shp = sources[bp];
             for (const QPair<int, int> sp : shp) {
                 shadow->setPixel(sp.first, sp.second, D1GfxPixel::colorPixel(0));
             }
+            shadow->setPixel(bp.first, bp.second, D1GfxPixel::transparentPixel());
+            shp.insert(bp);
             for (auto it = sources.begin(); it != sources.end(); it++) {
-                it.value().remove(bp);
+                // it.value().remove(bp);
                 it.value().subtract(shp);
             }
             sources.remove(bp);
