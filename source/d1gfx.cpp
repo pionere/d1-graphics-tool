@@ -2319,31 +2319,39 @@ QPoint shadowPos(int x, int y, int baseline)
 QRect bodyPos(int x, int y, int baseline)
 {
     int y0 = baseline - 3 * (y - baseline + 2);
-    if (y0 < 0) {
-        y0 -= 3 - ((-y0) % 3);
+    int v0 = (baseline - y0);
+    int y1;
+    if (v0 >= 3) {
+        y0 -= 2 - (v0 % 3);
+        y1 = y0 + 2;
+    } else if (v0 <= -3) {
+        y0 -= (-v0) % 3;
+        y1 = y0 + 2;
     } else {
-        y0 -= y0 % 3;
+        y0 = baseline - 2;
+        y1 = y0 + 4;
     }
     int x0 = x + (3 * ((baseline - y0) / 3)) / 4;
-    int x1 = x + (3 * ((baseline - y0 + 2) / 3)) / 4;
+    int x1 = x0;
+    // int x1 = x + (3 * ((baseline - y0 + 2) / 3)) / 4;
 
     for (int yy = y0; yy <= y0 + 2; yy++) {
         for (int xx = x0; xx <= x1; xx++) {
             QPoint sp = shadowPos(xx, yy, baseline);
             if (sp.x() != x || sp.y() != y) {
-                dProgress() << QString("Failed to deshadow (%1:%2) : base %3 at (%4:%5) not in (%6:%7..%8:%9) falls to %10:%11.").arg(x).arg(y).arg(baseline).arg(xx).arg(yy).arg(x0).arg(y0).arg(x1).arg(y0 + 2).arg(sp.x()).arg(sp.y());
+                dProgress() << QString("Failed to deshadow (%1:%2) : base %3 at (%4:%5) not in (%6:%7..%8:%9) falls to %10:%11.").arg(x).arg(y).arg(baseline).arg(xx).arg(yy).arg(x0).arg(y0).arg(x1).arg(y1).arg(sp.x()).arg(sp.y());
             }
         }
     }
 
-    return QRect(x0, y0, x1 - x0 + 1, 3);
+    return QRect(x0, y0, x1 - x0 + 1, y1 - y0 + 1);
 }
 
 std::pair<int, D1GfxFrame*> D1GfxFrame::getShadowFrame() const
 {
     const QRect rect = this->getBoundary();
-    const int lastbaseline = rect.bottom() - 2;
-    for (int baseline = this->height - 1; baseline >= lastbaseline; baseline--) {
+    const int lastbaseline = rect.top() - rect.height() / 2;
+    for (int baseline = lastbaseline + 2 * rect.height(); baseline >= lastbaseline; baseline--) {
         D1GfxFrame* shadow = new D1GfxFrame();
         shadow->resize(this->width, this->height, RESIZE_PLACEMENT::CENTER, D1GfxPixel::transparentPixel());
 
@@ -2370,10 +2378,6 @@ std::pair<int, D1GfxFrame*> D1GfxFrame::getShadowFrame() const
                 }
             }
         }
-        if (missingShadow) {
-            delete shadow;
-            continue;
-        }
         // check the black pixels
         QMap<QPoint, QSet<QPoint>> sources;
         for (int y = 0; y < this->height; y++) {
@@ -2389,25 +2393,39 @@ std::pair<int, D1GfxFrame*> D1GfxFrame::getShadowFrame() const
                 // must be part of the body or shadow of a black pixel
                 const QPoint cp = QPoint(x, y);
                 QRect src = bodyPos(x, y, baseline);
+                bool hasSrc = false;
                 for (int yy = src.top(); yy <= src.bottom(); yy++) {
                     for (int xx = src.left(); xx <= src.right(); xx++) {
                         if (xx >= 0 && xx < this->width && yy >= 0 && yy < this->height) {
                             D1GfxPixel pixel = this->getPixel(x, y);
                             if (pixel.isTransparent()) continue;
                             // assert(pixel.getPaletteIndex() == 0);
+                            hasSrc = true;
                             QPoint sp = QPoint(xx, yy);
                             if (cp != sp) 
                                 sources[sp].insert(cp);
+                        } else {
+                            hasSrc = true;
                         }
                     }
                 }
+                if (hasSrc) continue;
+                QPoint sp = shadowPos(x, y, baseline);
+                if (sp.x() >= 0 && sp.x() < this->width && sp.y() >= 0 && sp.y() < this->height) {
+                    if (this->getPixel(sp.x(), sp.y()).isTransparent())
+                        missingShadow = true;
+                }
             }
+        }
+        if (missingShadow) {
+            delete shadow;
+            continue;
         }
         while (!sources.empty()) {
             QPoint bp;
             int best = 0;
             for (auto it = sources.begin(); it != sources.end(); it++) {
-                int cc = it.value.count();
+                int cc = it.value().count();
                 if (cc > best) {
                     best = cc;
                     bp = it.key();
@@ -2473,9 +2491,9 @@ bool D1GfxFrame::genShadows(int baseline)
             D1GfxPixel pixel = work->getPixel(x, y);
             if (pixel.isTransparent()) continue;
 
-            POS32 sp = shadowPos(x, y, baseline);
-            if (sp.x >= 0 && sp.x < this->width && sp.y >= 0 && sp.y < this->height) {
-                shadow->setPixel(sp.x, sp.y, D1GfxPixel::colorPixel(0));
+            QPoint sp = shadowPos(x, y, baseline);
+            if (sp.x() >= 0 && sp.x() < this->width && sp.y() >= 0 && sp.y() < this->height) {
+                shadow->setPixel(sp.x(), sp.y(), D1GfxPixel::colorPixel(0));
             }
         }
     }

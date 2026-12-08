@@ -43,7 +43,7 @@ void ShadowsGenerateDialog::on_generateButton_clicked()
 {
     ShadowsGenerateParam params;
 
-    params.baseline = this->ui->baselineLineEdit->text()->toInt();
+    params.baseline = this->ui->baselineLineEdit->text().toInt();
     params.rangeFrom = this->ui->rangeFromLineEdit->nonNegInt();
     params.rangeTo = this->ui->rangeToLineEdit->nonNegInt();
     params.shadowAll = this->ui->shadowAllCheckBox->isChecked();
