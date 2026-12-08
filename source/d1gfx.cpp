@@ -2319,7 +2319,7 @@ QPoint shadowPos(int x, int y, int baseline)
 
 QRect bodyPos(int x, int y, int baseline)
 {
-    int y0 = baseline - 3 * (y - baseline + 2);
+    int y0 = baseline - 3 * (baseline - y - 2);
     int v0 = (baseline - y0);
     int y1;
     if (v0 >= 3) {
