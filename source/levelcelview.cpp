@@ -477,7 +477,7 @@ void LevelCelView::updateFields()
         this->ui->dungeonObjectPreComboBox->setCurrentIndex(oo.oPreFlag);
         MapMissile mi = this->dun->getMissileAt(posx, posy);
         this->ui->dungeonMissileLineEdit->setText(QString::number(mi.miType));
-        this->ui->dungeonMissileComboBox->setCurrentIndex(this->ui->dungeonObjectComboBox->findData(mi.miType));
+        this->ui->dungeonMissileComboBox->setCurrentIndex(this->ui->dungeonMissileComboBox->findData(mi.miType));
         this->ui->dungeonMissilePreCheckBox->setChecked(mi.miPreFlag);
         {
             const int limit = this->min->getSubtileWidth() * MICRO_WIDTH;

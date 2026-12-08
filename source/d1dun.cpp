@@ -3749,6 +3749,7 @@ void D1Dun::loadMissileGfx(const QString &filePath, const QString &trnFilePath, 
                 delete gfx;
                 return;
             }
+LogErrorF("loadMissileGfx single %s: %d", filePath.toLatin1(), i);
         } else {
             for (i = 0; i < (unsigned)lengthof(mde.midGfx); i++) {
                 // create new entry
@@ -3765,6 +3766,7 @@ void D1Dun::loadMissileGfx(const QString &filePath, const QString &trnFilePath, 
                     break;
                 }
             }
+LogErrorF("loadMissileGfx multi %s: %d", filePath.toLatin1(), i);
             if (i == 0)
                 return;
         }
@@ -3801,7 +3803,7 @@ void D1Dun::loadItem(int itemIndex)
 void D1Dun::loadMissile(int misIndex)
 {
     MissileCacheEntry result = { misIndex, { nullptr, nullptr, }, this->pal, nullptr };
-    // load a custom monster
+    // load a custom missile
     unsigned i = 0;
     for ( ; i < this->customMissileTypes.size(); i++) {
         const CustomMissileStruct &customMissile = this->customMissileTypes[i];

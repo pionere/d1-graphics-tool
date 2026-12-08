@@ -2405,7 +2405,7 @@ if (sp.x() == 50 && sp.y() == 75) {
                 for (int yy = src.top(); yy <= src.bottom(); yy++) {
                     for (int xx = src.left(); xx <= src.right(); xx++) {
                         if (xx >= 0 && xx < this->width && yy >= 0 && yy < this->height) {
-                            D1GfxPixel pixel = this->getPixel(x, y);
+                            D1GfxPixel pixel = this->getPixel(xx, yy);
                             if (pixel.isTransparent()) continue;
                             // assert(pixel.getPaletteIndex() == 0);
                             hasSrc = true;
