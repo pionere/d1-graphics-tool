@@ -87,8 +87,9 @@ void DungeonResourceDialog::initialize(DUN_ENTITY_TYPE t, int index, bool unique
 
 void DungeonResourceDialog::on_celFileBrowsePushButton_clicked()
 {
-    QString title = this->type == (int)DUN_ENTITY_TYPE::MONSTER ? tr("Select CL2 file") : tr("Select CEL file");
-    QString filter = this->type == (int)DUN_ENTITY_TYPE::MONSTER ? tr("CL2 Files (*.cl2 *.CL2)") : tr("CEL Files (*.cel *.CEL)");
+    bool cl2 = this->type == (int)DUN_ENTITY_TYPE::MONSTER || this->type == (int)DUN_ENTITY_TYPE::MISSILE;
+    QString title = cl2 ? tr("Select CL2 file") : tr("Select CEL file");
+    QString filter = cl2 ? tr("CL2 Files (*.cl2 *.CL2)") : tr("CEL Files (*.cel *.CEL)");
     QString filePath = dMainWindow().fileDialog(FILE_DIALOG_MODE::OPEN, title, filter);
     if (filePath.isEmpty()) {
         return;

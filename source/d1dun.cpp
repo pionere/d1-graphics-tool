@@ -1348,8 +1348,6 @@ QImage D1Dun::getMissileImage(const MapMissile &mapMis)
                 if (frameNum == 0 || frameCount < frameNum) {
                     frameNum = 1;
                 }
-if (!misEntry->misPal)
-LogErrorF("getMissileImage pal null");
                 gfx->setPalette(misEntry->misPal);
                 return gfx->getFrameImage(frameNum - 1);
             }
