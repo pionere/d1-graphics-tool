@@ -1338,21 +1338,22 @@ QImage D1Dun::getMissileImage(const MapMissile &mapMis)
         this->loadMissile(mapMis.miType);
         misEntry = &this->missileCache.back();
     }
-LogErrorF("getMissileImage dir %d", mapMis.miDir);
+
     if ((unsigned)mapMis.miDir < (unsigned)lengthof(misEntry->misGfx)) {
         D1Gfx *gfx = misEntry->misGfx[mapMis.miDir];
         if (gfx != nullptr) {
             const int frameCount = gfx->getFrameCount();
-LogErrorF("getMissileImage frame %d of %d", mapMis.frameNum, frameCount);
             if (frameCount != 0) {
                 int frameNum = mapMis.frameNum;
                 if (frameNum == 0 || frameCount < frameNum) {
                     frameNum = 1;
                 }
+if (!misEntry->misPal)
+LogErrorF("getMissileImage pal null");
+                gfx->setPalette(misEntry->misPal);
                 return gfx->getFrameImage(frameNum - 1);
             }
         } else {
-LogErrorF("getMissileImage gfx null");
         }
     }
     return QImage();
@@ -3752,7 +3753,6 @@ void D1Dun::loadMissileGfx(const QString &filePath, const QString &trnFilePath, 
                 delete gfx;
                 return;
             }
-LogErrorF("loadMissileGfx single %s: %d", filePath.toLatin1().data(), i);
         } else {
             for (i = 0; i < (unsigned)lengthof(mde.midGfx); i++) {
                 // create new entry
@@ -3769,7 +3769,6 @@ LogErrorF("loadMissileGfx single %s: %d", filePath.toLatin1().data(), i);
                     break;
                 }
             }
-LogErrorF("loadMissileGfx multi %s: %d", filePath.toLatin1().data(), i);
             if (i == 0)
                 return;
         }
@@ -3818,7 +3817,6 @@ void D1Dun::loadMissile(int misIndex)
     }
     if (i >= this->customMissileTypes.size() && !this->assetPath.isEmpty()) {
         // load normal missile
-LogErrorF("loadMissile %d of %d", misIndex, lengthof(DunMissConvTbl));
         if ((unsigned)misIndex < (unsigned)lengthof(DunMissConvTbl) && DunMissConvTbl[misIndex].name != nullptr) {
             const MissileData &md = missiledata[misIndex];
             const MisFileData &mfd = misfiledata[md.mFileNum];
