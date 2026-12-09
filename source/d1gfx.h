@@ -26,6 +26,7 @@ class D1SmkAudioData;
 class RemapParam;
 enum class RESIZE_PLACEMENT;
 class ResizeParam;
+class ShadowsGenerateParam;
 
 class D1GfxPixel {
 public:
@@ -126,6 +127,9 @@ public:
     bool subtract(const D1GfxFrame *frame, unsigned flags);
     bool optimize(D1CEL_TYPE type, const D1GfxFrame *maskFrame);
     bool reencode(int palmap[D1PAL_COLORS]);
+    int checkShadows() const;
+    bool removeShadows();
+    bool genShadows(int baseline);
 
     // functions for smk-frames
     D1Pal* getFramePal() const;
@@ -139,6 +143,9 @@ public:
     void setYOffset(int value);
     bool isFlipped() const;
     void setFlipped(bool value);
+
+private:
+    std::pair<int, D1GfxFrame*> getShadowFrame() const;
 
 protected:
     int width = 0;
@@ -388,6 +395,9 @@ public:
     bool squash();
     void optimize(unsigned flags);
     bool check(int assetMpl, bool *typetested = nullptr) const;
+    void checkShadows() const;
+    void removeShadows();
+    void genShadows(const ShadowsGenerateParam &params);
 
     D1CEL_TYPE getType() const;
     void setType(D1CEL_TYPE type);

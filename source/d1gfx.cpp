@@ -17,6 +17,7 @@
 #include "progressdialog.h"
 #include "remapdialog.h"
 #include "resizedialog.h"
+#include "shadowsgeneratedialog.h"
 
 #include "dungeon/patchdat.h"
 
@@ -2278,6 +2279,294 @@ bool D1Gfx::check(int assetMpl, bool *typetested) const
         }
     }
     return result;
+}
+
+QPoint shadowPos(int x, int y, int baseline)
+{
+    int v = (baseline - y) / 3;
+    return QPoint( x - (3 * v) / 4, baseline - 2 - v );
+}
+
+QRect bodyPos(int x, int y, int baseline)
+{
+    int y0 = baseline - 3 * (baseline - y - 2);
+    int v0 = (baseline - y0);
+    int y1;
+    if (v0 >= 3) {
+        y0 -= 2 - (v0 % 3);
+        y1 = y0 + 2;
+    } else if (v0 <= -3) {
+        y0 -= (-v0) % 3;
+        y1 = y0 + 2;
+    } else {
+        y0 = baseline - 2;
+        y1 = y0 + 4;
+    }
+    int x0 = x + (3 * ((baseline - y0) / 3)) / 4;
+    int x1 = x0;
+    return QRect(x0, y0, x1 - x0 + 1, y1 - y0 + 1);
+}
+
+std::pair<int, D1GfxFrame*> D1GfxFrame::getShadowFrame() const
+{
+    const QRect rect = this->getBoundary();
+    const int lastbaseline = rect.top() - rect.height() / 2;
+    for (int baseline = lastbaseline + 2 * rect.height(); baseline >= lastbaseline; baseline--) {
+        D1GfxFrame* shadow = new D1GfxFrame();
+        shadow->resize(this->width, this->height, RESIZE_PLACEMENT::CENTER, D1GfxPixel::transparentPixel());
+
+        // find the pixels which must be shadowed by the non-black, opaque pixels
+        for (int y = 0; y < this->height; y++) {
+            for (int x = 0; x < this->width; x++) {
+                D1GfxPixel pixel = this->getPixel(x, y);
+                if (pixel.isTransparent() || pixel.getPaletteIndex() == 0) continue;
+
+                QPoint sp = shadowPos(x, y, baseline);
+                if (sp.x() >= 0 && sp.x() < this->width && sp.y() >= 0 && sp.y() < this->height) {
+                    shadow->setPixel(sp.x(), sp.y(), D1GfxPixel::colorPixel(0)); // must be a shadow
+                }
+            }
+        }
+        // check if the shadow is opaque
+        bool missingShadow = false;
+        for (int y = 0; y < this->height; y++) {
+            for (int x = 0; x < this->width; x++) {
+                D1GfxPixel pixel = shadow->getPixel(x, y);
+                if (pixel.isTransparent()) continue;
+                if (this->getPixel(x, y).isTransparent()) {
+                    missingShadow = true;
+                }
+            }
+        }
+        // check the black pixels
+        QMap<QPair<int, int>, QSet<QPair<int, int>>> sources;
+        for (int y = 0; y < this->height; y++) {
+            for (int x = 0; x < this->width; x++) {
+                {
+                D1GfxPixel pixel = this->getPixel(x, y);
+                if (pixel.isTransparent() || pixel.getPaletteIndex() != 0) continue;
+                }
+                {
+                D1GfxPixel shpx = shadow->getPixel(x, y);
+                if (!shpx.isTransparent()) continue; // the black pixel is part of the shadow
+                }
+                // must be part of the body or shadow of a black pixel
+                const QPair<int, int> cp = QPair<int, int>(x, y);
+                QRect src = bodyPos(x, y, baseline);
+                bool hasSrc = false;
+                for (int yy = src.top(); yy <= src.bottom(); yy++) {
+                    for (int xx = src.left(); xx <= src.right(); xx++) {
+                        if (xx >= 0 && xx < this->width && yy >= 0 && yy < this->height) {
+                            D1GfxPixel pixel = this->getPixel(xx, yy);
+                            if (pixel.isTransparent()) continue;
+                            // assert(pixel.getPaletteIndex() == 0);
+                            hasSrc = true;
+                            QPair<int, int> sp = QPair<int, int>(xx, yy);
+                            // if (cp != sp) 
+                                sources[sp].insert(cp);
+                        } else {
+                            hasSrc = true;
+                        }
+                    }
+                }
+                if (hasSrc) continue;
+                QPoint sp = shadowPos(x, y, baseline);
+                if (sp.x() >= 0 && sp.x() < this->width && sp.y() >= 0 && sp.y() < this->height) {
+                    if (this->getPixel(sp.x(), sp.y()).isTransparent()) {
+                        missingShadow = true;
+                    }
+                }
+            }
+        }
+        if (missingShadow) {
+            delete shadow;
+            continue;
+        }
+        while (!sources.empty()) {
+            QPair<int, int> bp;
+            int best = 0;
+            for (auto it = sources.begin(); it != sources.end(); it++) {
+                int cc = it.value().count();
+                if (cc > best) {
+                    best = cc;
+                    bp = it.key();
+                }
+            }
+
+            QSet<QPair<int, int>> &shp = sources[bp];
+            for (const QPair<int, int> sp : shp) {
+                shadow->setPixel(sp.first, sp.second, D1GfxPixel::colorPixel(0));
+            }
+            shadow->setPixel(bp.first, bp.second, D1GfxPixel::transparentPixel());
+            shp.insert(bp);
+            for (auto it = sources.begin(); it != sources.end(); it++) {
+                // it.value().remove(bp);
+                it.value().subtract(shp);
+            }
+            sources.remove(bp);
+        }
+        return std::pair<int, D1GfxFrame*>(baseline, shadow);
+    }
+    return std::pair<int, D1GfxFrame*>(-1, nullptr);
+}
+
+int D1GfxFrame::checkShadows() const
+{
+    std::pair<int, D1GfxFrame*> baseShadow = this->getShadowFrame();
+    delete baseShadow.second;
+    return baseShadow.first;
+}
+
+bool D1GfxFrame::removeShadows()
+{
+    bool result = false;
+    std::pair<int, D1GfxFrame*> baseShadow = this->getShadowFrame();
+    D1GfxFrame* shadowFrame = baseShadow.second;
+    if (shadowFrame != nullptr) {
+        for (int y = 0; y < this->height; y++) {
+            for (int x = 0; x < this->width; x++) {
+                if (shadowFrame->getPixel(x, y).isTransparent()) continue;
+                D1GfxPixel pixel = this->getPixel(x, y);
+                // assert(!pixel.isTransparent());
+                if (pixel.isTransparent() || pixel.getPaletteIndex() != 0) continue;
+                result |= this->setPixel(x, y, D1GfxPixel::transparentPixel());
+            }
+        }
+
+        delete shadowFrame;
+    }
+    return result;
+}
+
+bool D1GfxFrame::genShadows(int baseline)
+{
+    D1GfxFrame* work = new D1GfxFrame(*this);
+
+    work->removeShadows();
+
+    D1GfxFrame* shadow = new D1GfxFrame();
+    shadow->resize(this->width, this->height, RESIZE_PLACEMENT::CENTER, D1GfxPixel::transparentPixel());
+
+    for (int y = 0; y < this->height; y++) {
+        for (int x = 0; x < this->width; x++) {
+            D1GfxPixel pixel = work->getPixel(x, y);
+            if (pixel.isTransparent()) continue;
+
+            QPoint sp = shadowPos(x, y, baseline);
+            if (sp.x() >= 0 && sp.x() < this->width && sp.y() >= 0 && sp.y() < this->height) {
+                shadow->setPixel(sp.x(), sp.y(), D1GfxPixel::colorPixel(0));
+            }
+        }
+    }
+    for (int y = 0; y < this->height; y++) {
+        for (int x = 0; x < this->width; x++) {
+            if (shadow->getPixel(x, y).isTransparent()) continue;
+            D1GfxPixel pixel = work->getPixel(x, y);
+            if (!pixel.isTransparent()) continue;
+            work->setPixel(x, y, D1GfxPixel::colorPixel(0));
+        }
+    }
+
+    bool change = false;
+    for (int y = 0; y < this->height; y++) {
+        for (int x = 0; x < this->width; x++) {
+            change |= this->setPixel(x, y, work->getPixel(x, y));
+        }
+    }
+
+    delete work;
+    return change;
+}
+
+void D1Gfx::checkShadows() const
+{
+    QStringList baselinesList;
+    QMap<int, int> baselinesMap;
+    for (const D1GfxFrame* frame : this->frames) {
+        int fb = frame->checkShadows();
+        baselinesList.append(QString::number(fb));
+        baselinesMap[fb]++;
+    }
+    bool missingBaseline = baselinesMap.remove(-1) != 0;
+    if (missingBaseline) {
+        if (baselinesMap.isEmpty()) {
+            dProgressWarn() << tr("Cound not determine baseline for the graphics.");
+        } else {
+            QStringList frameList;
+            for (int i = 0; i < this->getFrameCount(); i++) {
+                if (baselinesList[i].toInt() == -1) {
+                    frameList.append(QString::number(i + 1));
+                }
+            }
+            dProgressWarn() << tr("Cound not determine baseline for frame(s) %1.", "", frameList.count()).arg(frameList.join(", "));
+        }
+    }
+
+    if (baselinesMap.count() > 1) {
+        dProgressWarn() << tr("Baselines are inconsistent:");
+        if (baselinesMap.count() == 2 && this->getFrameCount() > 4) {
+            int uniq = -1;
+            if (baselinesMap.first() <= 2) {
+                uniq = baselinesMap.firstKey();
+            } else if (baselinesMap.last() <= 2) {
+                uniq = baselinesMap.lastKey();
+            }
+            if (uniq >= 0) {
+                QStringList uniqs;
+                for (int i = 0; i < this->getFrameCount(); i++) {
+                    if (baselinesList[i].toInt() == uniq) {
+                        uniqs.append(QString::number(i + 1));
+                    }
+                }
+                baselinesMap.remove(uniq);
+                dProgress() << tr("Frame(s) %1 have baseline %2, while the rest of the frames %3.", "", uniqs.count()).arg(uniqs.join(", ")).arg(uniq).arg(baselinesMap.firstKey());
+            } else {
+                for (auto it = baselinesMap.begin(); it != baselinesMap.end(); it++) {
+                    QStringList frameList;
+                    for (int i = 0; i < this->getFrameCount(); i++) {
+                        if (baselinesList[i].toInt() == it.key()) {
+                            frameList.append(QString::number(i + 1));
+                        }
+                    }
+                    dProgress() << tr("Frame(s) %1 have baseline %2.", "", frameList.count()).arg(frameList.join(", ")).arg(uniq).arg(it.key());
+                }
+            }
+        } else {
+            dProgress() << QString(" - %1").arg(baselinesList.join(", "));
+        }
+    } else if (baselinesMap.count() == 1) {
+        if (missingBaseline)
+            dProgress() << tr("The rest of the graphics has a consistent baseline of %1.").arg(baselinesMap.firstKey());
+        else
+            dProgress() << tr("The graphics has a consistent baseline of %1.").arg(baselinesMap.firstKey());
+    }
+}
+
+void D1Gfx::removeShadows()
+{
+    for (D1GfxFrame* frame : this->frames) {
+        if (frame->removeShadows())
+            this->modified = true;
+    }
+}
+
+void D1Gfx::genShadows(const ShadowsGenerateParam &params)
+{
+    int rangeFrom = params.rangeFrom;
+    if (rangeFrom != 0) {
+        rangeFrom--;
+    }
+    int rangeTo = params.rangeTo;
+    if (rangeTo == 0 || rangeTo > this->getFrameCount()) {
+        rangeTo = this->getFrameCount();
+    }
+    rangeTo--;
+
+    for (int i = rangeFrom; i <= rangeTo; i++) {
+        D1GfxFrame *frame = this->getFrame(i);
+        if (frame->genShadows(params.baseline))
+            this->modified = true;
+    }
 }
 
 bool D1Gfx::hasOffset() const

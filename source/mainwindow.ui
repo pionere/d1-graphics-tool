@@ -426,6 +426,17 @@
     <addaction name="actionReplace_Tile"/>
     <addaction name="actionDel_Tile"/>
    </widget>
+   <widget class="QMenu" name="menuShadows">
+    <property name="title">
+     <string>Shadows</string>
+    </property>
+    <property name="toolTipsVisible">
+     <bool>true</bool>
+    </property>
+    <addaction name="actionCheck_Shadows"/>
+    <addaction name="actionRemove_Shadows"/>
+    <addaction name="actionGenerate_Shadows"/>
+   </widget>
    <widget class="QMenu" name="menuEdit">
     <property name="title">
      <string>Edit</string>
@@ -447,6 +458,7 @@
     <addaction name="actionSquash"/>
     <addaction name="actionMask"/>
     <addaction name="actionOptimize"/>
+    <addaction name="menuShadows"/>
    </widget>
    <addaction name="menuFile"/>
    <addaction name="menuEdit"/>
@@ -763,6 +775,30 @@
    </property>
    <property name="toolTip">
     <string>Delete the current tile</string>
+   </property>
+  </action>
+  <action name="actionCheck_Shadows">
+   <property name="text">
+    <string>Check</string>
+   </property>
+   <property name="toolTip">
+    <string>Test the shadows in the current graphics</string>
+   </property>
+  </action>
+  <action name="actionRemove_Shadows">
+   <property name="text">
+    <string>Remove</string>
+   </property>
+   <property name="toolTip">
+    <string>Remove the shadows in the current graphics</string>
+   </property>
+  </action>
+  <action name="actionGenerate_Shadows">
+   <property name="text">
+    <string>Generate</string>
+   </property>
+   <property name="toolTip">
+    <string>Generate shadows to the current graphics</string>
    </property>
   </action>
   <action name="actionPatch">

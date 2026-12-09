@@ -246,6 +246,9 @@ set(PROJECT_SOURCES
         source/settingsdialog.cpp
         source/settingsdialog.h
         source/settingsdialog.ui
+        source/shadowsgeneratedialog.cpp
+        source/shadowsgeneratedialog.h
+        source/shadowsgeneratedialog.ui
         source/smkaudiowidget.cpp
         source/smkaudiowidget.h
         source/smkaudiowidget.ui
