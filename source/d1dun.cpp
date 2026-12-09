@@ -1341,26 +1341,11 @@ QImage D1Dun::getMissileImage(const MapMissile &mapMis)
 
     if ((unsigned)mapMis.miDir < (unsigned)lengthof(misEntry->misGfx)) {
         D1Gfx *gfx = misEntry->misGfx[mapMis.miDir];
-        if (gfx != nullptr) {
-            const int groupCount = gfx->getGroupCount();
-            const int frameCount = gfx->getFrameCount();
-            if (frameCount != 0) {
-                int frameNum = mapMis.frameNum;
-                const std::pair<int, int> frameIndices;
-                if (frameNum == 0)
-                    frameNum = 1;
-                for (int i = 0; i < groupCount; i++) {
-                    frameIndices = gfx->getGroupFrameIndices(i);
-                    if (frameIndices.first > frameNum - 1/*|| frameIndices.second < frameNum - 1*/) continue;
-                    break;
-                }
-                if (frameIndices.second < frameNum - 1) {
-                    frameNum = frameIndices.first + 1;
-                    mapMis.frameNum = frameNum;
-                }
-                gfx->setPalette(misEntry->misPal);
-                return gfx->getFrameImage(frameNum - 1);
-            }
+        if (gfx != nullptr && gfx->getFrameCount() != 0) {
+            const std::pair<int, int> frameIndices = gfx->getGroupFrameIndices(0);
+            int frameIdx = frameIndices.first + ((unsigned)mapMis.frameNum % (unsigned)(frameIndices.second - frameIndices.first + 1));
+            gfx->setPalette(misEntry->misPal);
+            return gfx->getFrameImage(frameIdx);
         }
     }
     return QImage();
