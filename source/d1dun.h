@@ -343,7 +343,7 @@ private:
     void drawFloor(QPainter &dungeon, unsigned cellWidth, int drawCursorX, int drawCursorY, int dunCursorX, int dunCursorY, const DunDrawParam &params);
     void prepareCell(QPainter &dungeon, unsigned cellWidth, int drawCursorX, int drawCursorY, int dunCursorX, int dunCursorY, const DunDrawParam &params, std::vector<SceneEntry> &scene);
     void drawMeta(QPainter &dungeon, unsigned cellWidth, int drawCursorX, int drawCursorY, int dunCursorX, int dunCursorY, const DunDrawParam &params);
-    void drawRowFrom(int dunCursorX, int dunCursorY, int layer, QPainter &dunPainter, unsigned cellWidth, int drawCursorX, int drawCursorY, const DunDrawParam &params, std::vector<SceneEntry> &scene);
+    void drawRowFrom(int dunCursorX, int dunCursorY, int layer, QPainter &dungeon, unsigned cellWidth, int drawCursorX, int drawCursorY, const DunDrawParam &params, std::vector<SceneEntry> &scene);
     void drawLayer(QPainter &dungeon, const DunDrawParam &params, int layer);
     void initVectors(int width, int height);
     void loadObjectGfx(const QString &filePath, ObjectCacheEntry &result);
@@ -385,7 +385,7 @@ private:
     D1Sla *sla;
     D1Gfx *cls;
     bool modified;
-    bool zOrderDirty = false;
+    bool zOrderDirty;
     uint8_t numLayers;
     int width;
     int height;
@@ -406,7 +406,7 @@ private:
     std::vector<CustomObjectStruct> customObjectTypes;
     std::vector<CustomMonsterStruct> customMonsterTypes;
     std::vector<CustomItemStruct> customItemTypes;
-    std::vector<CustomMissileStruct> customMissileTypes;    
+    std::vector<CustomMissileStruct> customMissileTypes;
     std::vector<ObjectCacheEntry> objectCache;
     std::vector<MonsterCacheEntry> monsterCache;
     std::vector<ItemCacheEntry> itemCache;

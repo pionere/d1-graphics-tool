@@ -136,7 +136,7 @@ void LevelCelView::initialize(D1Pal *p, D1Tileset *ts, D1Dun *d, bool bottomPane
             QLayout *layout = this->ui->dungeonMonsterHBoxLayout;
             PushButtonWidget::addButton(this, layout, QStyle::SP_FileDialogNewFolder, tr("Add Custom Monster"), this, &LevelCelView::on_dungeonMonsterAddButton_clicked);
         }
-        { // add monster button
+        { // add missile button
             QLayout *layout = this->ui->dungeonMissileHBoxLayout;
             PushButtonWidget::addButton(this, layout, QStyle::SP_FileDialogNewFolder, tr("Add Custom Missile"), this, &LevelCelView::on_dungeonMissileAddButton_clicked);
         }
@@ -4885,20 +4885,16 @@ void LevelCelView::on_dungeonObjectAddButton_clicked()
     this->dungeonResourceDialog.show();
 }
 
-void LevelCelView::setMonsterType(int monsterIndex, bool monsterUnique, bool monsterDead)
+void LevelCelView::setMonsterType(int monsterIndex, bool monsterUnique, int monsterDir, bool monsterDead)
 {
     MapMonster mon = this->dun->getMonsterAt(this->currentDunPosX, this->currentDunPosY);
     mon.moType = { monsterIndex, monsterUnique, monsterDead };
+    mon.moDir = monsterDir;
     this->setCurrentMonster(mon);
 }
 
 void LevelCelView::on_dungeonMonsterLineEdit_returnPressed()
 {
-    /*int monsterIndex = this->ui->dungeonMonsterLineEdit->text().toUShort();
-    bool monsterUnique = this->ui->dungeonMonsterCheckBox->isChecked();
-    bool monsterDead = this->ui->dungeonMonsterDeadCheckBox->isChecked();
-
-    this->setMonsterType(monsterIndex, monsterUnique, monsterDead);*/
     this->on_dungeonMonsterCheckBox_clicked();
 
     this->on_dungeonMonsterLineEdit_escPressed();
@@ -4916,9 +4912,10 @@ void LevelCelView::on_dungeonMonsterCheckBox_clicked()
 {
     int monsterIndex = this->ui->dungeonMonsterLineEdit->text().toUShort();
     bool monsterUnique = this->ui->dungeonMonsterCheckBox->isChecked();
+    int monsterDir = this->ui->dungeonMonsterDirComboBox->currentIndex();
     bool monsterDead = this->ui->dungeonMonsterDeadCheckBox->isChecked();
 
-    this->setMonsterType(monsterIndex, monsterUnique, monsterDead);
+    this->setMonsterType(monsterIndex, monsterUnique, monsterDir, monsterDead);
 }
 
 void LevelCelView::on_dungeonMonsterComboBox_activated(int index)
@@ -4927,17 +4924,18 @@ void LevelCelView::on_dungeonMonsterComboBox_activated(int index)
         return;
     }
     DunMonsterType monType = this->ui->dungeonMonsterComboBox->itemData(index).value<DunMonsterType>();
+    int monsterDir = this->ui->dungeonMonsterDirComboBox->currentIndex();
 
-    this->setMonsterType(monType.monIndex, monType.monUnique, monType.monDeadFlag);
+    this->setMonsterType(monType.monIndex, monType.monUnique, monsterDir, monType.monDeadFlag);
 }
 
 void LevelCelView::on_dungeonMonsterDeadCheckBox_clicked()
 {
-    /*bool monsterDead = this->ui->dungeonMonsterDeadCheckBox->isChecked();
-    MapMonster mon = this->dun->getMonsterAt(this->currentDunPosX, this->currentDunPosY);
+    this->on_dungeonMonsterCheckBox_clicked();
+}
 
-    mon.moType.monDeadFlag = monsterDead;
-    this->setCurrentMonster(mon);*/
+void LevelCelView::on_dungeonMonsterDirComboBox_activated(int index)
+{
     this->on_dungeonMonsterCheckBox_clicked();
 }
 

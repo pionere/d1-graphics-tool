@@ -41,7 +41,7 @@ typedef struct ObjStruct {
         return otype == oval.otype && baseFrame == oval.baseFrame && animFrame == oval.animFrame && name == oval.name;
     };
     bool operator!=(const ObjStruct & oval) const {
-        return otype != oval.otype || baseFrame != oval.baseFrame  || animFrame != oval.animFrame || name != oval.name;
+        return otype != oval.otype || baseFrame != oval.baseFrame || animFrame != oval.animFrame || name != oval.name;
     };
 } ObjStruct;
 

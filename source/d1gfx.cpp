@@ -2517,6 +2517,7 @@ bool D1GfxFrame::genShadows(int baseline)
         }
     }
 
+    delete work;
     return change;
 }
 
@@ -2529,16 +2530,19 @@ void D1Gfx::checkShadows() const
         baselinesList.append(QString::number(fb));
         baselinesMap[fb]++;
     }
-    bool missingBaseline = baselinesMap.contains(-1);
+    bool missingBaseline = baselinesMap.remove(-1) != 0;
     if (missingBaseline) {
-        QStringList frameList;
-        for (int i = 0; i < this->getFrameCount(); i++) {
-            if (baselinesList[i].toInt() == -1) {
-                frameList.append(QString::number(i + 1));
+        if (baselinesMap.isEmpty()) {
+            dProgressWarn() << tr("Cound not determine baseline for the graphics.");
+        } else {
+            QStringList frameList;
+            for (int i = 0; i < this->getFrameCount(); i++) {
+                if (baselinesList[i].toInt() == -1) {
+                    frameList.append(QString::number(i + 1));
+                }
             }
+            dProgressWarn() << tr("Cound not determine baseline for frame(s) %1.", "", frameList.count()).arg(frameList.join(", "));
         }
-        dProgressWarn() << tr("Cound not determine baseline for frame(s) %1.", "", frameList.count()).arg(frameList.join(", "));
-        baselinesMap.remove(-1);
     }
 
     if (baselinesMap.count() > 1) {

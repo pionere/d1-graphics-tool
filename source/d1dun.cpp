@@ -1342,16 +1342,25 @@ QImage D1Dun::getMissileImage(const MapMissile &mapMis)
     if ((unsigned)mapMis.miDir < (unsigned)lengthof(misEntry->misGfx)) {
         D1Gfx *gfx = misEntry->misGfx[mapMis.miDir];
         if (gfx != nullptr) {
+            const int groupCount = gfx->getGroupCount();
             const int frameCount = gfx->getFrameCount();
             if (frameCount != 0) {
                 int frameNum = mapMis.frameNum;
-                if (frameNum == 0 || frameCount < frameNum) {
+                const std::pair<int, int> frameIndices;
+                if (frameNum == 0)
                     frameNum = 1;
+                for (int i = 0; i < groupCount; i++) {
+                    frameIndices = gfx->getGroupFrameIndices(i);
+                    if (frameIndices.first > frameNum - 1/*|| frameIndices.second < frameNum - 1*/) continue;
+                    break;
+                }
+                if (frameIndices.second < frameNum - 1) {
+                    frameNum = frameIndices.first + 1;
+                    mapMis.frameNum = frameNum;
                 }
                 gfx->setPalette(misEntry->misPal);
                 return gfx->getFrameImage(frameNum - 1);
             }
-        } else {
         }
     }
     return QImage();
@@ -1754,19 +1763,16 @@ void D1Dun::DrawSceneItem(QPainter &dungeon, const SceneEntry &sceneEntry, unsig
     unsigned cellCenterX = drawCursorX + backWidth / 2;
     unsigned cellCenterY = drawCursorY - backHeight / 2;
     int itemIndex = sceneEntry.scIdx;
-    {
-        QImage itemImage = this->getItemImage(itemIndex);
-        if (!itemImage.isNull()) {
-            dungeon.drawImage(drawCursorX + ((int)backWidth - itemImage.width()) / 2, drawCursorY - itemImage.height(), itemImage, 0, 0, -1, -1, Qt::NoFormatConversion | Qt::NoOpaqueDetection);
-        }
-        else {
-            QString text = this->getItemName(itemIndex);
-            // dungeon.setFont(font);
-            // dungeon.setPen(font);
-            QFontMetrics fm(dungeon.font());
-            unsigned textWidth = fm.horizontalAdvance(text);
-            dungeon.drawText(cellCenterX - textWidth / 2, cellCenterY + (bottomText ? 3 : 1) * fm.height() / 2, text);
-        }
+    QImage itemImage = this->getItemImage(itemIndex);
+    if (!itemImage.isNull()) {
+        dungeon.drawImage(drawCursorX + ((int)backWidth - itemImage.width()) / 2, drawCursorY - itemImage.height(), itemImage, 0, 0, -1, -1, Qt::NoFormatConversion | Qt::NoOpaqueDetection);
+    } else {
+        QString text = this->getItemName(itemIndex);
+        // dungeon.setFont(font);
+        // dungeon.setPen(font);
+        QFontMetrics fm(dungeon.font());
+        unsigned textWidth = fm.horizontalAdvance(text);
+        dungeon.drawText(cellCenterX - textWidth / 2, cellCenterY + (bottomText ? 3 : 1) * fm.height() / 2, text);
     }
 }
 
@@ -1779,16 +1785,16 @@ void D1Dun::DrawSceneObject(QPainter &dungeon, const SceneEntry &sceneEntry, uns
     unsigned cellCenterX = drawCursorX + backWidth / 2;
     unsigned cellCenterY = drawCursorY - backHeight / 2;
     const MapObject &obj = *sceneEntry.mapObj;
-        QImage objectImage = this->getObjectImage(obj);
-        if (!objectImage.isNull()) {
-            dungeon.drawImage(drawCursorX + ((int)backWidth - objectImage.width()) / 2, drawCursorY - objectImage.height(), objectImage, 0, 0, -1, -1, Qt::NoFormatConversion | Qt::NoOpaqueDetection);
-        } else {
-            QString text = this->getObjectName(obj.oType);
-            QFontMetrics fm(dungeon.font());
-            unsigned textWidth = fm.horizontalAdvance(text);
-            dungeon.drawText(cellCenterX - textWidth / 2, cellCenterY + (middleText ? 1 : -1) * fm.height() / 2, text);
-            bottomText = middleText;
-        }
+    QImage objectImage = this->getObjectImage(obj);
+    if (!objectImage.isNull()) {
+        dungeon.drawImage(drawCursorX + ((int)backWidth - objectImage.width()) / 2, drawCursorY - objectImage.height(), objectImage, 0, 0, -1, -1, Qt::NoFormatConversion | Qt::NoOpaqueDetection);
+    } else {
+        QString text = this->getObjectName(obj.oType);
+        QFontMetrics fm(dungeon.font());
+        unsigned textWidth = fm.horizontalAdvance(text);
+        dungeon.drawText(cellCenterX - textWidth / 2, cellCenterY + (middleText ? 1 : -1) * fm.height() / 2, text);
+        bottomText = middleText;
+    }
 }
 
 void D1Dun::DrawSceneMonster(QPainter &dungeon, const SceneEntry &sceneEntry, unsigned cellWidth)
@@ -6870,6 +6876,15 @@ void D1Dun::game_logic()
         for (unsigned x = 0; x < monstersRow.size(); x++) {
             if (monstersRow[x].moType.monIndex != 0 || monstersRow[x].moType.monUnique) {
                 monstersRow[x].frameNum++;
+            }
+        }
+    }
+    // process missiles
+    for (unsigned y = 0; y < this->missiles.size(); y++) {
+        std::vector<MapMissile> &missilesRow = this->missiles[y];
+        for (unsigned x = 0; x < missilesRow.size(); x++) {
+            if (missilesRow[x].miType != 0) {
+                missilesRow[x].frameNum++;
             }
         }
     }
