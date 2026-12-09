@@ -318,6 +318,9 @@ private slots:
     void on_dungeonMissileXOffSpinBox_valueChanged(int value);
     void on_dungeonMissileYOffSpinBox_valueChanged(int value);
     void on_dungeonMissilePreCheckBox_clicked();
+    void on_dungeonMissileDirComboBox_activated(int index);
+    void on_dungeonMissileDir8ComboBox_activated(int index);
+    void on_dungeonMissileDir16ComboBox_activated(int index);
 
     void on_dunZoomOutButton_clicked();
     void on_dunZoomInButton_clicked();

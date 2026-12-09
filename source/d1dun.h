@@ -263,6 +263,7 @@ public:
     QString getMonsterName(const DunMonsterType &monType) const;
     QString getObjectName(int objectIndex) const;
     QString getMissileName(int misIndex) const;
+    int getMissileDirs(int misIndex) const;
 
     std::pair<int, int> collectSpace() const;
     void collectItems(std::vector<std::pair<int, int>> &items) const;

@@ -3506,7 +3506,7 @@ QString D1Dun::getObjectName(int objectIndex) const
 
 QString D1Dun::getMissileName(int misIndex) const
 {
-    // check if it is a custom monster
+    // check if it is a custom missile
     for (const CustomMissileStruct &customMissile : customMissileTypes) {
         if (customMissile.type == misIndex) {
             return customMissile.name;
@@ -3520,6 +3520,23 @@ QString D1Dun::getMissileName(int misIndex) const
     // out of options -> generic name
     QString result = tr("Missile%1");
     return result.arg(misIndex);
+}
+
+int D1Dun::getMissileDirs(int misIndex) const
+{
+    int result = -1;
+    for (const auto &mis : this->missileCache) {
+        if (mis.misIndex == misIndex) {
+            result = 0;
+            for ( ; result < lengthof(mis.misGfx); result++) {
+                if (mis.misGfx[result] == nullptr) {
+                    break;
+                }
+            }
+            break;
+        }
+    }
+    return result;
 }
 
 void D1Dun::loadObjectGfx(const QString &filePath, ObjectCacheEntry &result)

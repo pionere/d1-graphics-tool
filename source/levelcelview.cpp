@@ -463,6 +463,7 @@ void LevelCelView::updateFields()
         this->ui->dungeonMonsterCheckBox->setChecked(mon.moType.monUnique);
         this->ui->dungeonMonsterDeadCheckBox->setChecked(mon.moType.monDeadFlag);
         this->ui->dungeonMonsterComboBox->setCurrentIndex(LevelCelView::findMonType(this->ui->dungeonMonsterComboBox, mon.moType));
+        this->ui->dungeonMonsterDirComboBox->setCurrentIndex(mon.moDir);
         {
             const int limit = this->min->getSubtileWidth() * MICRO_WIDTH;
             const QSignalBlocker blocker(this->ui->dungeonMonsterXOffSpinBox);
@@ -483,6 +484,30 @@ void LevelCelView::updateFields()
         this->ui->dungeonMissileLineEdit->setText(QString::number(mi.miType));
         this->ui->dungeonMissileComboBox->setCurrentIndex(this->ui->dungeonMissileComboBox->findData(mi.miType));
         this->ui->dungeonMissilePreCheckBox->setChecked(mi.miPreFlag);
+        { // update dir options
+            int dirs = this->dun->getMissileDirs(mi.miType);
+
+            this->ui->dungeonMissileDir8ComboBox->setVisible(dirs == NUM_DIRS);
+            this->ui->dungeonMissileDir16ComboBox->setVisible(dirs == 16);
+
+            QComboBox* comboBox = this->ui->dungeonMissileDirComboBox;
+            comboBox->hide();
+            comboBox->clear();
+            switch (dirs) {
+            case NUM_DIRS:
+                comboBox = this->ui->dungeonMissileDir8ComboBox;
+                break;
+            case 16:
+                comboBox = this->ui->dungeonMissileDir16ComboBox;
+                break;
+            default:
+                for (int i = 0; i < dirs; i++) {
+                    comboBox->addItem(QString::number(i), i);
+                }
+                comboBox->show();
+            }
+            comboBox->setCurrentIndex(mi.miDir);
+        }
         {
             const int limit = this->min->getSubtileWidth() * MICRO_WIDTH;
             const QSignalBlocker blocker(this->ui->dungeonMissileXOffSpinBox);
@@ -5061,6 +5086,26 @@ void LevelCelView::on_dungeonMissilePreCheckBox_clicked()
     MapMissile mis = this->dun->getMissileAt(this->currentDunPosX, this->currentDunPosY);
     mis.miPreFlag = this->ui->dungeonMissilePreCheckBox->isChecked();
     this->setCurrentMissile(mis);
+}
+
+void LevelCelView::on_dungeonMissileDirComboBox_activated(int index)
+{
+    if (index < 0)
+        return;
+
+    MapMissile mis = this->dun->getMissileAt(this->currentDunPosX, this->currentDunPosY);
+    mis.miDir = index;
+    this->setCurrentMissile(mis);
+}
+
+void LevelCelView::on_dungeonMissileDir8ComboBox_activated(int index)
+{
+    this->on_dungeonMissileDirComboBox_activated(index);
+}
+
+void LevelCelView::on_dungeonMissileDir16ComboBox_activated(int index)
+{
+    this->on_dungeonMissileDirComboBox_activated(index);
 }
 
 void LevelCelView::on_dungeonMissileAddButton_clicked()
