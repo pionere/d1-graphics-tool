@@ -2382,6 +2382,8 @@ std::pair<int, D1GfxFrame*> D1GfxFrame::getShadowFrame() const
             }
         }
         // check the black pixels
+//if (x == 58 && y == 56)
+LogErrorF("check the black pixels");
         QMap<QPair<int, int>, QSet<QPair<int, int>>> sources;
         for (int y = 0; y < this->height; y++) {
             for (int x = 0; x < this->width; x++) {
@@ -2404,6 +2406,8 @@ std::pair<int, D1GfxFrame*> D1GfxFrame::getShadowFrame() const
                             if (pixel.isTransparent()) continue;
                             // assert(pixel.getPaletteIndex() == 0);
                             hasSrc = true;
+if (x == 58 && y == 56)
+LogErrorF("possible source %d:%d", xx, yy);
                             QPair<int, int> sp = QPair<int, int>(xx, yy);
                             // if (cp != sp) 
                                 sources[sp].insert(cp);
@@ -2435,9 +2439,11 @@ std::pair<int, D1GfxFrame*> D1GfxFrame::getShadowFrame() const
                     bp = it.key();
                 }
             }
-
+//if (x == 58 && y == 56)
+LogErrorF("best source %d:%d", bp.first, bp.second);
             QSet<QPair<int, int>> &shp = sources[bp];
             for (const QPair<int, int> sp : shp) {
+LogErrorF("using for %d:%d", sp.first, sp.second);
                 shadow->setPixel(sp.first, sp.second, D1GfxPixel::colorPixel(0));
             }
             shadow->setPixel(bp.first, bp.second, D1GfxPixel::transparentPixel());
@@ -2575,7 +2581,22 @@ void D1Gfx::checkShadows() const
                 }
             }
         } else {
-            dProgress() << QString(" - %1").arg(baselinesList.join(", "));
+            QString valueList;
+            bool lastUnknown = false;
+            for (int i = 0; i < this->getFrameCount(); i++) {
+                if (baselinesList[i].toInt() == -1) {
+                    if (!valueList.isEmpty())
+                        valueList.append(' ');
+                    valueList.append('|');
+                    lastUnknown = true;
+                } else {
+                    if (!valueList.isEmpty())
+                        valueList.append(lastUnknown ? " " : ", ");
+                    valueList.append(baselinesList[i]);
+                    lastUnknown = false;
+                }
+            }
+            dProgress() << QString(" - %1").arg(valueList);
         }
     } else if (baselinesMap.count() == 1) {
         if (missingBaseline)
