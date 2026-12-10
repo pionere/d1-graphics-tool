@@ -1016,7 +1016,7 @@ static int L1DrawRoom(int x, int y, int width, int height)
 	drlg.L1RoomList[nRoomCnt].lrw = width;
 	drlg.L1RoomList[nRoomCnt].lrh = height;
 	nRoomCnt++;
-LogErrorF("Adding Room  %d:%d size %d:%d", x, y, width, height);
+
 	x2 = x + width;
 	y2 = y + height;
 	for (j = y; j < y2; j++) {
@@ -2859,6 +2859,10 @@ static void DRLG_L1CreateRooms(int x, int y, int lastType, int dir)
 {
     int w = RandRange(6, 9) & ~1;
     int h = RandRange(6, 9) & ~1;
+    constexpr int ii = 6 & ~1;
+    constexpr int iix = 7 & ~1;
+    constexpr int iiy = 8 & ~1;
+    constexpr int iie = 9 & ~1;
 #if 0
     int type = random_(0, 8);
     if (type > 3 || (type == 3 && lastType == 3))
@@ -2890,18 +2894,20 @@ static void DRLG_L1CreateRooms(int x, int y, int lastType, int dir)
     default:
         ASSUME_UNREACHABLE
     }
-
+LogErrorF("type is %d vs %d", type, testType);
     if (!L1CheckRoom(x1, y1, w, h)) {
-LogErrorF("Room does not fit %d:%d size %d:%d", x1, y1, w, h);
+LogErrorF("Room does not fit %d %d:%d size %d:%d", dir, x1, y1, w, h);
         return;
     }
 
     if (type <= 1) {
         if (dir & 1) {
+LogErrorF("Adding Room 0 %d:%d size %d:%d", x1, y1 + h / 2u - 1, w, 2);
             L1DrawRoom(x1, y1 + h / 2u - 1, w, 2);
             x2 = dir == 1 ? x1 - 1 : (x1 + w);
             y2 = y1 + h / 2u;
         } else {
+LogErrorF("Adding Room 1 %d:%d size %d:%d", x1 + w / 2u - 1, y1, 2, h);
             L1DrawRoom(x1 + w / 2u - 1, y1, 2, h);
             x2 = x1 + w / 2u;
             y2 = dir == 0 ? y1 + h : (y1 - 1);
@@ -2909,9 +2915,12 @@ LogErrorF("Room does not fit %d:%d size %d:%d", x1, y1, w, h);
         DRLG_L1CreateRooms(x2, y2, 0, dir);
         return;
     } else if (type == 2) {
+LogErrorF("Adding Room 2 %d:%d size %d:%d", x1, y1 + h / 2u - 1, w, 2);
         L1DrawRoom(x1, y1 + h / 2u - 1, w, 2);
+LogErrorF("Adding Room 3 %d:%d size %d:%d", x1 + w / 2u - 1, y1, 2, h);
         L1DrawRoom(x1 + w / 2u - 1, y1, 2, h);
     } else {
+LogErrorF("Adding Room 4 %d:%d size %d:%d", x1, y1, w, h);
         L1DrawRoom(x1, y1, w, h);
     }
     // if (dir != 2) {
