@@ -1016,7 +1016,7 @@ static int L1DrawRoom(int x, int y, int width, int height)
 	drlg.L1RoomList[nRoomCnt].lrw = width;
 	drlg.L1RoomList[nRoomCnt].lrh = height;
 	nRoomCnt++;
-
+LogErrorF("Adding Room  %d:%d size %d:%d", x, y, width, height);
 	x2 = x + width;
 	y2 = y + height;
 	for (j = y; j < y2; j++) {
@@ -2854,19 +2854,20 @@ static void L1_dumpDun()
         LogErrorF("%2d:%s", x, tempstr);
     }
 }
-
+static int testType;
 static void DRLG_L1CreateRooms(int x, int y, int lastType, int dir)
 {
     int w = RandRange(6, 9) & ~1;
     int h = RandRange(6, 9) & ~1;
 #if 0
     int type = random_(0, 8);
-#else
-    int type = random_(0, 4);
-#endif
-// L1_dumpDun();
     if (type > 3 || (type == 3 && lastType == 3))
         return;
+#else
+    // int type = random_(0, 4);
+    int type = testType;
+#endif
+// L1_dumpDun();
 
     int x1, y1, x2, y2;
     switch (dir) {
@@ -2890,8 +2891,10 @@ static void DRLG_L1CreateRooms(int x, int y, int lastType, int dir)
         ASSUME_UNREACHABLE
     }
 
-    if (!L1CheckRoom(x1, y1, w, h))
+    if (!L1CheckRoom(x1, y1, w, h)) {
+LogErrorF("Room does not fit %d:%d size %d:%d", x1, y1, w, h);
         return;
+    }
 
     if (type <= 1) {
         if (dir & 1) {
@@ -2936,14 +2939,17 @@ static void DRLG_L1()
 	} else if (currLvl._dLevelIdx == DLV_CATHEDRAL2) {
 		areaidx = 1;
 	}
-
+    int testType;
     extern int counter1, counter2;
 	while (true) {
+        testType = -1;
         counter2++;
 		do {
             counter1++;
 			memset(dungeon, 0, sizeof(dungeon));
             if (currLvl._dLevelIdx >= NUM_FIXLVLS) {
+                testType++;
+LogErrorF("Testing %d", testType);
                 DRLG_L1CreateRooms(DMAXX / 2 - 2, DMAXY / 2, 0, 0);
 L1_dumpDun();
             } else {
@@ -2960,7 +2966,7 @@ L1_dumpDun();
 #else
             }
 			i = DRLG_L1GetArea();
-		} while (i > arealimits[areaidx] || i < arealimits[areaidx + 1]);
+		} while (i > arealimits[areaidx] || i < arealimits[areaidx + 1] || testType < 4);
 #endif
 
 		DRLG_L1MakeMegas();
