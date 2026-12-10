@@ -2366,6 +2366,8 @@ std::pair<int, D1GfxFrame*> D1GfxFrame::getShadowFrame() const
 
                 QPoint sp = shadowPos(x, y, baseline);
                 if (sp.x() >= 0 && sp.x() < this->width && sp.y() >= 0 && sp.y() < this->height) {
+if (sp.x() == 58 && sp.y() == 56)
+LogErrorF("shadowed by %d:%d", x, y);
                     shadow->setPixel(sp.x(), sp.y(), D1GfxPixel::colorPixel(0)); // must be a shadow
                 }
             }
@@ -2382,7 +2384,7 @@ std::pair<int, D1GfxFrame*> D1GfxFrame::getShadowFrame() const
             }
         }
         // check the black pixels
-//if (x == 58 && y == 56)
+if (!missingShadow)
 LogErrorF("check the black pixels");
         QMap<QPair<int, int>, QSet<QPair<int, int>>> sources;
         for (int y = 0; y < this->height; y++) {
