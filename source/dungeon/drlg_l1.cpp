@@ -2859,8 +2859,12 @@ static void DRLG_L1CreateRooms(int x, int y, int lastType, int dir)
 {
     int w = RandRange(6, 9) & ~1;
     int h = RandRange(6, 9) & ~1;
+#if 0
     int type = random_(0, 8);
-L1_dumpDun();
+#else
+    int type = random_(0, 4);
+#endif
+// L1_dumpDun();
     if (type > 3 || (type == 3 && lastType == 3))
         return;
 
