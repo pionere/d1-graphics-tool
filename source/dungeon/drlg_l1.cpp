@@ -2843,6 +2843,83 @@ void DRLG_L1InitTransVals()
 		}
 	}
 }*/
+static void L1_dumpDun()
+{
+    char tempstr[128];
+    tempstr[DMAXY] = '\0';
+    for (int x = 0; x < DMAXX; x++) {
+        for (int y = 0; y < DMAXY; y++) {
+            tempstr[y] = dungeon[x][y] != 0 ? 'x' : ' ';
+        }
+        LogErrorF("%2d:%s", x, tempstr);
+    }
+}
+
+static void DRLG_L1CreateRooms(int x, int y, int lastType, int dir)
+{
+    int w = RandRange(6, 9) & ~1;
+    int h = RandRange(6, 9) & ~1;
+    int type = random_(0, 8);
+L1_dumpDun();
+    if (type > 3 || (type == 3 && lastType == 3))
+        return;
+
+    int x1, y1, x2, y2;
+    switch (dir) {
+    case 0:
+        x1 = x - w / 2u;
+        y1 = y;
+        break;
+    case 1:
+        x1 = x - w + 1;
+        y1 = y - h / 2u;
+        break;
+    case 2:
+        x1 = x - w / 2u;
+        y1 = y - h + 1;
+        break;
+    case 3:
+        x1 = x;
+        y1 = y - h / 2u;
+        break;
+    default:
+        ASSUME_UNREACHABLE
+    }
+
+    if (!L1CheckRoom(x1, y1, w, h))
+        return;
+
+    if (type <= 1) {
+        if (dir & 1) {
+            L1DrawRoom(x1, y1 + h / 2u - 1, w, 2);
+            x2 = dir == 1 ? x1 - 1 : (x1 + w);
+            y2 = y1 + h / 2u;
+        } else {
+            L1DrawRoom(x1 + w / 2u - 1, y1, 2, h);
+            x2 = x1 + w / 2u;
+            y2 = dir == 0 ? y1 + h : (y1 - 1);
+        }
+        DRLG_L1CreateRooms(x2, y2, 0, dir);
+        return;
+    } else if (type == 2) {
+        L1DrawRoom(x1, y1 + h / 2u - 1, w, 2);
+        L1DrawRoom(x1 + w / 2u - 1, y1, 2, h);
+    } else {
+        L1DrawRoom(x1, y1, w, h);
+    }
+    // if (dir != 2) {
+    DRLG_L1CreateRooms(x1 + w / 2u, y1 + h, type, 0);
+    // }
+    // if (dir != 3) {
+    DRLG_L1CreateRooms(x1 - 1, y1 + h / 2u, type, 1);
+    // }
+    // if (dir != 0) {
+    DRLG_L1CreateRooms(x1 + w / 2u, y1, type, 2);
+    // }
+    // if (dir != 1) {
+    DRLG_L1CreateRooms(x1 + w, y1 + h / 2u, type, 3);
+    // }
+}
 
 static void DRLG_L1()
 {
@@ -2862,6 +2939,10 @@ static void DRLG_L1()
 		do {
             counter1++;
 			memset(dungeon, 0, sizeof(dungeon));
+            if (currLvl._dLevelIdx >= NUM_FIXLVLS) {
+                DRLG_L1CreateRooms(DMAXX / 2 - 2, DMAXY / 2, 0, 0);
+L1_dumpDun();
+            } else {
 #ifdef SPACEL
 			spaceLeft = arealimits[areaidx];
 #endif
@@ -2873,6 +2954,7 @@ static void DRLG_L1()
 //            }
 		} while (i < arealimits[areaidx + 1]);
 #else
+            }
 			i = DRLG_L1GetArea();
 		} while (i > arealimits[areaidx] || i < arealimits[areaidx + 1]);
 #endif
