@@ -2366,8 +2366,10 @@ std::pair<int, D1GfxFrame*> D1GfxFrame::getShadowFrame() const
 
                 QPoint sp = shadowPos(x, y, baseline);
                 if (sp.x() >= 0 && sp.x() < this->width && sp.y() >= 0 && sp.y() < this->height) {
-if (sp.x() == 58 && sp.y() == 56)
-LogErrorF("shadowed by %d:%d", x, y);
+//if (baseline == 64 && x == 18 && y == 71)
+//LogErrorF("shadow of 18:71 at %d:%d", sp.x(), sp.y());
+//if (sp.x() == 58 && sp.y() == 56)
+//LogErrorF("shadowed by %d:%d with baseline %d", x, y, baseline);
                     shadow->setPixel(sp.x(), sp.y(), D1GfxPixel::colorPixel(0)); // must be a shadow
                 }
             }
@@ -2384,8 +2386,8 @@ LogErrorF("shadowed by %d:%d", x, y);
             }
         }
         // check the black pixels
-if (!missingShadow)
-LogErrorF("check the black pixels");
+//if (!missingShadow)
+//LogErrorF("check the black pixels %d", baseline);
         QMap<QPair<int, int>, QSet<QPair<int, int>>> sources;
         for (int y = 0; y < this->height; y++) {
             for (int x = 0; x < this->width; x++) {
@@ -2408,8 +2410,8 @@ LogErrorF("check the black pixels");
                             if (pixel.isTransparent()) continue;
                             // assert(pixel.getPaletteIndex() == 0);
                             hasSrc = true;
-if (x == 58 && y == 56)
-LogErrorF("possible source %d:%d", xx, yy);
+//if (x == 58 && y == 56)
+//LogErrorF("possible source %d:%d", xx, yy);
                             QPair<int, int> sp = QPair<int, int>(xx, yy);
                             // if (cp != sp) 
                                 sources[sp].insert(cp);
@@ -2442,10 +2444,10 @@ LogErrorF("possible source %d:%d", xx, yy);
                 }
             }
 //if (x == 58 && y == 56)
-LogErrorF("best source %d:%d", bp.first, bp.second);
+//LogErrorF("best source %d:%d", bp.first, bp.second);
             QSet<QPair<int, int>> &shp = sources[bp];
             for (const QPair<int, int> sp : shp) {
-LogErrorF("using for %d:%d", sp.first, sp.second);
+//LogErrorF("using for %d:%d", sp.first, sp.second);
                 shadow->setPixel(sp.first, sp.second, D1GfxPixel::colorPixel(0));
             }
             shadow->setPixel(bp.first, bp.second, D1GfxPixel::transparentPixel());
@@ -2468,12 +2470,12 @@ int D1GfxFrame::checkShadows() const
     return baseShadow.first;
 }
 
-bool D1GfxFrame::removeShadows()
+bool D1GfxFrame::removeShadows(int* baseline)
 {
     bool result = false;
     std::pair<int, D1GfxFrame*> baseShadow = this->getShadowFrame();
     D1GfxFrame* shadowFrame = baseShadow.second;
-    if (shadowFrame != nullptr) {
+    if (shadowFrame != nullptr && (baseline == nullptr || *baseline == baseShadow.first)) {
         for (int y = 0; y < this->height; y++) {
             for (int x = 0; x < this->width; x++) {
                 if (shadowFrame->getPixel(x, y).isTransparent()) continue;
@@ -2493,7 +2495,7 @@ bool D1GfxFrame::genShadows(int baseline)
 {
     D1GfxFrame* work = new D1GfxFrame(*this);
 
-    work->removeShadows();
+    work->removeShadows(&baseline);
 
     D1GfxFrame* shadow = new D1GfxFrame();
     shadow->resize(this->width, this->height, RESIZE_PLACEMENT::CENTER, D1GfxPixel::transparentPixel());
@@ -2611,7 +2613,7 @@ void D1Gfx::checkShadows() const
 void D1Gfx::removeShadows()
 {
     for (D1GfxFrame* frame : this->frames) {
-        if (frame->removeShadows())
+        if (frame->removeShadows(nullptr))
             this->modified = true;
     }
 }

@@ -128,7 +128,7 @@ public:
     bool optimize(D1CEL_TYPE type, const D1GfxFrame *maskFrame);
     bool reencode(int palmap[D1PAL_COLORS]);
     int checkShadows() const;
-    bool removeShadows();
+    bool removeShadows(int* baseline);
     bool genShadows(int baseline);
 
     // functions for smk-frames
