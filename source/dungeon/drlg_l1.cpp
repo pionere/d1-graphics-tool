@@ -2890,7 +2890,7 @@ static void DRLG_L1CreateRooms(int x, int y, int lastType, int dir)
     default:
         ASSUME_UNREACHABLE
     }
-LogErrorF("type is %d vs %d", type, testType);
+// LogErrorF("type is %d vs %d", type, testType);
     if (!L1CheckRoom(x1, y1, w, h)) {
 LogErrorF("Room does not fit %d %d:%d size %d:%d", dir, x1, y1, w, h);
         return;
