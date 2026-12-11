@@ -2876,12 +2876,12 @@ static void DRLG_L1CreateRooms(int x, int y, int lastType, int dir)
         y1 = y;
         break;
     case 1:
-        x1 = x - w + 1;
+        x1 = x - w;
         y1 = y - h / 2u;
         break;
     case 2:
         x1 = x - w / 2u;
-        y1 = y - h + 1;
+        y1 = y - h;
         break;
     case 3:
         x1 = x;
@@ -2925,7 +2925,7 @@ LogErrorF("Adding Room 4 %d:%d size %d:%d", x1, y1, w, h);
     // }
     // if (dir != 3) {
     if (type > 1 || (dir & 1))
-    DRLG_L1CreateRooms(x1 - 1, y1 + h / 2u, type, 1);
+    DRLG_L1CreateRooms(x1, y1 + h / 2u, type, 1);
     // }
     // if (dir != 0) {
     if (type > 1 || !(dir & 1))
