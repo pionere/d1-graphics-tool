@@ -2863,6 +2863,10 @@ static void DRLG_L1CreateRooms(int x, int y, int lastType, int dir)
     int type = random_(0, 8);
     if (type > 3 || (type == 3 && lastType == 3))
         return;
+#elif 1
+    int type = random_(0, 4);
+    if (type == 3 && lastType == 3)
+        return;
 #else
     // int type = random_(0, 4);
     int type = testType;
@@ -2891,19 +2895,23 @@ static void DRLG_L1CreateRooms(int x, int y, int lastType, int dir)
         ASSUME_UNREACHABLE
     }
 // LogErrorF("type is %d vs %d", type, testType);
-    if (!L1CheckRoom(x1, y1, w, h)) {
-LogErrorF("Room does not fit %d %d:%d size %d:%d", dir, x1, y1, w, h);
+    int dw = (dir & 1) ? 1 : 2;
+    int dx = dir == 3 ? 0 : 1;
+    int dh = (dir & 1) ? 2 : 1;
+    int dy = dir == 0 ? 0 : 1;
+    if (!L1CheckRoom(x1 - dx, y1 - dy, w + dw, h + dh)) {
+// LogErrorF("Room does not fit %d %d:%d size %d:%d", dir, x1, y1, w, h);
         return;
     }
 
     if (type <= 1) {
         if (dir & 1) {
-LogErrorF("Adding Room 0 %d:%d size %d:%d", x1, y1 + h / 2u - 1, w, 2);
+// LogErrorF("Adding Room 0 %d:%d size %d:%d", x1, y1 + h / 2u - 1, w, 2);
             L1DrawRoom(x1, y1 + h / 2u - 1, w, 2);
             // x2 = dir == 1 ? x1 - 1 : (x1 + w);
             // y2 = y1 + h / 2u;
         } else {
-LogErrorF("Adding Room 1 %d:%d size %d:%d", x1 + w / 2u - 1, y1, 2, h);
+// LogErrorF("Adding Room 1 %d:%d size %d:%d", x1 + w / 2u - 1, y1, 2, h);
             L1DrawRoom(x1 + w / 2u - 1, y1, 2, h);
             // x2 = x1 + w / 2u;
             // y2 = dir == 0 ? y1 + h : (y1 - 1);
@@ -2911,12 +2919,12 @@ LogErrorF("Adding Room 1 %d:%d size %d:%d", x1 + w / 2u - 1, y1, 2, h);
         // DRLG_L1CreateRooms(x2, y2, 0, dir);
         // return;
     } else if (type == 2) {
-LogErrorF("Adding Room 2 %d:%d size %d:%d", x1, y1 + h / 2u - 1, w, 2);
+// LogErrorF("Adding Room 2 %d:%d size %d:%d", x1, y1 + h / 2u - 1, w, 2);
         L1DrawRoom(x1, y1 + h / 2u - 1, w, 2);
-LogErrorF("Adding Room 3 %d:%d size %d:%d", x1 + w / 2u - 1, y1, 2, h);
+// LogErrorF("Adding Room 3 %d:%d size %d:%d", x1 + w / 2u - 1, y1, 2, h);
         L1DrawRoom(x1 + w / 2u - 1, y1, 2, h);
     } else {
-LogErrorF("Adding Room 4 %d:%d size %d:%d", x1, y1, w, h);
+// LogErrorF("Adding Room 4 %d:%d size %d:%d", x1, y1, w, h);
         L1DrawRoom(x1, y1, w, h);
     }
     // if (dir != 2) {
@@ -2948,17 +2956,16 @@ static void DRLG_L1()
 	} else if (currLvl._dLevelIdx == DLV_CATHEDRAL2) {
 		areaidx = 1;
 	}
-    testType;
     extern int counter1, counter2;
 	while (true) {
-        testType = -1;
+//        testType = -1;
         counter2++;
 		do {
             counter1++;
 			memset(dungeon, 0, sizeof(dungeon));
             if (currLvl._dLevelIdx >= NUM_FIXLVLS) {
-                testType++;
-LogErrorF("Testing %d", testType);
+//                testType++;
+//LogErrorF("Testing %d", testType);
                 DRLG_L1CreateRooms(DMAXX / 2 - 2, DMAXY / 2, 0, 0);
 L1_dumpDun();
             } else {
@@ -2975,7 +2982,7 @@ L1_dumpDun();
 #else
             }
 			i = DRLG_L1GetArea();
-		} while (i > arealimits[areaidx] || i < arealimits[areaidx + 1] || testType < 4);
+		} while (i > arealimits[areaidx] || i < arealimits[areaidx + 1]); // || testType < 4);
 #endif
 
 		DRLG_L1MakeMegas();
