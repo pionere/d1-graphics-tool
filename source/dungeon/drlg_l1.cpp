@@ -2854,6 +2854,26 @@ static void L1_dumpDun()
         LogErrorF("%2d:%s", x, tempstr);
     }
 }
+static void L1_dumpDunF()
+{
+    char tempstr[3 * DMAXY + 1];
+    tempstr[3 * DMAXY] = '\0';
+    for (int x = 0; x < DMAXX; x++) {
+        for (int y = 0; y < DMAXY; y++) {
+            if (dungeon[x][y] == BASE_MEGATILE_L1) {
+                tempstr[2 * y + 0] = ' ';
+                tempstr[2 * y + 1] = ' ';
+                tempstr[2 * y + 2] = ' ';
+            } else {
+                tempstr[2 * y + 0] = ' ';
+                tempstr[2 * y + 1] = dungeon[x][y] >= 10 ? '1' + (dungeon[x][y] / 10 - 1) : ' ';
+                tempstr[2 * y + 2] = dungeon[x][y] % 10 ? '1' +  (dungeon[x][y] % 10 - 1) : '0';
+            }
+        }
+        LogErrorF("%2d:%s", x, tempstr);
+    }
+}
+
 static int testType;
 static void DRLG_L1CreateRooms(int x, int y, int lastType, int dir)
 {
@@ -3003,20 +3023,20 @@ static void DRLG_L1()
 L1_dumpDun();
 LogErrorF("Making megas");
 		DRLG_L1MakeMegas();
-L1_dumpDun();
+L1_dumpDunF();
 LogErrorF("Tilefix");
 		L1TileFix();
-L1_dumpDun();
+L1_dumpDunF();
 		memset(drlgFlags, 0, sizeof(drlgFlags));
 LogErrorF("L1FillChambers");
 		L1FillChambers();
-L1_dumpDun();
+L1_dumpDunF();
 LogErrorF("L1AddWall");
 		L1AddWall();
-L1_dumpDun();
+L1_dumpDunF();
 LogErrorF("L1ClearChamberFlags");
 		L1ClearChamberFlags();
-// L1_dumpDun();
+// L1_dumpDunF();
 LogErrorF("Warps");
 		if (currLvl._dDynLvl) {
 #ifdef HELLFIRE
