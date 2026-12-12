@@ -1562,10 +1562,12 @@ static void L1AddWall()
 					break;
 				/* fall-through */
 			case 7:
-			case 1:
+			// case 1:
+			case 2:
 				L1AddVWall(i, j);
 				break;
-			case 2:
+			//case 2:
+			case 1:
 			case 6:
 				L1AddHWall(i, j);
 				break;
