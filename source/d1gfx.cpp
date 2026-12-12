@@ -2417,12 +2417,12 @@ int D1GfxFrame::checkShadows() const
     return baseShadow.first;
 }
 
-bool D1GfxFrame::removeShadows()
+bool D1GfxFrame::removeShadows(const int *baseline)
 {
     bool result = false;
     std::pair<int, D1GfxFrame*> baseShadow = this->getShadowFrame();
     D1GfxFrame* shadowFrame = baseShadow.second;
-    if (shadowFrame != nullptr) {
+    if (shadowFrame != nullptr && (baseline == nullptr || *baseline == baseShadow.first)) {
         for (int y = 0; y < this->height; y++) {
             for (int x = 0; x < this->width; x++) {
                 if (shadowFrame->getPixel(x, y).isTransparent()) continue;
@@ -2442,7 +2442,7 @@ bool D1GfxFrame::genShadows(int baseline)
 {
     D1GfxFrame* work = new D1GfxFrame(*this);
 
-    work->removeShadows();
+    work->removeShadows(&baseline);
 
     D1GfxFrame* shadow = new D1GfxFrame();
     shadow->resize(this->width, this->height, RESIZE_PLACEMENT::CENTER, D1GfxPixel::transparentPixel());
@@ -2545,7 +2545,7 @@ void D1Gfx::checkShadows() const
 void D1Gfx::removeShadows()
 {
     for (D1GfxFrame* frame : this->frames) {
-        if (frame->removeShadows())
+        if (frame->removeShadows(nullptr))
             this->modified = true;
     }
 }
