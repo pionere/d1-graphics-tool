@@ -2861,13 +2861,13 @@ static void L1_dumpDunF()
     for (int x = 0; x < DMAXX; x++) {
         for (int y = 0; y < DMAXY; y++) {
             if (dungeon[x][y] == BASE_MEGATILE_L1) {
-                tempstr[2 * y + 0] = ' ';
-                tempstr[2 * y + 1] = ' ';
-                tempstr[2 * y + 2] = ' ';
+                tempstr[3 * y + 0] = ' ';
+                tempstr[3 * y + 1] = ' ';
+                tempstr[3 * y + 2] = ' ';
             } else {
-                tempstr[2 * y + 0] = ' ';
-                tempstr[2 * y + 1] = dungeon[x][y] >= 10 ? '1' + (dungeon[x][y] / 10 - 1) : ' ';
-                tempstr[2 * y + 2] = dungeon[x][y] % 10 ? '1' +  (dungeon[x][y] % 10 - 1) : '0';
+                tempstr[3 * y + 0] = ' ';
+                tempstr[3 * y + 1] = dungeon[x][y] >= 10 ? '1' + (dungeon[x][y] / 10 - 1) : ' ';
+                tempstr[3 * y + 2] = dungeon[x][y] % 10 ? '1' +  (dungeon[x][y] % 10 - 1) : '0';
             }
         }
         LogErrorF("%2d:%s", x, tempstr);
