@@ -2470,7 +2470,7 @@ int D1GfxFrame::checkShadows() const
     return baseShadow.first;
 }
 
-bool D1GfxFrame::removeShadows(int* baseline)
+bool D1GfxFrame::removeShadows(const int *baseline)
 {
     bool result = false;
     std::pair<int, D1GfxFrame*> baseShadow = this->getShadowFrame();

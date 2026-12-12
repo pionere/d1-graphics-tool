@@ -2872,7 +2872,7 @@ static void DRLG_L1CreateRooms(int x, int y, int lastType, int dir)
     int type = testType;
 #endif
 // L1_dumpDun();
-
+resize:
     int x1, y1, x2, y2;
     switch (dir) {
     case 0:
@@ -2901,6 +2901,17 @@ static void DRLG_L1CreateRooms(int x, int y, int lastType, int dir)
     int dy = dir == 0 ? 0 : 1;
     if (!L1CheckRoom(x1 - dx, y1 - dy, w + dw, h + dh)) {
 // LogErrorF("Room does not fit %d %d:%d size %d:%d", dir, x1, y1, w, h);
+        if (w == 8) {
+            if (h == 8 && random_(0, 2)) {
+                h = 6;
+            } else {
+                w = 6;
+            }
+            goto resize;
+        } else if (h == 8) {
+            h = 6;
+            goto resize;
+        }
         return;
     }
 
@@ -2960,7 +2971,11 @@ static void DRLG_L1()
 	while (true) {
 //        testType = -1;
         counter2++;
+        i = 0;
 		do {
+            if (i != 0) {
+                LogErrorF("Wrong size %d vs %d..%d", i, arealimits[areaidx], arealimits[areaidx + 1]);
+            }
             counter1++;
 			memset(dungeon, 0, sizeof(dungeon));
             if (currLvl._dLevelIdx >= NUM_FIXLVLS) {
