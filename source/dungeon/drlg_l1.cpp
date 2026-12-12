@@ -1217,7 +1217,7 @@ static void DRLG_L1CreateDungeon()
 	BOOLEAN ChambersVertical, ChambersFirst, ChambersMiddle, ChambersLast;
 	int is, ie, i, x, y;
 extern int border;
-	nRoomCnt = 0;
+	// nRoomCnt = 0;
 	ChambersVertical = random_(0, 2);
 	// select the base chambers
 	i = random_(0, 8);
@@ -2978,6 +2978,7 @@ static void DRLG_L1()
             }
             counter1++;
 			memset(dungeon, 0, sizeof(dungeon));
+            nRoomCnt = 0;
             if (currLvl._dLevelIdx >= NUM_FIXLVLS) {
 //                testType++;
 //LogErrorF("Testing %d", testType);
