@@ -2982,7 +2982,7 @@ static void DRLG_L1()
 //                testType++;
 //LogErrorF("Testing %d", testType);
                 DRLG_L1CreateRooms(DMAXX / 2 - 2, DMAXY / 2, 0, 0);
-L1_dumpDun();
+// L1_dumpDun();
             } else {
 #ifdef SPACEL
 			spaceLeft = arealimits[areaidx];
@@ -2999,13 +2999,19 @@ L1_dumpDun();
 			i = DRLG_L1GetArea();
 		} while (i > arealimits[areaidx] || i < arealimits[areaidx + 1]); // || testType < 4);
 #endif
-
+L1_dumpDun();
+LogErrorF("Making megas");
 		DRLG_L1MakeMegas();
+LogErrorF("Tilefix");
 		L1TileFix();
 		memset(drlgFlags, 0, sizeof(drlgFlags));
+LogErrorF("L1FillChambers");
 		L1FillChambers();
+LogErrorF("L1AddWall");
 		L1AddWall();
+LogErrorF("L1ClearChamberFlags");
 		L1ClearChamberFlags();
+LogErrorF("Warps");
 		if (currLvl._dDynLvl) {
 #ifdef HELLFIRE
 			POS32 warpPos = DRLG_PlaceMiniSet(currLvl._dType == DTYPE_CRYPT ? L5DYNENTRY : L1DYNENTRY);
@@ -3194,11 +3200,14 @@ L1_dumpDun();
 #endif
 	{
 		// assert(currLvl._dType == DTYPE_CATHEDRAL);
+LogErrorF("themerooms");
 		DRLG_L1PlaceThemeRooms();
-
+LogErrorF("shadows");
 		DRLG_L1Shadows();
+LogErrorF("Lamps");
 		for (i = RandRange(5, 9); i > 0; i--)
 			DRLG_PlaceMiniSet(LAMPS);
+LogErrorF("Done");
 	}
 }
 

@@ -253,16 +253,20 @@ static void LoadGameLevel(int lvldir, D1Dun *dun)
 	// fill pre: pSetPieces
 	// fill in loop: dungeon, pWarps, uses drlgFlags, dungBlock
 	// fill post: themeLoc, pdungeon, dPiece, dTransVal
+LogErrorF("CreateDungeon");
 	CreateDungeon();
 	// LoadLvlPalette();
 	int rv = RandRange(1, 4);
+LogErrorF("InitLvlMap");
 	InitLvlMap(); // reset: dMonster, dObject, dPlayer, dFlags+, dLight+
+LogErrorF("StoreProtections");
 	StoreProtections(dun);
 	IncProgress();
 	if (currLvl._dType != DTYPE_TOWN) {
 		GetLevelMTypes(); // select monster types and load their fx
 		InitThemes();     // protect themes with dFlags and select theme types
 		IncProgress();
+LogErrorF("InitMonsters");
 		InitMonsters();   // place monsters
 	} else {
 //		InitLvlStores();
@@ -273,18 +277,21 @@ static void LoadGameLevel(int lvldir, D1Dun *dun)
 //		InitTowners();
 	}
 	IncProgress();
+LogErrorF("InitObjects");
 	InitObjectGFX();    // load object graphics
 	IncProgress();
 	InitObjects();      // place objects
+LogErrorF("InitItems");
 	InitItems();        // place items
     baseMonsters = nummonsters;
+LogErrorF("CreateThemeRooms");
 	CreateThemeRooms(); // populate theme rooms
 	FreeSetPieces();
 	IncProgress();
 //	InitMissiles();  // reset missiles
 //	SavePreLighting(); // fill dPreLight
 	InitView(lvldir);
-
+LogErrorF("Create done");
 	IncProgress();
 
 //	music_start(AllLevels[currLvl._dLevelNum].dMusic);
