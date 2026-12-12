@@ -3003,15 +3003,20 @@ static void DRLG_L1()
 L1_dumpDun();
 LogErrorF("Making megas");
 		DRLG_L1MakeMegas();
+L1_dumpDun();
 LogErrorF("Tilefix");
 		L1TileFix();
+L1_dumpDun();
 		memset(drlgFlags, 0, sizeof(drlgFlags));
 LogErrorF("L1FillChambers");
 		L1FillChambers();
+L1_dumpDun();
 LogErrorF("L1AddWall");
 		L1AddWall();
+L1_dumpDun();
 LogErrorF("L1ClearChamberFlags");
 		L1ClearChamberFlags();
+// L1_dumpDun();
 LogErrorF("Warps");
 		if (currLvl._dDynLvl) {
 #ifdef HELLFIRE
