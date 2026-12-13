@@ -1384,7 +1384,8 @@ static void L1HorizWall(int i, int j, int dx)
 	int xx;
 	BYTE pn, dt;
 	// convert the first tile / select the internal replacement
-	pn = dungeon[i][j] == 6 ? 4 : 2;
+	// pn = dungeon[i][j] == 6 ? 4 : 2;
+	pn = dungeon[i][j] == 3 ? 2 : 4;
 
 	switch (random_(0, 4)) {
 	case 0:
@@ -1467,7 +1468,8 @@ static void L1VertWall(int i, int j, int dy)
 	int yy;
 	BYTE pn, dt;
 	// convert the first tile / select the internal replacement
-	pn = dungeon[i][j] == 7 ? 4 : 1;
+	// pn = dungeon[i][j] == 7 ? 4 : 1;
+	pn = dungeon[i][j] == 3 ? 1 : 4;
 	switch (random_(0, 4)) {
 	case 0:
 	case 1:
