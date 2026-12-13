@@ -39,7 +39,12 @@
 - added jobs to cleanup tilesets and dungeons
 - language is selectable in the options menu
 - background (+ transparent color) of the main view is configurable
+- Command line conversions (`D1GraphicsTool convert`) between sprites (CEL/CL2) and images, and from a sheet of tiles to a deduplicated tileset
 
+### Fixed
+- Saving level CEL files with complex transparent frames could corrupt the file
+
+## 1.1.0 - 2024-12-14
 ### Fixed
 - memory leaks
 - bunch of bugfixes
