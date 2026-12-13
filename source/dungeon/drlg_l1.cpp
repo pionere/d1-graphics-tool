@@ -1458,10 +1458,10 @@ static bool L1AddHWall(int x, int y)
 	// && ((bv >= 3 && bv <= 7) || (bv >= 16 && bv <= 24 && bv != 22)) {
 	 && (bv < 25 && (GOOD_HWALL_ENDS & (1 << bv)))) {
 if (bv == 23) {
-    dProgressWarn("L1AddHWall ended in 23 at %d:%d", x, y);
+    LogErrorF("L1AddHWall ended in 23 at %d:%d", x, y);
 }
 if (bv == 3) {
-    dProgressWarn("L1AddHWall ended in 3 at %d:%d", x, y);
+    LogErrorF("L1AddHWall ended in 3 at %d:%d", x, y);
 }
 		L1HorizWall(x, y, i);
 		return true;
@@ -1547,16 +1547,16 @@ static void L1AddVWall(int x, int y)
 	// && ((bv >= 3 && bv <= 7) || (bv >= 16 && bv <= 24 && bv != 22))) {
 	 && (bv < 25 && (GOOD_VWALL_ENDS & (1 << bv)))) {
 if (bv == 24) {
-    dProgressWarn("L1AddVWall ended in 24 at %d:%d", x, y);
+    LogErrorF("L1AddVWall ended in 24 at %d:%d", x, y);
 }
 if (bv == 3) {
-    dProgressWarn("L1AddVWall ended in 3 at %d:%d", x, y);
+    LogErrorF("L1AddVWall ended in 3 at %d:%d", x, y);
 }
 if (bv == 4) {
-    dProgressWarn("L1AddVWall ended in 4 at %d:%d", x, y);
+    LogErrorF("L1AddVWall ended in 4 at %d:%d", x, y);
 }
 if (bv == 7) {
-    dProgressWarn("L1AddVWall ended in 7 at %d:%d", x, y);
+    LogErrorF("L1AddVWall ended in 7 at %d:%d", x, y);
 }
 		L1VertWall(x, y, j);
 		return; // true;
