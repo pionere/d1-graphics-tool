@@ -303,12 +303,19 @@ else()
     )
 endif()
 
+if(APPLE)
+    set_source_files_properties(resources/icon.icns PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+    list(APPEND PROJECT_SOURCES resources/icon.icns)
+endif()
+
 target_link_libraries(${BIN_TARGET} PRIVATE Qt${QT_VERSION_MAJOR}::Concurrent Qt${QT_VERSION_MAJOR}::Widgets Qt${QT_VERSION_MAJOR}::Multimedia)
 
 set_target_properties(${BIN_TARGET} PROPERTIES
     MACOSX_BUNDLE_GUI_IDENTIFIER d1-graphics-tool.pionere.net
     MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
     MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
+    MACOSX_BUNDLE_BUNDLE_NAME "D1GraphicsTool"
+    MACOSX_BUNDLE_ICON_FILE icon.icns
     MACOSX_BUNDLE TRUE
     WIN32_EXECUTABLE TRUE
 )
@@ -321,55 +328,81 @@ if(QT_VERSION_MAJOR EQUAL 6)
     qt_finalize_executable(${BIN_TARGET})
 endif()
 
-if(CPACK AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
+if(CPACK)
   set(CPACK_PACKAGE_NAME ${project_name})
-  set(CPACK_GENERATOR "7Z")
-  # Common *nix files
-  set(CPACK_STRIP_FILES TRUE)
-  install(TARGETS ${BIN_TARGET} DESTINATION bin)
-  set(desktop_file "${PROJECT_SOURCE_DIR}/resources/nix/d1gt.desktop")
-
-  find_program(DFI desktop-file-install)
-  if(DFI)
-    execute_process(COMMAND ${DFI} --dir=${CMAKE_BINARY_DIR} --set-key=Exec --set-value=${BIN_TARGET} ${desktop_file})
-    set(desktop_file "${CMAKE_BINARY_DIR}/d1gt.desktop")
-  endif()
-
-  install(FILES "${desktop_file}"
-    DESTINATION "share/applications"
-  )
-  install(FILES "${PROJECT_SOURCE_DIR}/resources/icon.svg"
-    DESTINATION "share/icons/hicolor/512x512/apps"
-    RENAME "d1gt.svg"
-  )
-
-  # -G DEB
+  set(CPACK_PACKAGE_VENDOR "pionere")
   set(CPACK_PACKAGE_CONTACT "${PROJECT_NAME} https://github.com/pionere/d1-graphics-tool")
   set(CPACK_PACKAGE_HOMEPAGE_URL "https://github.com/pionere/d1-graphics-tool")
   set(CPACK_PACKAGE_DESCRIPTION "Diablo 1 Graphics Tool to manipulate asset files (CEL/CL2/DUN etc.) of Diablo 1.")
-  #set(CPACK_DEBIAN_PACKAGE_SECTION "graphics")
-  set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
-  #if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
-  #  set(CPACK_DEBIAN_PACKAGE_DEPENDS "libqt6widgets6 (>= 6.2.4), qt6-qpa-plugins (>= 6.2.4)")
-  #else()
-  #  set(CPACK_DEBIAN_PACKAGE_DEPENDS "libqt5widgets5 (>= 5.15.0)")
-  #endif()
-  set(CPACK_DEBIAN_FILE_NAME DEB-DEFAULT)
-
-  # -G RPM
-  set(CPACK_RPM_FILE_NAME RPM-DEFAULT)
-
-  find_program(RPMBUILD rpmbuild)
-  if(RPMBUILD)
-    list(APPEND CPACK_GENERATOR "RPM")
-  endif()
-  find_program(DPKG dpkg)
-  if(DPKG)
-    list(APPEND CPACK_GENERATOR "DEB")
-  endif()
-
+  set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Work with Diablo 1 graphics files")
   set(CPACK_PACKAGE_VERSION_MAJOR ${PROJECT_VERSION_MAJOR})
   set(CPACK_PACKAGE_VERSION_MINOR ${PROJECT_VERSION_MINOR})
   set(CPACK_PACKAGE_VERSION_PATCH ${PROJECT_VERSION_PATCH})
+  if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    set(CPACK_GENERATOR "7Z")
+    # Common *nix files
+    set(CPACK_STRIP_FILES TRUE)
+    install(TARGETS ${BIN_TARGET} DESTINATION bin)
+    set(desktop_file "${PROJECT_SOURCE_DIR}/resources/nix/d1gt.desktop")
+
+    find_program(DFI desktop-file-install)
+    if(DFI)
+      execute_process(COMMAND ${DFI} --dir=${CMAKE_BINARY_DIR} --set-key=Exec --set-value=${BIN_TARGET} ${desktop_file})
+      set(desktop_file "${CMAKE_BINARY_DIR}/d1gt.desktop")
+    endif()
+
+    install(FILES "${desktop_file}"
+      DESTINATION "share/applications"
+    )
+    install(FILES "${PROJECT_SOURCE_DIR}/resources/icon.svg"
+      DESTINATION "share/icons/hicolor/512x512/apps"
+      RENAME "d1gt.svg"
+    )
+
+    # -G DEB
+    #set(CPACK_DEBIAN_PACKAGE_SECTION "graphics")
+    set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
+    #if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
+    #  set(CPACK_DEBIAN_PACKAGE_DEPENDS "libqt6widgets6 (>= 6.2.4), qt6-qpa-plugins (>= 6.2.4)")
+    #else()
+    #  set(CPACK_DEBIAN_PACKAGE_DEPENDS "libqt5widgets5 (>= 5.15.0)")
+    #endif()
+    set(CPACK_DEBIAN_FILE_NAME DEB-DEFAULT)
+
+    # -G RPM
+    set(CPACK_RPM_FILE_NAME RPM-DEFAULT)
+
+    find_program(RPMBUILD rpmbuild)
+    if(RPMBUILD)
+      list(APPEND CPACK_GENERATOR "RPM")
+    endif()
+    find_program(DPKG dpkg)
+    if(DPKG)
+      list(APPEND CPACK_GENERATOR "DEB")
+    endif()
+  elseif(APPLE)
+    # Bundle the Qt frameworks and plugins into the .app when installing
+    get_target_property(qmake_executable Qt${QT_VERSION_MAJOR}::qmake IMPORTED_LOCATION)
+    get_filename_component(qt_bin_dir "${qmake_executable}" DIRECTORY)
+    find_program(MACDEPLOYQT_EXECUTABLE macdeployqt HINTS "${qt_bin_dir}" REQUIRED)
+    install(CODE "
+      set(app \"\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/D1GraphicsTool.app\")
+      execute_process(
+        COMMAND \"${MACDEPLOYQT_EXECUTABLE}\" \"\${app}\" -always-overwrite
+        COMMAND_ERROR_IS_FATAL ANY
+      )
+      # macdeployqt rewrites the binaries, which breaks their signatures, and
+      # Apple Silicon refuses to run unsigned code, so sign it again (ad hoc)
+      execute_process(
+        COMMAND codesign --force --deep --sign - \"\${app}\"
+        COMMAND_ERROR_IS_FATAL ANY
+      )
+    ")
+
+    # -G DragNDrop
+    set(CPACK_PACKAGE_FILE_NAME "D1GraphicsTool-${PROJECT_VERSION}-macOS")
+    set(CPACK_DMG_VOLUME_NAME "D1GraphicsTool")
+    set(CPACK_GENERATOR "DragNDrop")
+  endif()
   include(CPack)
 endif()

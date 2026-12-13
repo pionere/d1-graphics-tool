@@ -42,6 +42,7 @@
 - Command line conversions (`D1GraphicsTool convert`) between sprites (CEL/CL2) and images, and from a sheet of tiles to a deduplicated tileset
 - Display color index when hovering palettes and translations
 - Selection preview when picking translation colors
+- macOS builds (DMG, for both Apple Silicon and Intel Macs)
 
 ### Fixed
 - Saving level CEL files with complex transparent frames could corrupt the file
