@@ -81,8 +81,11 @@ class PaletteScene : public QGraphicsScene {
 public:
     PaletteScene(PaletteWidget *view);
 
-    static int getColorIndexFromCoordinates(QPointF coordinates);
+    static int getColorIndexFromCoordinates(QGraphicsSceneMouseEvent *event);
     static QRectF getColorCoordinates(quint8 index);
+
+protected:
+    bool event(QEvent *event) override;
 
 private slots:
     void mousePressEvent(QGraphicsSceneMouseEvent *event) override;
@@ -127,6 +130,7 @@ public:
     void changeColorSelection(int colorIndex);
     void changeColorSelection(int dir, bool extend);
     void finishColorSelection();
+    void hoverColor(int colorIndex);
 
     void startTrnColorPicking(bool single);
     void stopTrnColorPicking();
@@ -156,6 +160,7 @@ private:
     // Display functions
     void displayColors();
     void displaySelection();
+    void refreshInformationLabel();
 
     void initStopColorPicking();
 
@@ -202,7 +207,9 @@ private:
     int selectedLastColorIndex = 0;
     int prevSelectedColorIndex = 0;
 
-    bool pickingTranslationColor = false;
+    int pickingTranslationColor = 0;
+
+    int hoveredColorIndex = -1;
 
     D1Pal *pal;
     D1Trn *trn;

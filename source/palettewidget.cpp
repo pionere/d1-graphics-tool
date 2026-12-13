@@ -123,9 +123,12 @@ PaletteScene::PaletteScene(PaletteWidget *v)
     this->setBackgroundBrush(Qt::white);
 }
 
-int PaletteScene::getColorIndexFromCoordinates(QPointF coordinates)
+int PaletteScene::getColorIndexFromCoordinates(QGraphicsSceneMouseEvent *event)
 {
+    QPointF coordinates = event->scenePos();
     int index = 0;
+
+    // qDebug() << QStringLiteral("Hit: %1:%2").arg(pos.x()).arg(pos.y());
 
     int w = PALETTE_WIDTH / PALETTE_COLORS_PER_LINE;
 
@@ -167,29 +170,25 @@ void PaletteScene::mousePressEvent(QGraphicsSceneMouseEvent *event)
         return;
     }
 
-    QPointF pos = event->scenePos();
+    int colorIndex = PaletteScene::getColorIndexFromCoordinates(event);
 
-    qDebug() << QStringLiteral("Clicked: %1:%2").arg(pos.x()).arg(pos.y());
-
-    // Check if selected color has changed
-    int colorIndex = PaletteScene::getColorIndexFromCoordinates(pos);
-
-    // if (colorIndex >= 0)
+    // initiate color selection
     this->view->startColorSelection(colorIndex);
 }
 
 void PaletteScene::mouseMoveEvent(QGraphicsSceneMouseEvent *event)
 {
+    int colorIndex = PaletteScene::getColorIndexFromCoordinates(event);
+
     if (!(event->buttons() & Qt::LeftButton)) {
+        this->view->hoverColor(colorIndex);
         return;
     }
 
-    QPointF pos = event->scenePos();
+    // suppress hover text
+    this->view->hoverColor(-1);
 
-    // Check if selected color has changed
-    int colorIndex = PaletteScene::getColorIndexFromCoordinates(pos);
-
-    // if (colorIndex >= 0)
+    // update color selection
     this->view->changeColorSelection(colorIndex);
 }
 
@@ -247,6 +246,16 @@ void PaletteScene::dropEvent(QGraphicsSceneDragDropEvent *event)
     dMainWindow().openPalFiles(filePaths, (PaletteWidget *)this->view);
 }
 
+bool PaletteScene::event(QEvent *event)
+{
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    if (event->type() == QEvent::GraphicsSceneLeave) {
+        this->view->hoverColor(-1);
+    }
+#endif
+    return QGraphicsScene::event(event);
+}
+
 PaletteWidget::PaletteWidget(QWidget *parent, QUndoStack *us, QString title)
     : QWidget(parent)
     , undoStack(us)
@@ -254,6 +263,7 @@ PaletteWidget::PaletteWidget(QWidget *parent, QUndoStack *us, QString title)
 {
     this->ui->setupUi(this);
     this->ui->graphicsView->setScene(&this->scene);
+    this->ui->graphicsView->setMouseTracking(true);
     this->ui->headerLabel->setText(title);
 
     // add icon-buttons
@@ -685,6 +695,7 @@ void PaletteWidget::displayColors()
     }
 
     this->displaySelection();
+    this->refreshInformationLabel();
 }
 
 void PaletteWidget::displaySelection()
@@ -736,14 +747,39 @@ void PaletteWidget::displaySelection()
     }
 }
 
+void PaletteWidget::hoverColor(int colorIndex)
+{
+    if (this->hoveredColorIndex == colorIndex)
+        return;
+
+    this->hoveredColorIndex = colorIndex;
+    this->refreshInformationLabel();
+}
+
+void PaletteWidget::refreshInformationLabel()
+{
+    // update information label
+    QStringList infoTexts;
+    bool warn = false;
+    if (this->pickingTranslationColor) {
+        infoTexts.append(tr("<- Select color(s)", "", this->pickingTranslationColor));
+        warn = true;
+    }
+    if (this->hoveredColorIndex >= 0) {
+        infoTexts.append(tr("Index: %1").arg(this->hoveredColorIndex));
+    }
+
+    this->ui->informationLabel->setStyleSheet(warn ? "color: rgb(255, 0, 0);" : "color: rgb(255, 255, 255);");
+
+    this->ui->informationLabel->setText(infoTexts.join(", "));
+}
+
 void PaletteWidget::startTrnColorPicking(bool single)
 {
     // stop previous picking
     this->initStopColorPicking();
 
-    this->ui->graphicsView->setStyleSheet("color: rgb(255, 0, 0);");
-    this->ui->informationLabel->setText(tr("<- Select color(s)", "", single ? 1 : 2));
-    this->pickingTranslationColor = true;
+    this->pickingTranslationColor = single ? 1 : 2;
     this->displayColors();
 
     this->ui->graphicsView->setFocus();
@@ -751,9 +787,7 @@ void PaletteWidget::startTrnColorPicking(bool single)
 
 void PaletteWidget::stopTrnColorPicking()
 {
-    this->ui->graphicsView->setStyleSheet("color: rgb(255, 255, 255);");
-    this->ui->informationLabel->clear();
-    this->pickingTranslationColor = false;
+    this->pickingTranslationColor = 0;
     this->displayColors();
 }
 
