@@ -1428,7 +1428,7 @@ static constexpr uint32_t GOOD_HWALL_ENDS =
 	//| (1 << 7) -- does not fit the internal pn (2/12/36)
 	//| (1 << 16) -- does not fit the internal pn (2/12/36)
 	| (1 << 17)
-	| (1 << 18)
+//	| (1 << 18) -- standard tile, do not criss-cross the whole map
 	//| (1 << 19) -- should not happen
 	//| (1 << 20) -- should not happen
 	| (1 << 21)
@@ -1457,6 +1457,12 @@ static bool L1AddHWall(int x, int y)
 	if (i != 1
 	// && ((bv >= 3 && bv <= 7) || (bv >= 16 && bv <= 24 && bv != 22)) {
 	 && (bv < 25 && (GOOD_HWALL_ENDS & (1 << bv)))) {
+if (bv == 23) {
+    dProgressWarn("L1AddHWall ended in 23 at %d:%d", x, y);
+}
+if (bv == 3) {
+    dProgressWarn("L1AddHWall ended in 3 at %d:%d", x, y);
+}
 		L1HorizWall(x, y, i);
 		return true;
 	}
@@ -1512,7 +1518,7 @@ static constexpr uint32_t GOOD_VWALL_ENDS =
 	| (1 << 16)
 	//| (1 << 17) -- does not fit the internal pn (1/11/35)
 	//| (1 << 18) -- should not happen
-	| (1 << 19)
+//	| (1 << 19) -- standard tile, do not criss-cross the whole map
 	//| (1 << 20) -- should not happen
 	| (1 << 21)
 	//| (1 << 23) -- should not happen
@@ -1540,6 +1546,18 @@ static void L1AddVWall(int x, int y)
 	if (j != 1
 	// && ((bv >= 3 && bv <= 7) || (bv >= 16 && bv <= 24 && bv != 22))) {
 	 && (bv < 25 && (GOOD_VWALL_ENDS & (1 << bv)))) {
+if (bv == 24) {
+    dProgressWarn("L1AddVWall ended in 24 at %d:%d", x, y);
+}
+if (bv == 3) {
+    dProgressWarn("L1AddVWall ended in 3 at %d:%d", x, y);
+}
+if (bv == 4) {
+    dProgressWarn("L1AddVWall ended in 4 at %d:%d", x, y);
+}
+if (bv == 7) {
+    dProgressWarn("L1AddVWall ended in 7 at %d:%d", x, y);
+}
 		L1VertWall(x, y, j);
 		return; // true;
 	}
