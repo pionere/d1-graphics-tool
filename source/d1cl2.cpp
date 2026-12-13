@@ -283,7 +283,7 @@ bool D1Cl2::writeFileData(D1Gfx &gfx, QFile &outFile, const SaveAsParam &params)
         // add optional {CL2 GROUP HEADER}
         int offset = numGroups * sizeof(quint32) + metaSize;
         for (int i = 0; i < numGroups; i++, hdr += 4) {
-            *(quint32 *)&hdr[0] = offset;
+            *(quint32 *)&hdr[0] = SwapLE32(offset);
             std::pair<int, int> gfi = gfx.groupFrameIndices[i];
             int ni = gfi.second - gfi.first + 1;
             offset += 4 + 4 * (ni + 1);
