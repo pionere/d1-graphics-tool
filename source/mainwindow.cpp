@@ -1742,8 +1742,8 @@ void MainWindow::openFile(const OpenAsParam &params)
     // Initialize palette widgets
     this->palHits = new D1PalHits(this->gfx, this->tileset);
     this->palWidget->initialize(this->pal, this->celView, this->levelCelView, this->gfxsetView, this->palHits);
-    this->trnUniqueWidget->initialize(this->trnUnique, this->celView, this->levelCelView, this->gfxsetView, this->palHits);
-    this->trnBaseWidget->initialize(this->trnBase, this->celView, this->levelCelView, this->gfxsetView, this->palHits);
+    this->trnUniqueWidget->initialize(this->trnUnique, this->trnBase, this->celView, this->levelCelView, this->gfxsetView, this->palHits);
+    this->trnBaseWidget->initialize(this->trnBase, nullptr, this->celView, this->levelCelView, this->gfxsetView, this->palHits);
 
     // setup default options in the palette widgets
     // this->palWidget->updatePathComboBoxOptions(this->pals.keys(), this->pal->getFilePath());

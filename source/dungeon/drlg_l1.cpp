@@ -1480,7 +1480,7 @@ if (bv == 3) {
 		L1HorizWall(x, y, i);
 		return true;
 } else {
-LogErrorF("L1AddVWall skips at %d:%d (len %d tile %d reason %d)", x, y, i, bv, reason);
+LogErrorF("L1AddHWall skips at %d:%d (len %d tile %d reason %d)", x, y, i, bv, reason);
 	}
 	return false;
 }
@@ -2898,9 +2898,9 @@ static void L1_dumpDun()
 {
     char tempstr[128];
     tempstr[DMAXY] = '\0';
-    for (int x = 0; x < DMAXX; x++) {
-        for (int y = 0; y < DMAXY; y++) {
-            tempstr[y] = dungeon[x][y] != 0 ? 'x' : ' ';
+    for (int y = 0; y < DMAXY; y++) {
+        for (int x = 0; x < DMAXX; x++) {
+            tempstr[x] = dungeon[x][y] != 0 ? 'x' : ' ';
         }
         LogErrorF("%2d:%s", x, tempstr);
     }
@@ -2909,16 +2909,16 @@ static void L1_dumpDunF()
 {
     char tempstr[3 * DMAXY + 1];
     tempstr[3 * DMAXY] = '\0';
-    for (int x = 0; x < DMAXX; x++) {
-        for (int y = 0; y < DMAXY; y++) {
+    for (int y = 0; y < DMAXY; y++) {
+        for (int x = 0; x < DMAXX; x++) {
             if (dungeon[x][y] == BASE_MEGATILE_L1) {
-                tempstr[3 * y + 0] = ' ';
-                tempstr[3 * y + 1] = ' ';
-                tempstr[3 * y + 2] = ' ';
+                tempstr[3 * x + 0] = ' ';
+                tempstr[3 * x + 1] = ' ';
+                tempstr[3 * x + 2] = ' ';
             } else {
-                tempstr[3 * y + 0] = ' ';
-                tempstr[3 * y + 1] = dungeon[x][y] >= 10 ? '1' + (dungeon[x][y] / 10 - 1) : ' ';
-                tempstr[3 * y + 2] = dungeon[x][y] % 10 ? '1' +  (dungeon[x][y] % 10 - 1) : '0';
+                tempstr[3 * x + 0] = ' ';
+                tempstr[3 * x + 1] = dungeon[x][y] >= 10 ? '1' + (dungeon[x][y] / 10 - 1) : ' ';
+                tempstr[3 * x + 2] = dungeon[x][y] % 10 ? '1' +  (dungeon[x][y] % 10 - 1) : '0';
             }
         }
         LogErrorF("%2d:%s", x, tempstr);

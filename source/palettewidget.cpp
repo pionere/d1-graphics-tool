@@ -329,6 +329,7 @@ void PaletteWidget::initialize(D1Pal *p, CelView *cv, LevelCelView *lcv, GfxsetV
     this->isTrn = false;
     this->pal = p;
     this->trn = nullptr;
+    this->baseTrn = nullptr;
     this->celView = cv;
     this->levelCelView = lcv;
     this->gfxsetView = gsv;
@@ -337,11 +338,12 @@ void PaletteWidget::initialize(D1Pal *p, CelView *cv, LevelCelView *lcv, GfxsetV
     this->initializeUi();
 }
 
-void PaletteWidget::initialize(D1Trn *t, CelView *cv, LevelCelView *lcv, GfxsetView *gsv, D1PalHits *ph)
+void PaletteWidget::initialize(D1Trn *t, D1Trn *bt, CelView *cv, LevelCelView *lcv, GfxsetView *gsv, D1PalHits *ph)
 {
     this->isTrn = true;
     this->pal = nullptr;
     this->trn = t;
+    this->baseTrn = bt;
     this->celView = cv;
     this->levelCelView = lcv;
     this->gfxsetView = gsv;
@@ -659,7 +661,18 @@ void PaletteWidget::displayColors()
                 }
                 break;
             }
-            indexHits = this->palHits->getIndexHits(i, itemIndex);
+            if (this->baseTrn == nullptr) {
+                // palette or base translation
+                indexHits = this->palHits->getIndexHits(i, itemIndex);
+            } else {
+                // unique translation
+                indexHits = 0;
+                for (int n = 0; n < D1PAL_COLORS; n++) {
+                    if (this->baseTrn->getTranslation(n) == i) {
+                        indexHits += this->palHits->getIndexHits(n, itemIndex);
+                    }
+                }
+            }
         }
 
         bool displayColor = indexHits > 0;

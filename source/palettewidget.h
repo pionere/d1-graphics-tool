@@ -112,7 +112,7 @@ public:
     bool isTrnWidget();
 
     void initialize(D1Pal *p, CelView *cv, LevelCelView *lcv, GfxsetView *gsv, D1PalHits *ph);
-    void initialize(D1Trn *t, CelView *cv, LevelCelView *lcv, GfxsetView *gsv, D1PalHits *ph);
+    void initialize(D1Trn *t, D1Trn *bt, CelView *cv, LevelCelView *lcv, GfxsetView *gsv, D1PalHits *ph);
 
     void initializeUi();
     // void initializePathComboBox();
@@ -206,6 +206,7 @@ private:
 
     D1Pal *pal;
     D1Trn *trn;
+    D1Trn *baseTrn;
 
     D1PalHits *palHits;
 };
