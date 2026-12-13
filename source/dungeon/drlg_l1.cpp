@@ -1444,19 +1444,27 @@ static bool L1AddHWall(int x, int y)
 {
 	int i;
 	BYTE bv;
-
+int reason = 0;
 	i = x;
 	while (true) {
 		i++;
 		bv = dungeon[i][y];
-		if (bv != 13)
-			break;
-		if (dungeon[i][y - 1] != 13)
-			break;
-		if (dungeon[i][y + 1] != 13)
-			break;
-		if (drlgFlags[i][y] != 0)
-			break;
+        if (bv != 13) {
+reason = 1;
+            break;
+        }
+		if (dungeon[i][y - 1] != 13) {
+reason = 2;
+            break;
+        }
+		if (dungeon[i][y + 1] != 13) {
+reason = 3;
+            break;
+        }
+		if (drlgFlags[i][y] != 0) {
+reason = 4;
+            break;
+        }
 	}
 
 	i -= x;
@@ -1471,6 +1479,8 @@ if (bv == 3) {
 }
 		L1HorizWall(x, y, i);
 		return true;
+} else {
+LogErrorF("L1AddVWall skips at %d:%d (len %d tile %d reason %d)", x, y, j, bv, reason);
 	}
 	return false;
 }
@@ -1536,19 +1546,27 @@ static void L1AddVWall(int x, int y)
 {
 	int j;
 	BYTE bv;
-
+int reason = 0;
 	j = y;
 	while (true) {
 		j++;
 		bv = dungeon[x][j];
-		if (bv != 13)
-			break;
-		if (dungeon[x - 1][j] != 13)
-			break;
-		if (dungeon[x + 1][j] != 13)
-			break;
-		if (drlgFlags[x][j] != 0)
-			break;
+        if (bv != 13) {
+reason = 1;
+            break;
+        }
+		if (dungeon[x - 1][j] != 13) {
+reason = 2;
+            break;
+        }
+		if (dungeon[x + 1][j] != 13) {
+reason = 3;
+            break;
+        }
+		if (drlgFlags[x][j] != 0) {
+reason = 4;
+            break;
+        }
 	}
 
 	j -= y;
@@ -1569,7 +1587,9 @@ if (bv == 7) {
 }
 		L1VertWall(x, y, j);
 		return; // true;
-	}
+} else {
+LogErrorF("L1AddVWall skips at %d:%d (len %d tile %d reason %d)", x, y, j, bv, reason);
+    }
 	//return false;
 }
 
@@ -3255,7 +3275,7 @@ LogErrorF("Warps");
 		}
 	} else
 #endif
-	{
+	if (false) {
 		// assert(currLvl._dType == DTYPE_CATHEDRAL);
 LogErrorF("themerooms");
 		DRLG_L1PlaceThemeRooms();
