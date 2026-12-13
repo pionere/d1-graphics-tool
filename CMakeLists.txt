@@ -55,6 +55,7 @@ set(PROJECT_SOURCES
         source/checkgfxsetstaskdialog.cpp
         source/checkgfxsetstaskdialog.h
         source/checkgfxsetstaskdialog.ui
+        source/cli/cli.cpp
         source/cppdataeditdialog.cpp
         source/cppdataeditdialog.h
         source/cppdataeditdialog.ui
