@@ -153,6 +153,10 @@ int D1Cl2Frame::load(D1GfxFrame &frame, const QByteArray rawData, const OpenAsPa
             // RLE encoded palette index
             // Go to the palette index offset
             o++;
+            if ((o + (0xBF - readByte)) >= rawData.size()) {
+                pixelLine.push_back(D1GfxPixel::transparentPixel()); // ensure pixelLine is not empty to report error at the end
+                break;
+            }
 
             for (int i = 0; i < (0xBF - readByte); i++) {
                 // Add opaque pixel
@@ -165,6 +169,11 @@ int D1Cl2Frame::load(D1GfxFrame &frame, const QByteArray rawData, const OpenAsPa
             }
         } else /*if (readByte >= 0xBF && readByte <= 0xFF)*/ {
             // Palette indices
+            if ((o + (256 - readByte)) >= rawData.size()) {
+                pixelLine.push_back(D1GfxPixel::transparentPixel()); // ensure pixelLine is not empty to report error at the end
+                break;
+            }
+
             for (int i = 0; i < (256 - readByte); i++) {
                 // Go to the next palette index offset
                 o++;
