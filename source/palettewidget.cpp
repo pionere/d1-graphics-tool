@@ -725,27 +725,37 @@ void PaletteWidget::displayColors()
             this->scene.addRect(coordinates, noPen, brush);
         }
     }
+    // display selection
+    int firstColorIndex = this->selectedFirstColorIndex;
+    if (firstColorIndex != COLORIDX_TRANSPARENT) {
+        QColor borderColor = QColor(Config::getPaletteSelectionBorderColor());
+        QPen pen(borderColor);
+        pen.setWidth(PALETTE_SELECTION_WIDTH);
 
-    this->displaySelection();
+        int lastColorIndex = this->selectedLastColorIndex;
+        int firstShadowColorIndex = firstColorIndex;
+        int firstShadowColorLength = this->pickingTranslationColor;
+        int lastShadowColorIndex;
+        if (lastColorIndex < firstColorIndex) {
+            lastShadowColorIndex = firstShadowColorIndex;
+            firstShadowColorIndex = firstShadowColorIndex - (firstShadowColorLength - 1);
+            
+            std::swap(firstColorIndex, lastColorIndex);
+        } else {
+            lastShadowColorIndex = firstShadowColorIndex + (firstShadowColorLength - 1);
+        }
+        this->displaySelection(firstColorIndex, lastColorIndex, pen);
+        if (firstShadowColorIndex != lastShadowColorIndex) {
+            pen.setStyle(Qt::DotLine);
+            this->displaySelection(firstShadowColorIndex, lastShadowColorIndex, pen);
+        }
+    }
+
     this->refreshInformationLabel();
 }
 
-void PaletteWidget::displaySelection()
+void PaletteWidget::displaySelection(int firstColorIndex, int lastColorIndex, const QPen &pen)
 {
-    int firstColorIndex = this->selectedFirstColorIndex;
-    int lastColorIndex = this->selectedLastColorIndex;
-    if (firstColorIndex > lastColorIndex) {
-        std::swap(firstColorIndex, lastColorIndex);
-    }
-    if (firstColorIndex == COLORIDX_TRANSPARENT) {
-        return;
-    }
-    QColor borderColor = QColor(Config::getPaletteSelectionBorderColor());
-    QPen pen(borderColor);
-    // pen.setStyle(Qt::SolidLine);
-    // pen.setJoinStyle(Qt::MiterJoin);
-    pen.setWidth(PALETTE_SELECTION_WIDTH);
-
     for (int i = firstColorIndex; i <= lastColorIndex; i++) {
         QRectF coordinates = PaletteScene::getColorCoordinates(i);
         int a = PALETTE_SELECTION_WIDTH / 2;
@@ -806,12 +816,12 @@ void PaletteWidget::refreshInformationLabel()
     this->ui->informationLabel->setText(infoTexts.join(", "));
 }
 
-void PaletteWidget::startTrnColorPicking(bool single)
+void PaletteWidget::startTrnColorPicking(int length)
 {
     // stop previous picking
     this->initStopColorPicking();
 
-    this->pickingTranslationColor = single ? 1 : 2;
+    this->pickingTranslationColor = length;
     this->displayColors();
 
     this->ui->graphicsView->setFocus();
@@ -1138,7 +1148,7 @@ void PaletteWidget::on_colorLineEdit_escPressed()
 void PaletteWidget::on_colorPickPushButton_clicked()
 {
     if (this->type != PWIDGET_TYPE::PWIDGET_PAL) {
-        emit this->colorPicking_started(this->selectedFirstColorIndex == this->selectedLastColorIndex);
+        emit this->colorPicking_started(this->selectedLastColorIndex - this->selectedFirstColorIndex + 1);
     } else {
         this->initStopColorPicking();
 
