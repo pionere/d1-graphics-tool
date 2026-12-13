@@ -41,6 +41,7 @@
 - background (+ transparent color) of the main view is configurable
 - Command line conversions (`D1GraphicsTool convert`) between sprites (CEL/CL2) and images, and from a sheet of tiles to a deduplicated tileset
 - macOS builds (DMG, for both Apple Silicon and Intel Macs)
+- Hovering a palette or translation shows the index of the color under the mouse and the length of the current selection
 
 ### Fixed
 - Saving level CEL files with complex transparent frames could corrupt the file

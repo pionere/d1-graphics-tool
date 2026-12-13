@@ -97,9 +97,7 @@ void PalScene::mouseEvent(QGraphicsSceneMouseEvent *event, int flags)
         return;
     }
 
-    QPointF pos = event->scenePos();
-
-    int colorIndex = PaletteScene::getColorIndexFromCoordinates(pos);
+    int colorIndex = PaletteScene::getColorIndexFromCoordinates(event);
 
     // emit this->colorIndexClicked(colorIndex);
     if (flags & DOUBLE_CLICK) {
@@ -120,9 +118,7 @@ void PalScene::mousePressEvent(QGraphicsSceneMouseEvent *event)
 
 void PalScene::mouseHoverEvent(QGraphicsSceneMouseEvent *event)
 {
-    QPointF pos = event->scenePos();
-
-    int colorIndex = PaletteScene::getColorIndexFromCoordinates(pos);
+    int colorIndex = PaletteScene::getColorIndexFromCoordinates(event);
 
     // emit this->colorIndexHovered(colorIndex);
     QString tooltip;
