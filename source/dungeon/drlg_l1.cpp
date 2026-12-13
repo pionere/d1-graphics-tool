@@ -1410,6 +1410,11 @@ static void L1HorizWall(int i, int j, int dx)
 	for (xx = 1; xx < dx; xx++) {
 		dungeon[i + xx][j] = dt;
 	}
+    // fix the last tile
+    if (dungeon[i + dx][j] == 7)
+        dungeon[i + dx][j] = 2;
+    if (dungeon[i + dx][j] == 16)
+        dungeon[i + dx][j] = 3;
 	// add 'door'
 	if (dt != 12) {
 		xx = RandRange(1, dx - 1);
@@ -1425,8 +1430,9 @@ static constexpr uint32_t GOOD_HWALL_ENDS =
 	| (1 << 4)
 	| (1 << 5)
 	| (1 << 6)
-	//| (1 << 7) -- does not fit the internal pn (2/12/36)
-	//| (1 << 16) -- does not fit the internal pn (2/12/36)
+	| (1 << 7) // -- does not fit the internal pn (2/12/36)
+	| (1 << 14)
+	| (1 << 16) // -- does not fit the internal pn (2/12/36)
 	| (1 << 17)
 //	| (1 << 18) -- standard tile, do not criss-cross the whole map
 	//| (1 << 19) -- should not happen
@@ -1499,6 +1505,9 @@ static void L1VertWall(int i, int j, int dy)
 	for (yy = 1; yy < dy; yy++) {
 		dungeon[i][j + yy] = dt;
 	}
+    // fix the last tile
+    if (dungeon[i][j + dy] == 17)
+        dungeon[i][j + dy] = 3;
 	// add 'door'
 	if (dt != 11) {
 		yy = RandRange(1, dy - 1);
@@ -1516,7 +1525,7 @@ static constexpr uint32_t GOOD_VWALL_ENDS =
 	| (1 << 6)
 	| (1 << 7)
 	| (1 << 16)
-	//| (1 << 17) -- does not fit the internal pn (1/11/35)
+	| (1 << 17) // -- does not fit the internal pn (1/11/35)
 	//| (1 << 18) -- should not happen
 //	| (1 << 19) -- standard tile, do not criss-cross the whole map
 	//| (1 << 20) -- should not happen
@@ -1552,9 +1561,9 @@ if (bv == 24) {
 if (bv == 3) {
     LogErrorF("L1AddVWall ended in 3 at %d:%d", x, y);
 }
-if (bv == 4) {
-    LogErrorF("L1AddVWall ended in 4 at %d:%d", x, y);
-}
+//if (bv == 4) {
+//    LogErrorF("L1AddVWall ended in 4 at %d:%d", x, y);
+//}
 if (bv == 7) {
     LogErrorF("L1AddVWall ended in 7 at %d:%d", x, y);
 }
