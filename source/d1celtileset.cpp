@@ -179,7 +179,7 @@ bool D1CelTileset::writeFileData(D1Gfx &gfx, QFile &outFile, const SaveAsParam &
 
     // estimate data size
     int maxSize = headerSize;
-    maxSize += MICRO_WIDTH * MICRO_HEIGHT * numFrames;
+    maxSize += 4 * MICRO_WIDTH * MICRO_HEIGHT * numFrames;
 
     QByteArray fileData;
     fileData.append(maxSize, 0);
