@@ -6,6 +6,7 @@
 [![Windows-x64](https://github.com/pionere/d1-graphics-tool/actions/workflows/windows.yml/badge.svg)](https://github.com/pionere/d1-graphics-tool/actions/workflows/windows.yml)
 [![Windows-x86](https://github.com/pionere/d1-graphics-tool/actions/workflows/windows-32.yml/badge.svg)](https://github.com/pionere/d1-graphics-tool/actions/workflows/windows-32.yml)
 [![Linux](https://github.com/pionere/d1-graphics-tool/actions/workflows/linux.yml/badge.svg)](https://github.com/pionere/d1-graphics-tool/actions/workflows/linux.yml)
+[![macOS](https://github.com/pionere/d1-graphics-tool/actions/workflows/macos.yml/badge.svg)](https://github.com/pionere/d1-graphics-tool/actions/workflows/macos.yml)
 -->
 
 Diablo 1 Graphics Tool can display and edit non-standard assets of Diablo 1 (CEL/CL2/SMK graphics files, DUN/RDUN dungeon files and PAL/TRN/TIL/MIN/SOL/AMP/TMI metadata).
