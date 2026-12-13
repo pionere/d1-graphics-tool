@@ -16,6 +16,8 @@ jobs:
     - name: Checkout
       uses: actions/checkout@v7
 
+    # Qt 6.2 menus stay on the screen the window was first shown on
+    # (QTBUG-97533), so use a newer release.
     - name: Install Qt
       uses: jurplel/install-qt-action@v4
       with:

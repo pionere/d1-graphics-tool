@@ -41,10 +41,11 @@
 - background (+ transparent color) of the main view is configurable
 - Command line conversions (`D1GraphicsTool convert`) between sprites (CEL/CL2) and images, and from a sheet of tiles to a deduplicated tileset
 - Display color index when hovering palettes and translations
-- Shadow selection matching the translated colors when picking a translation
+- Selection preview when picking translation colors
 
 ### Fixed
 - Saving level CEL files with complex transparent frames could corrupt the file
+- Windows: Menus opening on the wrong monitor
 
 ## 1.1.0 - 2024-12-14
 ### Fixed
