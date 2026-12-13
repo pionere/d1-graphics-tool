@@ -3,6 +3,7 @@
 #include <QDirIterator>
 #include <QGraphicsScene>
 #include <QMouseEvent>
+#include <QPen>
 #include <QPointer>
 #include <QStyle>
 #include <QUndoCommand>
@@ -132,7 +133,7 @@ public:
     void finishColorSelection();
     void hoverColor(int colorIndex);
 
-    void startTrnColorPicking(bool single);
+    void startTrnColorPicking(int length);
     void stopTrnColorPicking();
 
     void updatePathComboBoxOptions(const QList<QString> &options, const QString &selectedOption);
@@ -151,7 +152,7 @@ signals:
     void colorsSelected(const std::vector<quint8> &indices);
     void colorsPicked(const std::vector<quint8> &indices);
 
-    void colorPicking_started(bool single);
+    void colorPicking_started(int length);
     void colorPicking_stopped();
 
     void refreshed();
@@ -159,7 +160,7 @@ signals:
 private:
     // Display functions
     void displayColors();
-    void displaySelection();
+    void displaySelection(int firstColorIndex, int lastColorIndex, const QPen &pen);
     void refreshInformationLabel();
 
     void initStopColorPicking();
