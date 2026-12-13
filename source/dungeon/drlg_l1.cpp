@@ -1480,7 +1480,7 @@ if (bv == 3) {
 		L1HorizWall(x, y, i);
 		return true;
 } else {
-LogErrorF("L1AddVWall skips at %d:%d (len %d tile %d reason %d)", x, y, j, bv, reason);
+LogErrorF("L1AddVWall skips at %d:%d (len %d tile %d reason %d)", x, y, i, bv, reason);
 	}
 	return false;
 }
