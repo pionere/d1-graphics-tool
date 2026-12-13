@@ -250,9 +250,13 @@ bool PaletteScene::event(QEvent *event)
 {
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
     if (event->type() == QEvent::GraphicsSceneLeave) {
+#else
+    // Qt 5 forwards the viewport's Leave event to the scene as is
+    if (event->type() == QEvent::Leave) {
+#endif
         this->view->hoverColor(-1);
     }
-#endif
+
     return QGraphicsScene::event(event);
 }
 
