@@ -207,6 +207,7 @@ private:
     D1Pal *pal;
     D1Trn *trn;
     D1Trn *baseTrn;
+    D1Trn *uniqueTrn;
 
     D1PalHits *palHits;
 };
