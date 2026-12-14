@@ -2902,7 +2902,7 @@ static void L1_dumpDun()
         for (int x = 0; x < DMAXX; x++) {
             tempstr[x] = dungeon[x][y] != 0 ? 'x' : ' ';
         }
-        LogErrorF("%2d:%s", x, tempstr);
+        LogErrorF("%2d:%s", y, tempstr);
     }
 }
 static void L1_dumpDunF()
@@ -2921,7 +2921,7 @@ static void L1_dumpDunF()
                 tempstr[3 * x + 2] = dungeon[x][y] % 10 ? '1' +  (dungeon[x][y] % 10 - 1) : '0';
             }
         }
-        LogErrorF("%2d:%s", x, tempstr);
+        LogErrorF("%2d:%s", y, tempstr);
     }
 }
 

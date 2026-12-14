@@ -111,7 +111,7 @@ public:
     void setTrn(D1Trn *t);
     bool isTrnWidget();
 
-    void initialize(D1Pal *p, CelView *cv, LevelCelView *lcv, GfxsetView *gsv, D1PalHits *ph);
+    void initialize(D1Pal *p, D1Trn *bt, D1Trn *ut, CelView *cv, LevelCelView *lcv, GfxsetView *gsv, D1PalHits *ph);
     void initialize(D1Trn *t, D1Trn *bt, CelView *cv, LevelCelView *lcv, GfxsetView *gsv, D1PalHits *ph);
 
     void initializeUi();

@@ -1741,7 +1741,7 @@ void MainWindow::openFile(const OpenAsParam &params)
     if (fileType != FILE_CONTENT::CPP) {
     // Initialize palette widgets
     this->palHits = new D1PalHits(this->gfx, this->tileset);
-    this->palWidget->initialize(this->pal, this->celView, this->levelCelView, this->gfxsetView, this->palHits);
+    this->palWidget->initialize(this->pal, this->trnBase, this->trnUnique, this->celView, this->levelCelView, this->gfxsetView, this->palHits);
     this->trnUniqueWidget->initialize(this->trnUnique, this->trnBase, this->celView, this->levelCelView, this->gfxsetView, this->palHits);
     this->trnBaseWidget->initialize(this->trnBase, nullptr, this->celView, this->levelCelView, this->gfxsetView, this->palHits);
 

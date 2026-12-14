@@ -324,12 +324,13 @@ bool PaletteWidget::isTrnWidget()
     return this->isTrn;
 }
 
-void PaletteWidget::initialize(D1Pal *p, CelView *cv, LevelCelView *lcv, GfxsetView *gsv, D1PalHits *ph)
+void PaletteWidget::initialize(D1Pal *p, D1Trn *bt, D1Trn *ut, CelView *cv, LevelCelView *lcv, GfxsetView *gsv, D1PalHits *ph)
 {
     this->isTrn = false;
     this->pal = p;
     this->trn = nullptr;
-    this->baseTrn = nullptr;
+    this->baseTrn = bt;
+    this->uniqueTrn = ut;
     this->celView = cv;
     this->levelCelView = lcv;
     this->gfxsetView = gsv;
@@ -344,6 +345,7 @@ void PaletteWidget::initialize(D1Trn *t, D1Trn *bt, CelView *cv, LevelCelView *l
     this->pal = nullptr;
     this->trn = t;
     this->baseTrn = bt;
+    this->uniqueTrn = t;
     this->celView = cv;
     this->levelCelView = lcv;
     this->gfxsetView = gsv;
@@ -624,6 +626,15 @@ void PaletteWidget::initStopColorPicking()
     emit this->colorPicking_stopped(); // cancel color picking
 }
 
+static bool isIndentityTrn(D1Trn *trn)
+{
+    for (int i = 0; i < D1PAL_COLORS; i++) {
+        if (trn->getTranslation(i) != i)
+            return false;
+    }
+    return true;
+}
+
 void PaletteWidget::displayColors()
 {
     // Removing existing items
@@ -632,6 +643,15 @@ void PaletteWidget::displayColors()
     // Displaying palette colors
     D1Pal *colorPal = this->isTrn ? this->trn->getResultingPalette() : this->pal;
     const QPen noPen(Qt::NoPen);
+    // find the effective translations
+    D1Trn *bt = this->baseTrn;
+    D1Trn *ut = this->uniqueTrn;
+    bt = (this->trn == bt || isIndentityTrn(bt)) ? nullptr : bt;
+    ut = (this->trn == bt || this->trn == ut || isIndentityTrn(ut)) ? nullptr : ut;
+    if (bt == nullptr) {
+        bt = ut;
+        ut = nullptr;
+    }
     for (int i = 0; i < D1PAL_COLORS; i++) {
         QColor color = colorPal->getColor(i);
 
@@ -661,17 +681,26 @@ void PaletteWidget::displayColors()
                 }
                 break;
             }
-            if (this->baseTrn == nullptr) {
-                // palette or base translation
-                indexHits = this->palHits->getIndexHits(i, itemIndex);
-            } else {
-                // unique translation
+            if (ut != nullptr) {
+                // both translations are in effect
+                // assert(bt != nullptr);
                 indexHits = 0;
                 for (int n = 0; n < D1PAL_COLORS; n++) {
-                    if (this->baseTrn->getTranslation(n) == i) {
+                    if (ut->getTranslation(bt->getTranslation(n)) == i) {
                         indexHits += this->palHits->getIndexHits(n, itemIndex);
                     }
                 }
+            } else if (bt != nullptr) {
+                // single translation is in effect
+                indexHits = 0;
+                for (int n = 0; n < D1PAL_COLORS; n++) {
+                    if (bt->getTranslation(n) == i) {
+                        indexHits += this->palHits->getIndexHits(n, itemIndex);
+                    }
+                }
+            } else {
+                // no translation is in effect
+                indexHits = this->palHits->getIndexHits(i, itemIndex);
             }
         }
 
