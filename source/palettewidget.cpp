@@ -15,6 +15,8 @@
 #include "pushbuttonwidget.h"
 #include "ui_palettewidget.h"
 
+#include "dungeon/all.h"
+
 #define COLORIDX_TRANSPARENT -1
 
 enum class COLORFILTER_TYPE {
@@ -301,34 +303,39 @@ PaletteWidget::~PaletteWidget()
     delete ui;
 }
 
-void PaletteWidget::setPal(D1Pal *p)
+void PaletteWidget::updateTrns(D1Pal *p, D1Trn *bt, D1Trn *ut)
 {
+    bool change = false;
+    if (type == PWIDGET_TYPE::PWIDGET_PAL) {
+        change = this->pal != p;
+    }
+    if (type == PWIDGET_TYPE::PWIDGET_BASE_TRN) {
+        change = this->trn != bt;
+    }
+    if (type == PWIDGET_TYPE::PWIDGET_UNIQUE_TRN) {
+        change = this->trn != ut;
+    }
     this->pal = p;
+    this->trn = type == PWIDGET_TYPE::PWIDGET_PAL ? nullptr : (type == PWIDGET_TYPE::PWIDGET_BASE_TRN ? bt : ut);
+    this->baseTrn = bt;
+    this->uniqueTrn = ut;
 
     // this->refreshPathComboBox();
 
-    this->modify();
-}
-
-void PaletteWidget::setTrn(D1Trn *t)
-{
-    this->trn = t;
-
-    // this->refreshPathComboBox();
-
-    this->modify();
+    if (change)
+        this->modify();
 }
 
 bool PaletteWidget::isTrnWidget()
 {
-    return this->isTrn;
+    return type != PWIDGET_TYPE::PWIDGET_PAL;
 }
 
-void PaletteWidget::initialize(D1Pal *p, D1Trn *bt, D1Trn *ut, CelView *cv, LevelCelView *lcv, GfxsetView *gsv, D1PalHits *ph)
+void PaletteWidget::initialize(PWIDGET_TYPE type, D1Pal *p, D1Trn *bt, D1Trn *ut, CelView *cv, LevelCelView *lcv, GfxsetView *gsv, D1PalHits *ph)
 {
-    this->isTrn = false;
+    this->type = type;
     this->pal = p;
-    this->trn = nullptr;
+    this->trn = type == PWIDGET_TYPE::PWIDGET_PAL ? nullptr : (type == PWIDGET_TYPE::PWIDGET_BASE_TRN ? bt : ut);
     this->baseTrn = bt;
     this->uniqueTrn = ut;
     this->celView = cv;
@@ -339,24 +346,9 @@ void PaletteWidget::initialize(D1Pal *p, D1Trn *bt, D1Trn *ut, CelView *cv, Leve
     this->initializeUi();
 }
 
-void PaletteWidget::initialize(D1Trn *t, D1Trn *bt, CelView *cv, LevelCelView *lcv, GfxsetView *gsv, D1PalHits *ph)
-{
-    this->isTrn = true;
-    this->pal = nullptr;
-    this->trn = t;
-    this->baseTrn = bt;
-    this->uniqueTrn = t;
-    this->celView = cv;
-    this->levelCelView = lcv;
-    this->gfxsetView = gsv;
-    this->palHits = ph;
-
-    this->initializeUi();
-}
-
 void PaletteWidget::initializeUi()
 {
-    bool trnMode = this->isTrn;
+    bool trnMode = type != PWIDGET_TYPE::PWIDGET_PAL;
 
     this->ui->translationIndexSep->setVisible(trnMode);
     this->ui->translationIndexLineEdit->setVisible(trnMode);
@@ -369,7 +361,7 @@ void PaletteWidget::initializeDisplayComboBox()
 {
     ui->displayComboBox->addItem(tr("Show all colors"), QVariant::fromValue(COLORFILTER_TYPE::NONE));
 
-    if (!this->isTrn) {
+    if (this->type == PWIDGET_TYPE::PWIDGET_PAL) {
         ui->displayComboBox->addItem(tr("Show all frames hits"), QVariant::fromValue(COLORFILTER_TYPE::USED));
         if (this->levelCelView != nullptr) {
             ui->displayComboBox->addItem(tr("Show current tile hits"), QVariant::fromValue(COLORFILTER_TYPE::TILE));
@@ -499,7 +491,7 @@ void PaletteWidget::ShowContextMenu(const QPoint &pos)
     actions[cursor].setToolTip(tr("Paste the colors from the clipboard to the palette"));
     actions[cursor].setShortcut(QKeySequence::Paste);
     QObject::connect(&actions[cursor], SIGNAL(triggered()), this, SLOT(on_actionPaste_triggered()));
-    actions[cursor].setEnabled(!this->isTrn && !clipboardToColors().isEmpty());
+    actions[cursor].setEnabled(this->type == PWIDGET_TYPE::PWIDGET_PAL && !clipboardToColors().isEmpty());
     contextMenu.addAction(&actions[cursor]);
 
     contextMenu.exec(mapToGlobal(pos));
@@ -626,7 +618,7 @@ void PaletteWidget::initStopColorPicking()
     emit this->colorPicking_stopped(); // cancel color picking
 }
 
-static bool isIndentityTrn(D1Trn *trn)
+static bool isIdentityTrn(const D1Trn *trn)
 {
     for (int i = 0; i < D1PAL_COLORS; i++) {
         if (trn->getTranslation(i) != i)
@@ -641,17 +633,18 @@ void PaletteWidget::displayColors()
     this->scene.clear();
 
     // Displaying palette colors
-    D1Pal *colorPal = this->isTrn ? this->trn->getResultingPalette() : this->pal;
+    D1Pal *colorPal = this->type != PWIDGET_TYPE::PWIDGET_PAL ? this->trn->getResultingPalette() : this->pal;
     const QPen noPen(Qt::NoPen);
     // find the effective translations
     D1Trn *bt = this->baseTrn;
     D1Trn *ut = this->uniqueTrn;
-    bt = (this->trn == bt || isIndentityTrn(bt)) ? nullptr : bt;
-    ut = (this->trn == bt || this->trn == ut || isIndentityTrn(ut)) ? nullptr : ut;
+    bt = (this->trn == bt || isIdentityTrn(bt)) ? nullptr : bt;
+    ut = (this->trn == bt || this->trn == ut || isIdentityTrn(ut)) ? nullptr : ut;
     if (bt == nullptr) {
         bt = ut;
         ut = nullptr;
     }
+LogErrorF("displayColors bt: %d ut: %d", bt != nullptr, ut != nullptr);
     for (int i = 0; i < D1PAL_COLORS; i++) {
         QColor color = colorPal->getColor(i);
 
@@ -707,7 +700,7 @@ void PaletteWidget::displayColors()
         bool displayColor = indexHits > 0;
 
         // Check translation display filter
-        if (this->isTrn && ui->displayComboBox->currentData().value<COLORFILTER_TYPE>() == COLORFILTER_TYPE::TRANSLATED // "Show the altered colors"
+        if (this->type != PWIDGET_TYPE::PWIDGET_PAL && ui->displayComboBox->currentData().value<COLORFILTER_TYPE>() == COLORFILTER_TYPE::TRANSLATED // "Show the altered colors"
             && this->trn->getTranslation(i) == i)
             displayColor = false;
 
@@ -839,12 +832,12 @@ void PaletteWidget::refreshColorLineEdit()
         if (firstColorIndex != lastColorIndex) {
             text = "*";
         } else {
-            D1Pal *colorPal = this->isTrn ? this->trn->getResultingPalette() : this->pal;
+            D1Pal *colorPal = this->type != PWIDGET_TYPE::PWIDGET_PAL ? this->trn->getResultingPalette() : this->pal;
             text = colorPal->getColor(firstColorIndex).name();
         }
     }
     this->ui->colorLineEdit->setText(text);
-    this->ui->colorLineEdit->setReadOnly(this->isTrn || !active);
+    this->ui->colorLineEdit->setReadOnly(this->type != PWIDGET_TYPE::PWIDGET_PAL || !active);
     this->ui->colorPickPushButton->setEnabled(active);
     this->ui->colorClearPushButton->setEnabled(active);
 }
@@ -876,7 +869,7 @@ void PaletteWidget::refreshTranslationIndexLineEdit()
     int firstColorIndex = this->selectedFirstColorIndex;
     int lastColorIndex = this->selectedLastColorIndex;
     bool active = firstColorIndex != COLORIDX_TRANSPARENT;
-    if (active && this->isTrn) {
+    if (active && this->type != PWIDGET_TYPE::PWIDGET_PAL) {
         // If second selected color has an index less than the first one swap them
         if (firstColorIndex > lastColorIndex) {
             std::swap(firstColorIndex, lastColorIndex);
@@ -927,7 +920,7 @@ void PaletteWidget::updateFields()
 
 void PaletteWidget::refresh()
 {
-    if (this->isTrn)
+    if (this->type != PWIDGET_TYPE::PWIDGET_PAL)
         this->trn->refreshResultingPalette();
 
     this->updateFields();
@@ -984,7 +977,7 @@ void PaletteWidget::on_actionCopy_triggered()
 {
     D1Pal *palette = this->pal;
 
-    if (this->isTrn) {
+    if (this->type != PWIDGET_TYPE::PWIDGET_PAL) {
         palette = this->trn->getResultingPalette();
     }
     colorsToClipboard(this->selectedFirstColorIndex, this->selectedLastColorIndex, palette);
@@ -992,7 +985,7 @@ void PaletteWidget::on_actionCopy_triggered()
 
 void PaletteWidget::on_actionPaste_triggered()
 {
-    // assert(!this->isTrn);
+    // assert(this->type == PWIDGET_TYPE::PWIDGET_PAL);
     // collect the colors
     QList<QPair<int, QColor>> colors = clipboardToColors();
     if (colors.isEmpty()) {
@@ -1054,7 +1047,7 @@ void PaletteWidget::on_displayComboBox_activated(int index)
 {
     this->initStopColorPicking();
 
-    if (!this->isTrn) {
+    if (this->type == PWIDGET_TYPE::PWIDGET_PAL) {
         D1PALHITS_MODE mode = D1PALHITS_MODE::ALL_COLORS;
         switch (this->ui->displayComboBox->itemData(index).value<COLORFILTER_TYPE>()) {
         case COLORFILTER_TYPE::NONE:
@@ -1083,7 +1076,7 @@ void PaletteWidget::on_displayComboBox_activated(int index)
 
 void PaletteWidget::on_colorLineEdit_returnPressed()
 {
-    // assert(!this->isTrn);
+    // assert(this->type == PWIDGET_TYPE::PWIDGET_PAL);
     QColor color = QColor(ui->colorLineEdit->text());
 
     if (color.isValid()) {
@@ -1109,7 +1102,7 @@ void PaletteWidget::on_colorLineEdit_escPressed()
 
 void PaletteWidget::on_colorPickPushButton_clicked()
 {
-    if (this->isTrn) {
+    if (this->type != PWIDGET_TYPE::PWIDGET_PAL) {
         emit this->colorPicking_started(this->selectedFirstColorIndex == this->selectedLastColorIndex);
     } else {
         this->initStopColorPicking();
@@ -1137,7 +1130,7 @@ void PaletteWidget::on_colorPickPushButton_clicked()
 void PaletteWidget::on_colorClearPushButton_clicked()
 {
     this->initStopColorPicking();
-    if (this->isTrn) {
+    if (this->type != PWIDGET_TYPE::PWIDGET_PAL) {
         // Build translation clearing command and connect it to the current palette widget
         // to update the PAL/TRN and CEL views when undo/redo is performed
         EditTranslationCommand *command = new EditTranslationCommand(
@@ -1160,7 +1153,7 @@ void PaletteWidget::on_colorClearPushButton_clicked()
 
 void PaletteWidget::on_translationIndexLineEdit_returnPressed()
 {
-    // assert(!this->isTrn);
+    // assert(this->type == PWIDGET_TYPE::PWIDGET_PAL);
 
     std::pair<int, int> targetRange = ui->translationIndexLineEdit->nonNegRange();
     if (targetRange.first > D1PAL_COLORS || targetRange.second > D1PAL_COLORS) {

@@ -196,7 +196,10 @@ void MainWindow::setPal(const QString &path)
     // update the widgets
     // - palWidget
     this->palWidget->updatePathComboBoxOptions(this->pals.keys(), path);
-    this->palWidget->setPal(pal);
+    // update the palette widgets
+    this->palWidget->updateTrns(this->pal, this->trnBase, this->trnUnique);
+    this->trnUniqueWidget->updateTrns(this->pal, this->trnBase, this->trnUnique);
+    this->trnBaseWidget->updateTrns(this->pal, this->trnBase, this->trnUnique);
 }
 
 void MainWindow::setUniqueTrn(const QString &path)
@@ -209,7 +212,10 @@ void MainWindow::setUniqueTrn(const QString &path)
 
     // update trnUniqueWidget
     this->trnUniqueWidget->updatePathComboBoxOptions(this->uniqueTrns.keys(), path);
-    this->trnUniqueWidget->setTrn(this->trnUnique);
+    // update the palette widgets
+    this->palWidget->updateTrns(this->pal, this->trnBase, this->trnUnique);
+    this->trnUniqueWidget->updateTrns(this->pal, this->trnBase, this->trnUnique);
+    this->trnBaseWidget->updateTrns(this->pal, this->trnBase, this->trnUnique);
 }
 
 void MainWindow::setBaseTrn(const QString &path)
@@ -238,7 +244,10 @@ void MainWindow::setBaseTrn(const QString &path)
 
     // update trnBaseWidget
     this->trnBaseWidget->updatePathComboBoxOptions(this->baseTrns.keys(), path);
-    this->trnBaseWidget->setTrn(this->trnBase);
+    // update the palette widgets
+    this->palWidget->updateTrns(this->pal, this->trnBase, this->trnUnique);
+    this->trnUniqueWidget->updateTrns(this->pal, this->trnBase, this->trnUnique);
+    this->trnBaseWidget->updateTrns(this->pal, this->trnBase, this->trnUnique);
 }
 
 void MainWindow::updateDynamicMenus()
@@ -1741,9 +1750,9 @@ void MainWindow::openFile(const OpenAsParam &params)
     if (fileType != FILE_CONTENT::CPP) {
     // Initialize palette widgets
     this->palHits = new D1PalHits(this->gfx, this->tileset);
-    this->palWidget->initialize(this->pal, this->trnBase, this->trnUnique, this->celView, this->levelCelView, this->gfxsetView, this->palHits);
-    this->trnUniqueWidget->initialize(this->trnUnique, this->trnBase, this->celView, this->levelCelView, this->gfxsetView, this->palHits);
-    this->trnBaseWidget->initialize(this->trnBase, nullptr, this->celView, this->levelCelView, this->gfxsetView, this->palHits);
+    this->palWidget->initialize(PWIDGET_TYPE::PWIDGET_PAL, this->pal, this->trnBase, this->trnUnique, this->celView, this->levelCelView, this->gfxsetView, this->palHits);
+    this->trnUniqueWidget->initialize(PWIDGET_TYPE::PWIDGET_UNIQUE_TRN, this->pal, this->trnBase, this->trnUnique, this->celView, this->levelCelView, this->gfxsetView, this->palHits);
+    this->trnBaseWidget->initialize(PWIDGET_TYPE::PWIDGET_BASE_TRN, this->pal, this->trnBase, this->trnUnique, this->celView, this->levelCelView, this->gfxsetView, this->palHits);
 
     // setup default options in the palette widgets
     // this->palWidget->updatePathComboBoxOptions(this->pals.keys(), this->pal->getFilePath());
