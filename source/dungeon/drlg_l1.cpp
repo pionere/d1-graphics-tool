@@ -1434,13 +1434,13 @@ static constexpr uint32_t GOOD_HWALL_ENDS =
 	| (1 << 14)
 	| (1 << 16) // -- does not fit the internal pn (2/12/36)
 	| (1 << 17)
-//	| (1 << 18) -- standard tile, do not criss-cross the whole map
+	| (1 << 18) // -- standard tile, do not criss-cross the whole map
 	//| (1 << 19) -- should not happen
 	//| (1 << 20) -- should not happen
 	| (1 << 21)
 	| (1 << 23);
 	//| (1 << 24); -- should not happen
-static bool L1AddHWall(int x, int y)
+static bool L1AddHWall(int x, int y, BYTE sv)
 {
 	int i;
 	BYTE bv;
@@ -1471,6 +1471,8 @@ reason = 4;
 	if (i != 1
 	// && ((bv >= 3 && bv <= 7) || (bv >= 16 && bv <= 24 && bv != 22)) {
 	 && (bv < 25 && (GOOD_HWALL_ENDS & (1 << bv)))) {
+        if (bv == 18 && sv == 1)
+            return false;
 if (bv == 23) {
     LogErrorF("L1AddHWall ended in 23 at %d:%d", x, y);
 }
@@ -1537,7 +1539,7 @@ static constexpr uint32_t GOOD_VWALL_ENDS =
 	| (1 << 16)
 	| (1 << 17) // -- does not fit the internal pn (1/11/35)
 	//| (1 << 18) -- should not happen
-//	| (1 << 19) -- standard tile, do not criss-cross the whole map
+	| (1 << 19) // -- standard tile, do not criss-cross the whole map
 	//| (1 << 20) -- should not happen
 	| (1 << 21)
 	//| (1 << 23) -- should not happen
@@ -1573,6 +1575,9 @@ reason = 4;
 	if (j != 1
 	// && ((bv >= 3 && bv <= 7) || (bv >= 16 && bv <= 24 && bv != 22))) {
 	 && (bv < 25 && (GOOD_VWALL_ENDS & (1 << bv)))) {
+        if (bv == 19 && sv == 2)
+            return false;
+
 if (bv == 24) {
     LogErrorF("L1AddVWall ended in 24 at %d:%d", x, y);
 }
@@ -1600,24 +1605,26 @@ if (bv == 7) {
 static void L1AddWall()
 {
 	int i, j;
+    BYTE bv;
 
 	for (j = 0; j < DMAXY; j++) {
 		for (i = 0; i < DMAXX; i++) {
 			if (drlgFlags[i][j] != 0)
 				continue;
-			switch (dungeon[i][j]) {
+            bv = dungeon[i][j];
+			switch (bv) {
 			case 3:
-				L1AddHWall(i, j);
+				L1AddHWall(i, j, bv);
 				/* fall-through */
 			case 7:
 			// case 1:
 			case 2:
-				L1AddVWall(i, j);
+				L1AddVWall(i, j, bv);
 				break;
 			//case 2:
 			case 1:
 			case 6:
-				L1AddHWall(i, j);
+				L1AddHWall(i, j, bv);
 				break;
 			}
 		}
