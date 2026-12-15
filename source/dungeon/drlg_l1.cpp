@@ -1544,7 +1544,7 @@ static constexpr uint32_t GOOD_VWALL_ENDS =
 	| (1 << 21)
 	//| (1 << 23) -- should not happen
 	| (1 << 24);
-static void L1AddVWall(int x, int y, BYTE sv))
+static void L1AddVWall(int x, int y, BYTE sv)
 {
 	int j;
 	BYTE bv;
