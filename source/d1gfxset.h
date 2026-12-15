@@ -9,9 +9,6 @@
 #include "remapdialog.h"
 #include "saveasdialog.h"
 
-#include "dungeon/defs.h"
-#include "dungeon/enums.h"
-
 enum class D1GFX_SET_TYPE {
     Missile,
     Monster,
