@@ -312,7 +312,7 @@ int equalGroupSize(D1Gfx &gfx)
 {
     int size = 0;
     for (int i = 0; i < gfx.getGroupCount(); i++) {
-        QPair<quint16, quint16> group = gfx.getGroupFrameIndices(i);
+        std::pair<int, int> group = gfx.getGroupFrameIndices(i);
         int groupSize = group.second - group.first + 1;
         if (i != 0 && groupSize != size) {
             return 0;

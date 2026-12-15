@@ -1474,10 +1474,12 @@ reason = 4;
 		if (bv == 18 && sv == 1)
 			return; // false;
 if (bv == 23) {
-    LogErrorF("L1AddHWall ended in 23 at %d:%d", x, y);
+    //LogErrorF("L1AddHWall ended in 23 at %d:%d", x, y);
+    dProgressWarn() << QString("L1AddHWall ended in 23 at %1:%2").arg(x).arg(y);
 }
 if (bv == 3) {
-    LogErrorF("L1AddHWall ended in 3 at %d:%d", x, y);
+    //LogErrorF("L1AddHWall ended in 3 at %d:%d", x, y);
+    dProgressWarn() << QString("L1AddHWall ended in 3 at %1:%2").arg(x).arg(y);
 }
 		L1HorizWall(x, y, i);
 		return; // true;
@@ -1580,15 +1582,18 @@ reason = 4;
 
 if (bv == 24) {
     LogErrorF("L1AddVWall ended in 24 at %d:%d", x, y);
+    dProgressWarn() << QString("L1AddVWall ended in 24 at %1:%2").arg(x).arg(y);
 }
 if (bv == 3) {
     LogErrorF("L1AddVWall ended in 3 at %d:%d", x, y);
+    dProgressWarn() << QString("L1AddVWall ended in 3 at %1:%2").arg(x).arg(y);
 }
 //if (bv == 4) {
 //    LogErrorF("L1AddVWall ended in 4 at %d:%d", x, y);
 //}
 if (bv == 7) {
     LogErrorF("L1AddVWall ended in 7 at %d:%d", x, y);
+    dProgressWarn() << QString("L1AddVWall ended in 7 at %1:%2").arg(x).arg(y);
 }
 		L1VertWall(x, y, j);
 		return; // true;
@@ -3056,9 +3061,9 @@ static void DRLG_L1()
         counter2++;
         i = 0;
 		do {
-            if (i != 0) {
-                LogErrorF("Wrong size %d vs %d..%d", i, arealimits[areaidx], arealimits[areaidx + 1]);
-            }
+            //if (i != 0) {
+            //   LogErrorF("Wrong size %d vs %d..%d", i, arealimits[areaidx], arealimits[areaidx + 1]);
+            //}
             counter1++;
 			memset(dungeon, 0, sizeof(dungeon));
             nRoomCnt = 0;
@@ -3083,24 +3088,24 @@ static void DRLG_L1()
 			i = DRLG_L1GetArea();
 		} while (i > arealimits[areaidx] || i < arealimits[areaidx + 1]); // || testType < 4);
 #endif
-L1_dumpDun();
-LogErrorF("Making megas");
+//L1_dumpDun();
+//LogErrorF("Making megas");
 		DRLG_L1MakeMegas();
-L1_dumpDunF();
-LogErrorF("Tilefix");
+//L1_dumpDunF();
+//LogErrorF("Tilefix");
 		L1TileFix();
-L1_dumpDunF();
+//L1_dumpDunF();
 		memset(drlgFlags, 0, sizeof(drlgFlags));
-LogErrorF("L1FillChambers");
+//LogErrorF("L1FillChambers");
 		L1FillChambers();
-L1_dumpDunF();
-LogErrorF("L1AddWall");
+//L1_dumpDunF();
+//LogErrorF("L1AddWall");
 		L1AddWall();
-L1_dumpDunF();
-LogErrorF("L1ClearChamberFlags");
+//L1_dumpDunF();
+//LogErrorF("L1ClearChamberFlags");
 		L1ClearChamberFlags();
 // L1_dumpDunF();
-LogErrorF("Warps");
+//LogErrorF("Warps");
 		if (currLvl._dDynLvl) {
 #ifdef HELLFIRE
 			POS32 warpPos = DRLG_PlaceMiniSet(currLvl._dType == DTYPE_CRYPT ? L5DYNENTRY : L1DYNENTRY);
