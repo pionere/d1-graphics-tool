@@ -1440,7 +1440,7 @@ static constexpr uint32_t GOOD_HWALL_ENDS =
 	| (1 << 21)
 	| (1 << 23);
 	//| (1 << 24); -- should not happen
-static bool L1AddHWall(int x, int y, BYTE sv)
+static void L1AddHWall(int x, int y, BYTE sv)
 {
 	int i;
 	BYTE bv;
@@ -1472,7 +1472,7 @@ reason = 4;
 	// && ((bv >= 3 && bv <= 7) || (bv >= 16 && bv <= 24 && bv != 22)) {
 	 && (bv < 25 && (GOOD_HWALL_ENDS & (1 << bv)))) {
 		if (bv == 18 && sv == 1)
-			return false;
+			return; // false;
 if (bv == 23) {
     LogErrorF("L1AddHWall ended in 23 at %d:%d", x, y);
 }
@@ -1480,11 +1480,11 @@ if (bv == 3) {
     LogErrorF("L1AddHWall ended in 3 at %d:%d", x, y);
 }
 		L1HorizWall(x, y, i);
-		return true;
+		return; // true;
 } else {
 // LogErrorF("L1AddHWall skips at %d:%d (len %d tile %d reason %d)", x, y, i, bv, reason);
 	}
-	return false;
+	return; // false;
 }
 
 static void L1VertWall(int i, int j, int dy)
@@ -1576,7 +1576,7 @@ reason = 4;
 	// && ((bv >= 3 && bv <= 7) || (bv >= 16 && bv <= 24 && bv != 22))) {
 	 && (bv < 25 && (GOOD_VWALL_ENDS & (1 << bv)))) {
 		if (bv == 19 && sv == 2)
-			return false;
+			return; // false;
 
 if (bv == 24) {
     LogErrorF("L1AddVWall ended in 24 at %d:%d", x, y);
