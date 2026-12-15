@@ -1471,8 +1471,8 @@ reason = 4;
 	if (i != 1
 	// && ((bv >= 3 && bv <= 7) || (bv >= 16 && bv <= 24 && bv != 22)) {
 	 && (bv < 25 && (GOOD_HWALL_ENDS & (1 << bv)))) {
-        if (bv == 18 && sv == 1)
-            return false;
+		if (bv == 18 && sv == 1)
+			return false;
 if (bv == 23) {
     LogErrorF("L1AddHWall ended in 23 at %d:%d", x, y);
 }
@@ -1544,7 +1544,7 @@ static constexpr uint32_t GOOD_VWALL_ENDS =
 	| (1 << 21)
 	//| (1 << 23) -- should not happen
 	| (1 << 24);
-static void L1AddVWall(int x, int y)
+static void L1AddVWall(int x, int y, BYTE sv))
 {
 	int j;
 	BYTE bv;
@@ -1575,8 +1575,8 @@ reason = 4;
 	if (j != 1
 	// && ((bv >= 3 && bv <= 7) || (bv >= 16 && bv <= 24 && bv != 22))) {
 	 && (bv < 25 && (GOOD_VWALL_ENDS & (1 << bv)))) {
-        if (bv == 19 && sv == 2)
-            return false;
+		if (bv == 19 && sv == 2)
+			return false;
 
 if (bv == 24) {
     LogErrorF("L1AddVWall ended in 24 at %d:%d", x, y);
