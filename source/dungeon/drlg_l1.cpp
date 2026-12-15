@@ -1480,7 +1480,7 @@ if (bv == 3) {
 		L1HorizWall(x, y, i);
 		return true;
 } else {
-LogErrorF("L1AddHWall skips at %d:%d (len %d tile %d reason %d)", x, y, i, bv, reason);
+// LogErrorF("L1AddHWall skips at %d:%d (len %d tile %d reason %d)", x, y, i, bv, reason);
 	}
 	return false;
 }
@@ -1588,7 +1588,7 @@ if (bv == 7) {
 		L1VertWall(x, y, j);
 		return; // true;
 } else {
-LogErrorF("L1AddVWall skips at %d:%d (len %d tile %d reason %d)", x, y, j, bv, reason);
+// LogErrorF("L1AddVWall skips at %d:%d (len %d tile %d reason %d)", x, y, j, bv, reason);
     }
 	//return false;
 }
@@ -1607,8 +1607,7 @@ static void L1AddWall()
 				continue;
 			switch (dungeon[i][j]) {
 			case 3:
-				if (L1AddHWall(i, j))
-					break;
+				L1AddHWall(i, j);
 				/* fall-through */
 			case 7:
 			// case 1:
@@ -2909,6 +2908,12 @@ static void L1_dumpDunF()
 {
     char tempstr[3 * DMAXY + 1];
     tempstr[3 * DMAXY] = '\0';
+    for (int x = 0; x < DMAXX; x++) {
+        tempstr[3 * x + 0] = ' ';
+        tempstr[3 * x + 1] = x >= 10 ? '1' + (x / 10 - 1) : ' ';
+        tempstr[3 * x + 2] = x % 10 ? '1' + (x % 10 - 1) : '0';
+    }
+    LogErrorF("  :%s", tempstr);
     for (int y = 0; y < DMAXY; y++) {
         for (int x = 0; x < DMAXX; x++) {
             if (dungeon[x][y] == BASE_MEGATILE_L1) {

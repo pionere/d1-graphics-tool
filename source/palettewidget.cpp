@@ -322,7 +322,7 @@ void PaletteWidget::updateTrns(D1Pal *p, D1Trn *bt, D1Trn *ut)
 
     // this->refreshPathComboBox();
 
-    if (change)
+    //if (change)
         this->modify();
 }
 
