@@ -300,9 +300,13 @@ const DunMonsterStruct DunMonstConvTbl[128] = {
 /*UMT_LAZARUS*/  { "Arch-Bishop Lazarus" },
 /*UMT_RED_VEX*/  { "Red Vex" },
 /*UMT_BLACKJADE*/{ "Black Jade" },
-/*UMT_SNOTSPIL*/ { "Snotspill" }, // Banner2.dun
+/*UMT_SNOTSPIL*/ { "Snotspill" }, // { "Snotspill" }, // Banner2.dun
 /*UMT_WARLORD*/  { "Warlord of Blood" },
+#ifdef HELLFIRE
+/*UMT_NAKRUL*/   { "Na-Krul" },
+#else
                  { nullptr },
+#endif
                  { nullptr }, ///MT_BIGFALL,
     // clang-format on
 };
@@ -4245,7 +4249,7 @@ bool D1Dun::removeMonsters()
     bool result = false;
     for (std::vector<MapMonster> &monstersRow : this->monsters) {
         for (MapMonster &mon : monstersRow) {
-            result |= D1Dun::setMapMonster(mon, 0, false, false);
+            result |= D1Dun::setMapMonster(mon, 0, false);
         }
     }
     this->modified |= result;
@@ -4912,7 +4916,7 @@ bool D1Dun::changeMonsterAt(int posx, int posy, int monsterIndex)
 {
     MapMonster &mapMon = this->monsters[posy][posx];
     DunMonsterType prevMon = mapMon.moType;
-    if (!D1Dun::setMapMonster(mapMon, monsterIndex, isUnique, false)) {
+    if (!D1Dun::setMapMonster(mapMon, monsterIndex, false)) {
         return false;
     }
     if (monsterIndex == 0) {
@@ -6444,7 +6448,7 @@ void D1Dun::patch(int dunFileIndex)
             }
         }
         // make diablo unique
-        change |= this->changeMonsterAt(8, 8, 119, true); // UMT_DIABLO
+        change |= this->changeMonsterAt(8, 8, 119); // UMT_DIABLO
         // replace the only black knight
         change |= this->changeMonsterAt(4, 6, 101);
         // protect changing tiles from objects

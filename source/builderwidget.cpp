@@ -416,7 +416,7 @@ void BuilderWidget::redrawOverlay(bool forceRedraw)
             }
             break;
         case BEM_MONSTER:
-            if (this->currentMonsterType.monIndex != 0 || this->currentMonsterType.monUnique) {
+            if (this->currentMonsterType.monIndex != 0) {
                 MapMonster mon = MapMonster();
                 mon.moType = this->currentMonsterType;
                 image = this->dun->getMonsterImage(mon);
@@ -818,7 +818,7 @@ void BuilderWidget::on_objectComboBox_activated(int index)
 void BuilderWidget::on_monsterLineEdit_returnPressed()
 {
     int monsterIndex = this->ui->monsterLineEdit->text().toUShort();
-    DunMonsterType monType = { monsterIndex, monsterUnique };
+    DunMonsterType monType = { monsterIndex, false };
 
     this->setMonsterType(monType);
 
