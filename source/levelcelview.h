@@ -126,6 +126,7 @@ public:
     void removeItems();
     void removeMonsters();
     void removeObjects();
+    void removeMissiles();
     void loadTiles(const D1Dun *srcDun);
     void loadProtections(const D1Dun *srcDun);
     void loadItems(const D1Dun *srcDun);
@@ -193,6 +194,7 @@ private:
     void setMonsterType(int monsterIndex, bool monsterUnique, int monsterDir, bool monsterDead);
     void setObjectIndex(int objectIndex);
     void setCurrentMonster(const MapMonster &mon);
+    void setCurrentMissile(const MapMissile &mis);
 
     void selectTilesetPath(QString path);
     void selectAssetPath(QString path);
@@ -269,6 +271,7 @@ private slots:
     void on_showItemsCheckBox_clicked();
     void on_showMonstersCheckBox_clicked();
     void on_showObjectsCheckBox_clicked();
+    void on_showMissilesCheckBox_clicked();
 
     void on_dunOverlayComboBox_activated(int index);
 
@@ -306,6 +309,16 @@ private slots:
     void on_dungeonItemAddButton_clicked();
     void on_dungeonRoomLineEdit_returnPressed();
     void on_dungeonRoomLineEdit_escPressed();
+    void on_dungeonMissileLineEdit_returnPressed();
+    void on_dungeonMissileLineEdit_escPressed();
+    void on_dungeonMissileComboBox_activated(int index);
+    void on_dungeonMissileAddButton_clicked();
+    void on_dungeonMissileXOffSpinBox_valueChanged(int value);
+    void on_dungeonMissileYOffSpinBox_valueChanged(int value);
+    void on_dungeonMissilePreCheckBox_clicked();
+    void on_dungeonMissileDirComboBox_activated(int index);
+    void on_dungeonMissileDir8ComboBox_activated(int index);
+    void on_dungeonMissileDir16ComboBox_activated(int index);
 
     void on_dunZoomOutButton_clicked();
     void on_dunZoomInButton_clicked();

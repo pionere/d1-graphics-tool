@@ -307,6 +307,130 @@ const DunMonsterStruct DunMonstConvTbl[128] = {
     // clang-format on
 };
 
+const DunMissileStruct DunMissConvTbl[96] = {
+    // clang-format off
+               { nullptr }, // MIS_ARROW
+               { "Point-blank Arrow" }, // MIS_PBARROW
+               { "Aimed-shot Arrow" }, // MIS_ASARROW
+               { "Multi-shot Arrow" }, // MIS_MLARROW
+               { "Arrow" }, // MIS_PCARROW
+               { "Firebolt" }, // MIS_FIREBOLT
+               { "Fireball" }, // MIS_FIREBALL
+               { "Holybolt" }, // MIS_HBOLT
+               { "Flare" }, // MIS_FLARE
+               { "Snow Witch" }, // MIS_SNOWWICH
+               { "Hell Spawn" }, // MIS_HLSPWN
+               { "Soul Burner" }, // MIS_SOLBRNR
+               { "Mage" }, // MIS_MAGE
+               { "Magmaball" }, // MIS_MAGMABALL
+               { "Acid" }, // MIS_ACID
+               { "Acidpud" }, // MIS_ACIDPUD
+               { "Acidpud Explosion" }, // MIS_EXACIDP
+               { "Fire Explosion" }, // MIS_EXFIRE
+               { "Fireball Explosion" }, // MIS_EXFBALL
+               { "Light Explosion" }, // MIS_EXLGHT
+               { "Magic Explosion" }, // MIS_EXMAGIC
+               { "Acid Explosion" }, // MIS_EXACID
+               { "Holybolt Explosion" }, // MIS_EXHOLY
+               { "Flare Explosion" }, // MIS_EXFLARE
+               { "Snow Witch Explosion" }, // MIS_EXSNOWWICH
+               { "Hell Spawn Explosion" }, // MIS_EXHLSPWN
+               { "Soul Burner Explosion" }, // MIS_EXSOLBRNR
+               { "Mage Explosion" }, // MIS_EXMAGE
+               { "Poison" }, // MIS_POISON
+               { "Wind" }, // MIS_WIND
+               { "Lightball" }, // MIS_LIGHTBALL
+               { "Lightning - big" }, // MIS_LIGHTNINGC
+               { nullptr }, // MIS_LIGHTNING
+               { "Lightning - small" }, // MIS_LIGHTNINGC2
+               { nullptr }, // MIS_LIGHTNING2
+               { "Bloodboil" }, // MIS_BLOODBOILC
+               { nullptr }, // MIS_BLOODBOIL
+               { "Swamp" }, // MIS_SWAMPC
+               { nullptr }, // MIS_SWAMP
+               { "Portal - blue" }, // MIS_TOWN
+               { "Portal - red" }, // MIS_RPORTAL
+               { "Flash" }, // MIS_FLASH
+               { nullptr }, // MIS_FLASH2
+               { "Chain lightning" }, // MIS_CHAIN
+////           { nullptr }, // MIS_BLODSTAR
+////           { nullptr }, // MIS_BONE
+////           { nullptr }, // MIS_METLHIT
+               { nullptr }, // MIS_RHINO
+               { nullptr }, // MIS_CHARGE
+               { nullptr }, // MIS_TELEPORT
+               { nullptr }, // MIS_RNDTELEPORT
+////           { nullptr }, // MIS_FARROW
+////           { nullptr }, // MIS_DOOMSERP
+               { nullptr }, // MIS_STONE
+               { "Shroud" }, // MIS_SHROUD
+////           { nullptr }, // MIS_INVISIBL
+               { "Guardian" }, // MIS_GUARDIAN
+               { nullptr }, // MIS_GOLEM
+////           { nullptr }, // MIS_ETHEREALIZE
+               { "Bleed" }, // MIS_BLEED
+////           { nullptr }, // MIS_EXAPOCA
+               { "Firewall" }, // MIS_FIREWALLC
+               { nullptr }, // MIS_FIREWALL
+               { "Firewave" }, // MIS_FIREWAVEC
+               { nullptr }, // MIS_FIREWAVE
+               { "Meteor" }, // MIS_METEOR
+               { "Nova" }, // MIS_LIGHTNOVAC
+////           { nullptr }, // MIS_APOCAC
+               { nullptr }, // MIS_HEAL
+               { nullptr }, // MIS_HEALOTHER
+               { "Resurrect" }, // MIS_RESURRECT
+               { "Attract" }, // MIS_ATTRACT
+               { nullptr }, // MIS_TELEKINESIS
+////           { nullptr }, // MIS_LARROW
+               { nullptr }, // MIS_OPITEM
+               { nullptr }, // MIS_REPAIR
+               { nullptr }, // MIS_DISARM
+               { "Inferno" }, // MIS_INFERNOC
+               { nullptr }, // MIS_INFERNO
+////           { nullptr }, // MIS_FIRETRAP
+               { "Barrel Explosion" }, // MIS_BARRELEX
+////           { nullptr }, // MIS_FIREMAN
+////           { nullptr }, // MIS_KRULL
+               { "Charged bolt" }, // MIS_CBOLTC
+               { nullptr }, // MIS_CBOLT
+               { "Elemental" }, // MIS_ELEMENTAL
+////           { nullptr }, // MIS_BONESPIRIT
+               { "Apocalypse" }, // MIS_APOCAC2
+               { "Apocalypse Explosion" }, // MIS_EXAPOCA2
+               { nullptr }, // MIS_MANASHIELD
+               { nullptr }, // MIS_INFRA
+               { nullptr }, // MIS_RAGE
+
+////           { nullptr }, // MIS_LIGHTWALLC
+////           { nullptr }, // MIS_LIGHTWALL
+////           { nullptr }, // MIS_FIRENOVAC
+////           { nullptr }, // MIS_FIREBALL2
+////           { nullptr }, // MIS_REFLECT
+               { "Fire Ring" }, // MIS_FIRERING
+////           { nullptr }, // MIS_MANATRAP
+////           { nullptr }, // MIS_LIGHTRING
+               { "Rune" }, // MIS_RUNEFIRE
+               { nullptr }, // MIS_RUNELIGHT
+               { nullptr }, // MIS_RUNENOVA
+               { nullptr }, // MIS_RUNEWAVE
+               { nullptr }, // MIS_RUNESTONE
+               { "Fire Explosion" }, // MIS_FIREEXP
+               { "Hork Demon" }, // MIS_HORKDMN
+               { "Psychorb" }, // MIS_PSYCHORB
+               { "Lich" }, // MIS_LICH
+               { "Bone Demon" }, // MIS_BONEDEMON
+               { "Arch Lich" }, // MIS_ARCHLICH
+               { "Necromorb" }, // MIS_NECROMORB
+               { "Psychorb Explosion" }, // MIS_EXPSYCHORB
+               { "Lich Explosion" }, // MIS_EXLICH
+               { "Bone Demon Explosion" }, // MIS_EXBONEDEMON
+               { "Arch Lich Explosion" }, // MIS_EXARCHLICH
+               { "Necromorb Explosion" }, // MIS_EXNECROMORB,
+    // clang-format on
+};
+
+
 D1Dun::~D1Dun()
 {
     this->clearAssets();
@@ -349,6 +473,10 @@ void D1Dun::initVectors(int dunWidth, int dunHeight)
     rooms.resize(dunHeight * TILE_HEIGHT);
     for (int i = 0; i < dunHeight * TILE_HEIGHT; i++) {
         rooms[i].resize(dunWidth * TILE_WIDTH);
+    }
+    missiles.resize(dunHeight * TILE_HEIGHT);
+    for (int i = 0; i < dunHeight * TILE_HEIGHT; i++) {
+        missiles[i].resize(dunWidth * TILE_WIDTH);
     }
 }
 
@@ -679,6 +807,9 @@ bool D1Dun::save(const SaveAsParam &params)
                 if (this->rooms[y][x] != 0) {
                     dProgressWarn() << tr("Defined room at %1:%2 is not saved.").arg(x).arg(y);
                 }
+                if (this->missiles[y][x].miType != 0) {
+                    dProgressWarn() << tr("Defined missile at %1:%2 is not saved.").arg(x).arg(y);
+                }
             }
         }
         // report inconsistent data (subtile vs tile)
@@ -774,6 +905,9 @@ bool D1Dun::save(const SaveAsParam &params)
                 }
                 if (this->rooms[y][x] != 0) {
                     dProgressWarn() << tr("Defined room at %1:%2 is not saved.").arg(x).arg(y);
+                }
+                if (this->missiles[y][x].miType != 0) {
+                    dProgressWarn() << tr("Defined missile at %1:%2 is not saved.").arg(x).arg(y);
                 }
             }
         }
@@ -1185,6 +1319,32 @@ QImage D1Dun::getItemImage(int itemIndex)
     }
 }
 
+QImage D1Dun::getMissileImage(const MapMissile &mapMis)
+{
+    const MissileCacheEntry *misEntry = nullptr;
+    for (const auto &mis : this->missileCache) {
+        if (mis.misIndex == mapMis.miType) {
+            misEntry = &mis;
+            break;
+        }
+    }
+    if (misEntry == nullptr) {
+        this->loadMissile(mapMis.miType);
+        misEntry = &this->missileCache.back();
+    }
+
+    if ((unsigned)mapMis.miDir < (unsigned)lengthof(misEntry->misGfx)) {
+        D1Gfx *gfx = misEntry->misGfx[mapMis.miDir];
+        if (gfx != nullptr && gfx->getFrameCount() != 0) {
+            const std::pair<int, int> frameIndices = gfx->getGroupFrameIndices(0);
+            int frameIdx = frameIndices.first + ((unsigned)mapMis.frameNum % (unsigned)(frameIndices.second - frameIndices.first + 1));
+            gfx->setPalette(misEntry->misPal);
+            return gfx->getFrameImage(frameIdx);
+        }
+    }
+    return QImage();
+}
+
 typedef enum _draw_mask {
     DM_WALL    = 1 << 0, // WallMask
     DM_LFOL    = 1 << 1, // LeftFoliageMask
@@ -1412,6 +1572,7 @@ typedef struct SceneEntry {
         };
         const MapObject* mapObj;
         const MapMonster* mapMon;
+        const MapMissile* mapMis;
     };
     int scPosx;
     int scPosy;
@@ -1422,7 +1583,6 @@ typedef struct SceneEntry {
 //            int scCellIdxFrom;
 //            int scCellIdxTo;
 //        };
-//        BYTE scPlrTrn;
 //    };
     unsigned scNext;
     int dx;
@@ -1632,6 +1792,28 @@ void D1Dun::DrawSceneMonster(QPainter &dungeon, const SceneEntry &sceneEntry, un
         dungeon.drawImage(drawCursorX + ((int)backWidth - monImage.width()) / 2 + xo, drawCursorY - monImage.height() + yo, monImage, 0, 0, -1, -1, Qt::NoFormatConversion | Qt::NoOpaqueDetection);
     } else {
         QString text = this->getMonsterName(mon.moType);
+        QFontMetrics fm(dungeon.font());
+        unsigned textWidth = fm.horizontalAdvance(text);
+        dungeon.drawText(cellCenterX - textWidth / 2, cellCenterY - (3 * fm.height() / 2), text);
+    }
+}
+
+void D1Dun::DrawSceneMissile(QPainter &dungeon, const SceneEntry &sceneEntry, unsigned cellWidth)
+{
+    const unsigned backWidth = cellWidth;
+    const unsigned backHeight = cellWidth / 2;
+    int drawCursorX = sceneEntry.scPosx;
+    int drawCursorY = sceneEntry.scPosy;
+    unsigned cellCenterX = drawCursorX + backWidth / 2;
+    unsigned cellCenterY = drawCursorY - backHeight / 2;
+    const MapMissile &mis = *sceneEntry.mapMis;
+    QImage misImage = this->getMissileImage(mis);
+    if (!misImage.isNull()) {
+        int xo = mis.mix;
+        int yo = mis.miy;
+        dungeon.drawImage(drawCursorX + ((int)backWidth - misImage.width()) / 2 + xo, drawCursorY - misImage.height() + yo, misImage, 0, 0, -1, -1, Qt::NoFormatConversion | Qt::NoOpaqueDetection);
+    } else {
+        QString text = this->getMissileName(mis.miType);
         QFontMetrics fm(dungeon.font());
         unsigned textWidth = fm.horizontalAdvance(text);
         dungeon.drawText(cellCenterX - textWidth / 2, cellCenterY - (3 * fm.height() / 2), text);
@@ -2131,6 +2313,29 @@ static void scene_addDeadMonsterEntry(const MapMonster &mon, POS32 mpos, BYTE bF
     scene.push_back(sceneEntry);
 }
 
+static void scene_addMissile(const MapMissile &mis, POS32 mipos, int lightIdx, unsigned zorder, SceneEntry* entry, std::vector<SceneEntry> &scene)
+{
+    SceneEntry sceneEntry;
+//    BYTE trans;
+
+//    trans = mis->_miUniqTrans == 0 ? (mis->_miLightFlag ? lightIdx : 0) : mis->_miUniqTrans;
+
+    sceneEntry.scType = SCT_MISSILE;
+    // sceneEntry.scLight = lightIdx;
+//    sceneEntry.scTrans = trans; // gbCelTransparencyActive;
+    sceneEntry.scPosx = mipos.x;
+    sceneEntry.scPosy = mipos.y;
+    // sceneEntry.scPosz = 0;
+    sceneEntry.mapMis = &mis;
+
+    sceneEntry.scZOrder = zorder;
+    sceneEntry.scNext = entry->scNext;
+
+    entry->scNext = scene.size();
+
+    scene.push_back(sceneEntry);
+}
+
 void D1Dun::drawRowFrom(int dunCursorX, int dunCursorY, int layer, QPainter &dunPainter, unsigned cellWidth, int drawCursorX, int drawCursorY, const DunDrawParam &params, std::vector<SceneEntry> &scene)
 {
     while (dunCursorX < this->width && dunCursorY >= 0) {
@@ -2328,6 +2533,22 @@ void D1Dun::drawLayer(QPainter &dunPainter, const DunDrawParam &params, int laye
         }
         }
         }
+        // insert missiles
+        if (params.showMissiles) {
+        //for (int i = 0; i < nummissiles; i++) {
+        for (int y = 0; y < this->height; y++) {
+        for (int x = 0; x < this->width; x++) {
+            const MapMissile &mis = this->missiles[y][x];
+            if (mis.miType == 0) continue;
+            POS32 mipos = DungeonToDunPos(x, y);
+            const unsigned zorder = SubtileZOrder(mipos) | (((!mis.miPreFlag) ? ZOR_MISSILE : ZOR_PRE_MISSILE) << ZOR_SHIFT) | OffsetZOrder(mipos);
+            SceneEntry* entry = scene_placeEntry(numCells, numDungeonEntries, zorder, scene);
+            // if (entry == NULL) continue;
+            int lightIdx = 0; // dLight[(unsigned)mis->_mipos.x / DUN_WIDTH][(unsigned)mis->_mipos.y / DUN_WIDTH];
+            scene_addMissile(mis, mipos, lightIdx, zorder, entry, scene);
+        }
+        }
+        }
 
         // shift positions from dungeon to screen
         unsigned subtileWidth = this->min->getSubtileWidth() * MICRO_WIDTH;
@@ -2347,7 +2568,7 @@ void D1Dun::drawLayer(QPainter &dunPainter, const DunDrawParam &params, int laye
             case SCT_CELL:         break;
             case SCT_ITEM:
             case SCT_OBJECT:
-            // case SCT_MISSILE:
+            case SCT_MISSILE:
             // case SCT_TOWNER:
             case SCT_MONSTER:
             case SCT_DEAD_MONSTER:
@@ -2380,7 +2601,7 @@ void D1Dun::drawLayer(QPainter &dunPainter, const DunDrawParam &params, int laye
             case SCT_CELL:         DrawSceneCell(dunPainter, *entry, cellWidth, params, middleText);       continue; // light, transp
             case SCT_ITEM:         DrawSceneItem(dunPainter, *entry, cellWidth, bottomText);               continue; // light
             case SCT_OBJECT:       DrawSceneObject(dunPainter, *entry, cellWidth, middleText, bottomText); continue; // light
-            // case SCT_MISSILE:      DrawSceneMissile(dunPainter, *entry, cellWidth);     continue; // trn
+            case SCT_MISSILE:      DrawSceneMissile(dunPainter, *entry, cellWidth);                        continue; // trn
             // case SCT_TOWNER:
             case SCT_MONSTER:
             case SCT_DEAD_MONSTER: DrawSceneMonster(dunPainter, *entry, cellWidth);                        continue; // trn
@@ -2460,6 +2681,16 @@ void D1Dun::setPal(D1Pal *pal)
             entry.monPal = pal;
         }
     }
+    for (auto &entry : this->missileCache) {
+        D1Trn *misTrn = entry.misTrn;
+        if (misTrn != nullptr) {
+            misTrn->setPalette(pal);
+            misTrn->refreshResultingPalette();
+        } else {
+            entry.misPal = pal;
+        }
+
+    }
 }
 
 QString D1Dun::getFilePath() const
@@ -2488,6 +2719,7 @@ bool D1Dun::hasContentAt(int x, int y) const
     hasContent |= this->monsters[y][x].moType.monIndex != 0 || this->monsters[y][x].moType.monUnique;
     hasContent |= this->objects[y][x].oType != 0;
     hasContent |= this->rooms[y][x] != 0;
+    hasContent |= this->missiles[y][x].miType != 0;
     return hasContent;
 }
 
@@ -2556,6 +2788,9 @@ bool D1Dun::setWidth(int newWidth, bool force)
     for (std::vector<int> &roomsRow : this->rooms) {
         roomsRow.resize(newWidth);
     }
+    for (std::vector<MapMissile> &missilesRow : this->missiles) {
+        missilesRow.resize(newWidth);
+    }
     // update subtiles to match the defaultTile - TODO: better solution?
     int prevDefaultTile = this->defaultTile;
     this->defaultTile = UNDEF_TILE;
@@ -2613,6 +2848,7 @@ bool D1Dun::setHeight(int newHeight, bool force)
     this->monsters.resize(newHeight);
     this->objects.resize(newHeight);
     this->rooms.resize(newHeight);
+    this->missiles.resize(newHeight);
     for (int y = prevHeight; y < newHeight; y++) {
         this->tiles[y / TILE_HEIGHT].resize(width / TILE_WIDTH);
         this->subtiles[y].resize(width);
@@ -2623,6 +2859,7 @@ bool D1Dun::setHeight(int newHeight, bool force)
         this->monsters[y].resize(width);
         this->objects[y].resize(width);
         this->rooms[y].resize(width);
+        this->missiles[y].resize(width);
     }
     // update subtiles to match the defaultTile - TODO: better solution?
     int prevDefaultTile = this->defaultTile;
@@ -2743,6 +2980,21 @@ bool D1Dun::setRoomAt(int posx, int posy, int roomIndex)
         return false;
     }
     this->rooms[posy][posx] = roomIndex;
+    this->modified = true;
+    return true;
+}
+
+MapMissile D1Dun::getMissileAt(int posx, int posy) const
+{
+    return this->missiles[posy][posx];
+}
+
+bool D1Dun::setMissileAt(int posx, int posy, const MapMissile &mis)
+{
+    if (this->missiles[posy][posx] == mis) {
+        return false;
+    }
+    this->missiles[posy][posx] = mis;
     this->modified = true;
     return true;
 }
@@ -3062,6 +3314,16 @@ bool D1Dun::swapPositions(int mode, int posx0, int posy0, int posx1, int posy1)
     if (mode == -1) {
         for (int dy = 0; dy < (mode == -1 ? TILE_HEIGHT : 1); dy++) {
             for (int dx = 0; dx < (mode == -1 ? TILE_WIDTH : 1); dx++) {
+                MapMissile mis0 = this->getMissileAt(posx0 + dx, posy0 + dy);
+                MapMissile mis1 = this->getMissileAt(posx1 + dx, posy1 + dy);
+                change |= this->setMissileAt(posx0 + dx, posy0 + dy, mis1);
+                change |= this->setMissileAt(posx1 + dx, posy1 + dy, mis0);
+            }
+        }
+    }
+    if (mode == -1) {
+        for (int dy = 0; dy < (mode == -1 ? TILE_HEIGHT : 1); dy++) {
+            for (int dx = 0; dx < (mode == -1 ? TILE_WIDTH : 1); dx++) {
                 int itemIndex0 = this->getItemAt(posx0 + dx, posy0 + dy);
                 int itemIndex1 = this->getItemAt(posx1 + dx, posy1 + dy);
                 change |= this->setItemAt(posx0 + dx, posy0 + dy, itemIndex1);
@@ -3193,6 +3455,41 @@ QString D1Dun::getObjectName(int objectIndex) const
     }
     // out of options -> generic name
     return tr("Object%1").arg(objectIndex);
+}
+
+QString D1Dun::getMissileName(int misIndex) const
+{
+    // check if it is a custom missile
+    for (const CustomMissileStruct &customMissile : customMissileTypes) {
+        if (customMissile.type == misIndex) {
+            return customMissile.name;
+        }
+    }
+    // check if it is built-in missile
+    // - normal missile
+    if ((unsigned)misIndex < (unsigned)lengthof(DunMissConvTbl) && DunMissConvTbl[misIndex].name != nullptr) {
+        return DunMissConvTbl[misIndex].name;
+    }
+    // out of options -> generic name
+    QString result = tr("Missile%1");
+    return result.arg(misIndex);
+}
+
+int D1Dun::getMissileDirs(int misIndex) const
+{
+    int result = -1;
+    for (const auto &mis : this->missileCache) {
+        if (mis.misIndex == misIndex) {
+            result = 0;
+            for ( ; result < lengthof(mis.misGfx); result++) {
+                if (mis.misGfx[result] == nullptr) {
+                    break;
+                }
+            }
+            break;
+        }
+    }
+    return result;
 }
 
 void D1Dun::loadObjectGfx(const QString &filePath, ObjectCacheEntry &result)
@@ -3384,6 +3681,73 @@ void D1Dun::loadItemGfx(const QString &filePath, int width, ItemCacheEntry &resu
     }
 }
 
+void D1Dun::loadMissileGfx(const QString &filePath, const QString &trnFilePath, MissileCacheEntry &result)
+{
+    // check for existing entry
+    unsigned i = 0;
+    for ( ; i < this->missileDataCache.size(); i++) {
+        auto &dataEntry = this->missileDataCache[i];
+        if (dataEntry.midPath == filePath) {
+            dataEntry.numrefs++;
+            memcpy(&result.misGfx[0], &dataEntry.midGfx[0], sizeof(dataEntry.midGfx));
+            break;
+        }
+    }
+    if (i >= this->missileDataCache.size()) {
+        OpenAsParam params = OpenAsParam();
+        MissileDataEntry mde;
+        mde.numrefs = 1;
+        mde.midPath = filePath;
+        memset(&mde.midGfx[0], 0, sizeof(mde.midGfx));
+        if (filePath.toLower().endsWith(".cl2")) {
+            // create new entry
+            D1Gfx *gfx = new D1Gfx();
+            // gfx->setPalette(this->pal);
+            D1Cl2::load(*gfx, filePath, params);
+            if (gfx->getFrameCount() != 0) {
+                mde.midGfx[0] = gfx;
+                mde.numgfxs = 1;
+            } else {
+                // TODO: suppress errors?
+                delete gfx;
+                return;
+            }
+        } else {
+            for (i = 0; i < (unsigned)lengthof(mde.midGfx); i++) {
+                // create new entry
+                D1Gfx *gfx = new D1Gfx();
+                // gfx->setPalette(this->pal);
+                QString fp = QString("%1%2.CL2").arg(filePath).arg(i + 1);
+                D1Cl2::load(*gfx, fp, params);
+                if (gfx->getFrameCount() != 0) {
+                    mde.midGfx[i] = gfx;
+                    mde.numgfxs++;
+                } else {
+                    // TODO: suppress errors?
+                    delete gfx;
+                    break;
+                }
+            }
+            if (i == 0)
+                return;
+        }
+        memcpy(&result.misGfx[0], &mde.midGfx[0], sizeof(mde.midGfx));
+        this->missileDataCache.push_back(mde);
+    }
+    if (!trnFilePath.isEmpty()) {
+        D1Trn *trn = new D1Trn();
+        if (trn->load(trnFilePath, result.misPal)) {
+            // set palette
+            result.misPal = trn->getResultingPalette();
+        } else {
+            // TODO: suppress errors? MemFree?
+            delete trn;
+            trn = nullptr;
+        }
+        result.misTrn = trn;
+    }
+}
+
 void D1Dun::loadItem(int itemIndex)
 {
     ItemCacheEntry result = { itemIndex, nullptr };
@@ -3397,11 +3761,42 @@ void D1Dun::loadItem(int itemIndex)
     this->itemCache.push_back(result);
 }
 
+void D1Dun::loadMissile(int misIndex)
+{
+    MissileCacheEntry result = { misIndex, { nullptr, nullptr, }, this->pal, nullptr };
+    // load a custom missile
+    unsigned i = 0;
+    for ( ; i < this->customMissileTypes.size(); i++) {
+        const CustomMissileStruct &customMissile = this->customMissileTypes[i];
+        if (customMissile.type == misIndex) {
+            QString cl2FilePath = customMissile.path;
+            this->loadMissileGfx(cl2FilePath, customMissile.trnPath, result);
+            break;
+        }
+    }
+    if (i >= this->customMissileTypes.size() && !this->assetPath.isEmpty()) {
+        // load normal missile
+        if ((unsigned)misIndex < (unsigned)lengthof(DunMissConvTbl) && DunMissConvTbl[misIndex].name != nullptr) {
+            const MissileData &md = missiledata[misIndex];
+            const MisFileData &mfd = misfiledata[md.mFileNum];
+            QString cl2FilePath = mfd.mfName;
+            cl2FilePath = this->assetPath + "/Missiles/" + cl2FilePath;
+            if (mfd.mfAnimFAmt == 1)
+                cl2FilePath += ".CL2";
+            QString trnFilePath = getTrnFilePath(mfd.mfAnimTrans, this->assetPath);;
+            this->loadMissileGfx(cl2FilePath, trnFilePath, result);
+        }
+    }
+    this->missileCache.push_back(result);
+
+}
+
 void D1Dun::clearAssets()
 {
     this->customObjectTypes.clear();
     this->customMonsterTypes.clear();
     this->customItemTypes.clear();
+    this->customMissileTypes.clear();
     this->objectCache.clear();
     for (auto &entry : this->monsterCache) {
         delete entry.monBaseTrn;
@@ -3409,6 +3804,9 @@ void D1Dun::clearAssets()
     }
     this->monsterCache.clear();
     this->itemCache.clear();
+    for (auto &entry : this->missileCache) {
+        delete entry.misTrn;
+    }
     for (auto &dataEntry : this->objDataCache) {
         delete dataEntry.first;
     }
@@ -3421,6 +3819,11 @@ void D1Dun::clearAssets()
         delete dataEntry.first;
     }
     this->itemDataCache.clear();
+    for (auto &dataEntry : this->missileDataCache) {
+        for (int i = 0; i < lengthof(dataEntry.midGfx); i++)
+            delete dataEntry.midGfx[i];
+    }
+    this->missileDataCache.clear();
 }
 
 void D1Dun::updateSubtiles(int tilePosX, int tilePosY, int tileRef)
@@ -3822,6 +4225,18 @@ bool D1Dun::removeObjects()
     for (std::vector<MapObject> &objectsRow : this->objects) {
         for (MapObject &obj : objectsRow) {
             result |= D1Dun::setMapObject(obj, 0);
+        }
+    }
+    this->modified |= result;
+    return result;
+}
+
+bool D1Dun::removeMissiles()
+{
+    bool result = false;
+    for (std::vector<MapMissile> &missilesRow : this->missiles) {
+        for (MapMissile &mis : missilesRow) {
+            result |= D1Dun::setMapMissile(mis, 0);
         }
     }
     this->modified |= result;
@@ -4253,6 +4668,7 @@ void D1Dun::insertTileRow(int posy)
         this->monsters.insert(this->monsters.begin() + TILE_HEIGHT * tilePosY, std::vector<MapMonster>(this->width));
         this->objects.insert(this->objects.begin() + TILE_HEIGHT * tilePosY, std::vector<MapObject>(this->width));
         this->rooms.insert(this->rooms.begin() + TILE_HEIGHT * tilePosY, std::vector<int>(this->width));
+        this->missiles.insert(this->missiles.begin() + TILE_HEIGHT * tilePosY, std::vector<MapMissile>(this->width));
     }
     // update subtiles to match the defaultTile - TODO: better solution?
     int prevDefaultTile = this->defaultTile;
@@ -4296,6 +4712,9 @@ void D1Dun::insertTileColumn(int posx)
         for (std::vector<int> &roomsRow : this->rooms) {
             roomsRow.insert(roomsRow.begin() + TILE_WIDTH * tilePosX, 0);
         }
+        for (std::vector<MapMissile> &missilesRow : this->missiles) {
+            missilesRow.insert(missilesRow.begin() + TILE_WIDTH * tilePosX, MapMissile());
+        }
     }
     // update subtiles to match the defaultTile - TODO: better solution?
     int prevDefaultTile = this->defaultTile;
@@ -4321,6 +4740,7 @@ void D1Dun::removeTileRow(int posy)
         this->monsters.erase(this->monsters.begin() + TILE_WIDTH * tilePosY);
         this->objects.erase(this->objects.begin() + TILE_WIDTH * tilePosY);
         this->rooms.erase(this->rooms.begin() + TILE_WIDTH * tilePosY);
+        this->missiles.erase(this->missiles.begin() + TILE_WIDTH * tilePosY);
     }
 
     this->height -= TILE_HEIGHT;
@@ -4360,6 +4780,9 @@ void D1Dun::removeTileColumn(int posx)
         for (std::vector<int> &roomsRow : this->rooms) {
             roomsRow.erase(roomsRow.begin() + TILE_WIDTH * tilePosX);
         }
+        for (std::vector<MapMissile> &missilesRow : this->missiles) {
+            missilesRow.erase(missilesRow.begin() + TILE_WIDTH * tilePosX);
+        }
     }
 
     this->width -= TILE_WIDTH;
@@ -4388,6 +4811,20 @@ bool D1Dun::setMapObject(MapObject &dstObj, int objectIndex)
     dstObj.baseFrameNum = 0;
     dstObj.animFrameNum = -1;
     dstObj.oPreFlag = false;
+    return true;
+}
+
+bool D1Dun::setMapMissile(MapMissile &dstMis, int misType)
+{
+    if (dstMis.miType == misType) {
+        return false;
+    }
+    dstMis.miType = misType;
+    dstMis.miDir = DIR_S;
+    dstMis.frameNum = 0;
+    dstMis.mix = 0;
+    dstMis.miy = 0;
+    dstMis.miPreFlag = false;
     return true;
 }
 
@@ -6268,6 +6705,85 @@ bool D1Dun::addResource(const AddResourceParam &params)
         customItem.width = params.width;
         this->customItemTypes.push_back(customItem);
     } break;
+    case DUN_ENTITY_TYPE::MISSILE: {
+        /* test if it overwrites an existing entry?
+        for (const CustomMissileStruct customMissile : this->customMissileTypes) {
+            if (customMissile.type == params.index) {
+                QMessageBox::StandardButton reply;
+                reply = QMessageBox::question(nullptr, tr("Confirmation"), tr("Are you sure you want to replace %1?").arg(QDir::toNativeSeparators(filePath)), QMessageBox::Yes | QMessageBox::No);
+                if (reply != QMessageBox::Yes) {
+                    return false;
+                }
+            }
+        }*/
+        // check if the gfx can be loaded - TODO: merge with loadMissile?
+        D1Gfx *misGfx = new D1Gfx();
+        // misGfx->setPalette(this->pal);
+        QString cl2FilePath = params.path;
+        OpenAsParam openParams = OpenAsParam();
+        openParams.celWidth = params.width;
+        D1Cl2::load(*misGfx, cl2FilePath, openParams);
+        bool result = misGfx->getFrameCount() != 0;
+        delete misGfx;
+        if (!result) {
+            dProgressFail() << tr("Failed loading CL2 file: %1.").arg(QDir::toNativeSeparators(cl2FilePath));
+            return false;
+        }
+        // check if the TRNs can be loaded
+        if (!params.baseTrnPath.isEmpty()) {
+            D1Trn *misTrn = new D1Trn();
+            result = misTrn->load(params.baseTrnPath, this->pal);
+            delete misTrn;
+            if (!result) {
+                dProgressFail() << tr("Failed loading TRN file: %1.").arg(QDir::toNativeSeparators(params.baseTrnPath));
+                return false;
+            }
+        }
+        // remove cache entry
+        for (unsigned i = 0; i < this->missileCache.size(); i++) {
+            if (this->missileCache[i].misIndex == params.index) {
+                D1Gfx *gfx = this->missileCache[i].misGfx[0];
+                this->missileCache.erase(this->missileCache.begin() + i);
+                if (gfx == nullptr) {
+                    break; // previous entry without gfx -> done
+                }
+                for (i = 0; i < this->missileDataCache.size(); i++) {
+                    auto &dataEntry = this->missileDataCache[i];
+                    if (dataEntry.midGfx[0] == gfx) {
+                        dataEntry.numrefs--;
+                        if (dataEntry.numrefs == 0) {
+                            for (unsigned g = 0; g < dataEntry.numgfxs; g++) {
+                                delete dataEntry.midGfx[g];
+                            }
+                            this->missileDataCache.erase(this->missileDataCache.begin() + i);
+                        }
+                        break;
+                    }
+                }
+                break;
+            }
+        }
+        // replace previous entry
+        for (unsigned i = 0; i < this->customMissileTypes.size(); i++) {
+            CustomMissileStruct &customMissile = this->customMissileTypes[i];
+            if (customMissile.type == params.index) {
+                customMissile.name = params.name;
+                customMissile.path = params.path;
+                customMissile.trnPath = params.baseTrnPath;
+                // customMissile.width = params.width;
+                return true;
+            }
+        }
+        // add new entry
+        CustomMissileStruct customMissile;
+        customMissile.type = params.index;
+        customMissile.name = params.name;
+        customMissile.path = params.path;
+        customMissile.trnPath = params.baseTrnPath;
+        // customMissile.width = params.width;
+        customMissile.cmiPreFlag = params.preFlag;
+        this->customMissileTypes.push_back(customMissile);
+    } break;
     }
 
     return true;
@@ -6288,6 +6804,11 @@ const std::vector<CustomItemStruct> &D1Dun::getCustomItemTypes() const
     return this->customItemTypes;
 }
 
+const std::vector<CustomMissileStruct> &D1Dun::getCustomMissileTypes() const
+{
+    return this->customMissileTypes;
+}
+
 void D1Dun::game_logic()
 {
     // process monsters
@@ -6296,6 +6817,15 @@ void D1Dun::game_logic()
         for (unsigned x = 0; x < monstersRow.size(); x++) {
             if (monstersRow[x].moType.monIndex != 0 || monstersRow[x].moType.monUnique) {
                 monstersRow[x].frameNum++;
+            }
+        }
+    }
+    // process missiles
+    for (unsigned y = 0; y < this->missiles.size(); y++) {
+        std::vector<MapMissile> &missilesRow = this->missiles[y];
+        for (unsigned x = 0; x < missilesRow.size(); x++) {
+            if (missilesRow[x].miType != 0) {
+                missilesRow[x].frameNum++;
             }
         }
     }

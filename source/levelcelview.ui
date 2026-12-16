@@ -1010,6 +1010,13 @@
           </property>
          </widget>
         </item>
+        <item>
+         <widget class="QCheckBox" name="showMissilesCheckBox">
+          <property name="toolTip">
+           <string>Draw missiles</string>
+          </property>
+         </widget>
+        </item>
        </layout>
       </item>
       <!--item row="2" column="4" colspan="2">
@@ -1532,6 +1539,201 @@
              <enum>Qt::Horizontal</enum>
             </property>
            </spacer>
+          </item>
+          <item row="2" column="6">
+           <widget class="QLabel">
+            <property name="text">
+             <string>Missile:</string>
+            </property>
+           </widget>
+          </item>
+          <item row="2" column="7">
+           <widget class="LineEditWidget" name="dungeonMissileLineEdit">
+            <property name="charWidth">
+             <number>5</number>
+            </property>
+            <property name="toolTip">
+             <string>Current missile at the selected position</string>
+            </property>
+            <property name="alignment">
+             <enum>Qt::AlignCenter</enum>
+            </property>
+           </widget>
+          </item>
+          <item row="2" column="9">
+           <layout class="QHBoxLayout">
+            <item>
+             <widget class="QComboBox" name="dungeonMissileComboBox">
+              <property name="sizeAdjustPolicy">
+               <enum>QComboBox::AdjustToContents</enum>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QWidget">
+              <layout class="QHBoxLayout" name="dungeonMissileHBoxLayout"/>
+             </widget>
+            </item>
+            <!--item>
+             <widget class="QCheckBox" name="dungeonMissileAddButton"/>
+            </item-->
+           </layout>
+          </item>
+          <item row="2" column="10">
+           <layout class="QHBoxLayout">
+            <item>
+             <widget class="QSpinBox" name="dungeonMissileXOffSpinBox">
+              <property name="toolTip">
+               <string>X-Offset of the missile at the selected position</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QSpinBox" name="dungeonMissileYOffSpinBox">
+              <property name="toolTip">
+               <string>Y-Offset of the missile at the selected position</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QCheckBox" name="dungeonMissilePreCheckBox">
+              <property name="toolTip">
+               <string>Current missile at the selected position is on the floor</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QComboBox" name="dungeonMissileDirComboBox"/>
+            </item>
+            <item>
+             <widget class="QComboBox" name="dungeonMissileDir8ComboBox">
+              <item>
+               <property name="text">
+                <string>S</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>SW</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>W</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>NW</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>N</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>NE</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>E</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>SE</string>
+               </property>
+              </item>
+             </widget>
+            </item>
+            <item>
+             <widget class="QComboBox" name="dungeonMissileDir16ComboBox">
+              <item>
+               <property name="text">
+                <string>S</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>Sw</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>SW</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>sW</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>W</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>nW</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>NW</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>Nw</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>N</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>Ne</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>NE</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>nE</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>E</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>sE</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>SE</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>Se</string>
+               </property>
+              </item>
+             </widget>
+            </item>
+           </layout>
           </item>
          </layout>
         </widget>

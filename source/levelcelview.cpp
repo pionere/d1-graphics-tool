@@ -136,6 +136,10 @@ void LevelCelView::initialize(D1Pal *p, D1Tileset *ts, D1Dun *d, bool bottomPane
             QLayout *layout = this->ui->dungeonMonsterHBoxLayout;
             PushButtonWidget::addButton(this, layout, QStyle::SP_FileDialogNewFolder, tr("Add Custom Monster"), this, &LevelCelView::on_dungeonMonsterAddButton_clicked);
         }
+        { // add missile button
+            QLayout *layout = this->ui->dungeonMissileHBoxLayout;
+            PushButtonWidget::addButton(this, layout, QStyle::SP_FileDialogNewFolder, tr("Add Custom Missile"), this, &LevelCelView::on_dungeonMissileAddButton_clicked);
+        }
         // initialize the fields which are not updated
         this->on_dungeonDefaultTileLineEdit_escPressed();
         this->ui->levelTypeComboBox->setCurrentIndex(d->getLevelType());
@@ -328,6 +332,35 @@ void LevelCelView::updateEntityOptions()
         comboBox->addItem(item.name, item.type);
     }
     comboBox->show();
+    // - missiles
+    comboBox = this->ui->dungeonMissileComboBox;
+    comboBox->hide();
+    comboBox->clear();
+    comboBox->addItem("", 0);
+    const std::vector<CustomMissileStruct> &customMissileTypes = this->dun->getCustomMissileTypes();
+    if (!customMissileTypes.empty()) {
+        for (const CustomMissileStruct &mis : customMissileTypes) {
+            comboBox->addItem(mis.name, mis.type);
+        }
+        comboBox->insertSeparator(INT_MAX);
+    }
+    //   - normal missiles
+    for (int i = 0; i < lengthof(DunMissConvTbl); i++) {
+        const DunMissileStruct &mis = DunMissConvTbl[i];
+        if (mis.name != nullptr) {
+            // filter custom entries
+            unsigned n = 0;
+            for (; n < customMissileTypes.size(); n++) {
+                if (customMissileTypes[n].type == i) {
+                    break;
+                }
+            }
+            if (n >= customMissileTypes.size()) {
+                comboBox->addItem(mis.name, i);
+            }
+        }
+    }
+    comboBox->show();
     // update icon of assets
     QString assetPath = this->dun->getAssetPath();
     if (!assetPath.isEmpty()) {
@@ -447,6 +480,46 @@ void LevelCelView::updateFields()
         this->ui->dungeonObjectLineEdit->setText(QString::number(oo.oType));
         this->ui->dungeonObjectComboBox->setCurrentIndex(this->ui->dungeonObjectComboBox->findData(oo.oType));
         this->ui->dungeonObjectPreComboBox->setCurrentIndex(oo.oPreFlag);
+        MapMissile mi = this->dun->getMissileAt(posx, posy);
+        this->ui->dungeonMissileLineEdit->setText(QString::number(mi.miType));
+        this->ui->dungeonMissileComboBox->setCurrentIndex(this->ui->dungeonMissileComboBox->findData(mi.miType));
+        this->ui->dungeonMissilePreCheckBox->setChecked(mi.miPreFlag);
+        { // update dir options
+            int dirs = this->dun->getMissileDirs(mi.miType);
+
+            this->ui->dungeonMissileDir8ComboBox->setVisible(dirs == NUM_DIRS);
+            this->ui->dungeonMissileDir16ComboBox->setVisible(dirs == 16);
+
+            QComboBox* comboBox = this->ui->dungeonMissileDirComboBox;
+            comboBox->hide();
+            comboBox->clear();
+            switch (dirs) {
+            case NUM_DIRS:
+                comboBox = this->ui->dungeonMissileDir8ComboBox;
+                break;
+            case 16:
+                comboBox = this->ui->dungeonMissileDir16ComboBox;
+                break;
+            default:
+                for (int i = 0; i < dirs; i++) {
+                    comboBox->addItem(QString::number(i), i);
+                }
+                comboBox->show();
+            }
+            comboBox->setCurrentIndex(mi.miDir);
+        }
+        {
+            const int limit = this->min->getSubtileWidth() * MICRO_WIDTH;
+            const QSignalBlocker blocker(this->ui->dungeonMissileXOffSpinBox);
+            this->ui->dungeonMissileXOffSpinBox->setRange(-limit, limit);
+            this->ui->dungeonMissileXOffSpinBox->setValue(mi.mix);
+        }
+        {
+            const int limit = this->min->getSubtileWidth() * MICRO_HEIGHT / 2;
+            const QSignalBlocker blocker(this->ui->dungeonMissileYOffSpinBox);
+            this->ui->dungeonMissileYOffSpinBox->setRange(-limit, limit);
+            this->ui->dungeonMissileYOffSpinBox->setValue(mi.miy);
+        }
         this->ui->dungeonRoomLineEdit->setText(QString::number(this->dun->getRoomAt(posx, posy)));
         // update modal window
         if (this->dungeonSubtileWidget != nullptr) {
@@ -3541,6 +3614,15 @@ void LevelCelView::removeObjects()
     }
 }
 
+void LevelCelView::removeMissiles()
+{
+    bool change = this->dun->removeMissiles();
+    if (change) {
+        // update the view - done by the caller
+        // this->displayFrame();
+    }
+}
+
 static bool dimensionMatch(const D1Dun *dun1, const D1Dun *dun2)
 {
     // if (dun1->getWidth() == dun2->getWidth() && dun1->getHeight() == dun2->getHeight()) {
@@ -3643,6 +3725,7 @@ void LevelCelView::displayFrame()
         params.showItems = this->ui->showItemsCheckBox->isChecked();
         params.showMonsters = this->ui->showMonstersCheckBox->isChecked();
         params.showObjects = this->ui->showObjectsCheckBox->isChecked();
+        params.showMissiles = this->ui->showMissilesCheckBox->isChecked();
         // params.time = this->playCounter;
         QImage dunFrame = this->dun->getImage(params);
 
@@ -4588,6 +4671,12 @@ void LevelCelView::on_showObjectsCheckBox_clicked()
     this->displayFrame();
 }
 
+void LevelCelView::on_showMissilesCheckBox_clicked()
+{
+    // update the view
+    this->displayFrame();
+}
+
 void LevelCelView::on_dunOverlayComboBox_activated(int index)
 {
     // update the view
@@ -4911,6 +5000,96 @@ void LevelCelView::on_dungeonMonsterYOffSpinBox_valueChanged(int value)
     MapMonster mon = this->dun->getMonsterAt(this->currentDunPosX, this->currentDunPosY);
     mon.moy = getSpinValue(this->ui->dungeonMonsterYOffSpinBox, value, mon.moy);
     this->setCurrentMonster(mon);
+}
+
+void LevelCelView::setCurrentMissile(const MapMissile &mis)
+{
+    bool change = this->dun->setMissileAt(this->currentDunPosX, this->currentDunPosY, mis);
+    // update the view
+    if (change) {
+        this->displayFrame();
+    } else {
+        this->updateFields();
+    }
+}
+
+void LevelCelView::on_dungeonMissileLineEdit_returnPressed()
+{
+    int misIndex = this->ui->dungeonMissileLineEdit->text().toUShort();
+    // this->on_dungeonMissileLineEdit_escPressed();
+    this->ui->dungeonMissileLineEdit->clearFocus();
+
+    MapMissile mis = this->dun->getMissileAt(this->currentDunPosX, this->currentDunPosY);
+    mis.miType = misIndex;
+
+    this->setCurrentMissile(mis);
+}
+
+void LevelCelView::on_dungeonMissileLineEdit_escPressed()
+{
+    MapMissile mis = this->dun->getMissileAt(this->currentDunPosX, this->currentDunPosY);
+
+    this->ui->dungeonMissileLineEdit->setText(QString::number(mis.miType));
+    this->ui->dungeonMissileLineEdit->clearFocus();
+}
+
+void LevelCelView::on_dungeonMissileComboBox_activated(int index)
+{
+    if (index < 0) {
+        return;
+    }
+    int misIndex = this->ui->dungeonMissileComboBox->itemData(index).value<int>();
+    MapMissile mis = this->dun->getMissileAt(this->currentDunPosX, this->currentDunPosY);
+    mis.miType = misIndex;
+    this->setCurrentMissile(mis);
+}
+
+void LevelCelView::on_dungeonMissileXOffSpinBox_valueChanged(int value)
+{
+    MapMissile mis = this->dun->getMissileAt(this->currentDunPosX, this->currentDunPosY);
+    mis.mix = getSpinValue(this->ui->dungeonMissileXOffSpinBox, value, mis.mix);
+    this->setCurrentMissile(mis);
+}
+
+void LevelCelView::on_dungeonMissileYOffSpinBox_valueChanged(int value)
+{
+    MapMissile mis = this->dun->getMissileAt(this->currentDunPosX, this->currentDunPosY);
+    mis.miy = getSpinValue(this->ui->dungeonMissileYOffSpinBox, value, mis.miy);
+    this->setCurrentMissile(mis);
+}
+
+void LevelCelView::on_dungeonMissilePreCheckBox_clicked()
+{
+    MapMissile mis = this->dun->getMissileAt(this->currentDunPosX, this->currentDunPosY);
+    mis.miPreFlag = this->ui->dungeonMissilePreCheckBox->isChecked();
+    this->setCurrentMissile(mis);
+}
+
+void LevelCelView::on_dungeonMissileDirComboBox_activated(int index)
+{
+    if (index < 0)
+        return;
+
+    MapMissile mis = this->dun->getMissileAt(this->currentDunPosX, this->currentDunPosY);
+    mis.miDir = index;
+    this->setCurrentMissile(mis);
+}
+
+void LevelCelView::on_dungeonMissileDir8ComboBox_activated(int index)
+{
+    this->on_dungeonMissileDirComboBox_activated(index);
+}
+
+void LevelCelView::on_dungeonMissileDir16ComboBox_activated(int index)
+{
+    this->on_dungeonMissileDirComboBox_activated(index);
+}
+
+void LevelCelView::on_dungeonMissileAddButton_clicked()
+{
+    int misIndex = this->ui->dungeonMissileLineEdit->text().toUShort();
+    this->dungeonResourceDialog.initialize(DUN_ENTITY_TYPE::MISSILE, misIndex, false, this->dun);
+    this->dungeonResourceDialog.show();
 }
 
 void LevelCelView::on_dungeonItemLineEdit_returnPressed()

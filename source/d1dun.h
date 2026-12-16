@@ -102,6 +102,18 @@ typedef struct MapMonster {
     };
 } MapMonster;
 
+typedef struct MapMissile {
+    int miType;
+    int miDir;
+    int frameNum;
+    int mix;
+    int miy;
+    bool miPreFlag;
+    bool operator==(const MapMissile & omis) const {
+        return miType == omis.miType && miDir == omis.miDir && frameNum == omis.frameNum && mix == omis.mix && miy == omis.miy && miPreFlag == omis.miPreFlag;
+    };
+} MapMissile;
+
 typedef struct DunObjectStruct {
     const char *name;
 } DunObjectStruct;
@@ -133,6 +145,18 @@ typedef struct CustomItemStruct {
     QString name;
 } CustomItemStruct;
 
+typedef struct DunMissileStruct {
+    const char *name;
+} DunMissileStruct;
+
+typedef struct CustomMissileStruct {
+    int type;
+    QString path;
+    QString trnPath;
+    QString name;
+    bool cmiPreFlag;
+} CustomMissileStruct;
+
 typedef struct ObjectCacheEntry {
     int objectIndex;
     D1Gfx *objGfx;
@@ -153,6 +177,20 @@ typedef struct ItemCacheEntry {
     D1Gfx *itemGfx;
 } ItemCacheEntry;
 
+typedef struct MissileCacheEntry {
+    int misIndex;
+    D1Gfx *misGfx[16];
+    D1Pal *misPal;
+    D1Trn *misTrn;
+} MissileCacheEntry;
+
+typedef struct MissileDataEntry {
+    D1Gfx *midGfx[16];
+    QString midPath;
+    unsigned numgfxs;
+    unsigned numrefs;
+} MissileDataEntry;
+
 class DunDrawParam {
 public:
     Qt::CheckState tileState;
@@ -160,7 +198,7 @@ public:
     bool showItems;
     bool showMonsters;
     bool showObjects;
-    unsigned time;
+    bool showMissiles;
 };
 
 class D1Dun : public QObject {
@@ -181,6 +219,7 @@ public:
     QImage getObjectImage(const MapObject &mapObj);
     QImage getMonsterImage(const MapMonster &mapMon);
     QImage getItemImage(int itemIndex);
+    QImage getMissileImage(const MapMissile &mapMis);
 
     void setPal(D1Pal *pal);
 
@@ -204,6 +243,8 @@ public:
     bool setObjectAt(int posx, int posy, const MapObject &obj);
     int getRoomAt(int posx, int posy) const;
     bool setRoomAt(int posx, int posy, int roomIndex);
+    MapMissile getMissileAt(int posx, int posy) const;
+    bool setMissileAt(int posx, int posy, const MapMissile &mis);
     Qt::CheckState getTileProtectionAt(int posx, int posy) const;
     bool setTileProtectionAt(int posx, int posy, Qt::CheckState protection);
     bool getSubtileObjProtectionAt(int posx, int posy) const;
@@ -221,6 +262,8 @@ public:
     QString getItemName(int itemIndex) const;
     QString getMonsterName(const DunMonsterType &monType) const;
     QString getObjectName(int objectIndex) const;
+    QString getMissileName(int misIndex) const;
+    int getMissileDirs(int misIndex) const;
 
     std::pair<int, int> collectSpace() const;
     void collectItems(std::vector<std::pair<int, int>> &items) const;
@@ -236,6 +279,7 @@ public:
     bool removeItems();
     bool removeMonsters();
     bool removeObjects();
+    bool removeMissiles();
     void loadTiles(const D1Dun *srcDun);
     void loadProtections(const D1Dun *srcDun);
     void loadItems(const D1Dun *srcDun);
@@ -272,6 +316,7 @@ public:
     const std::vector<CustomObjectStruct> &getCustomObjectTypes() const;
     const std::vector<CustomMonsterStruct> &getCustomMonsterTypes() const;
     const std::vector<CustomItemStruct> &getCustomItemTypes() const;
+    const std::vector<CustomMissileStruct> &getCustomMissileTypes() const;
     void clearAssets();
 
     void game_logic();
@@ -305,9 +350,11 @@ private:
     void loadObjectGfx(const QString &filePath, ObjectCacheEntry &result);
     void loadMonsterGfx(const QString &filePath, const QString &baseTrnFilePath, const QString &uniqueTrnFilePath, MonsterCacheEntry &result);
     void loadItemGfx(const QString &filePath, int width, ItemCacheEntry &result);
+    void loadMissileGfx(const QString &filePath, const QString &trnFilePath, MissileCacheEntry &result);
     void loadObject(int objectIndex);
     void loadMonster(const MapMonster &mapMon);
     void loadItem(int itemIndex);
+    void loadMissile(int misIndex);
     void updateSubtiles(int tilePosX, int tilePosY, int tileRef);
     bool changeTileAt(int tilePosX, int tilePosY, int tileRef);
     bool changeObjectAt(int posx, int posy, int objectIndex);
@@ -319,6 +366,7 @@ private:
     bool hasContentAt(int posx, int posy) const;
     static bool setMapMonster(MapMonster &dstMon, int monsterIndex, bool isUnique, bool isDead);
     static bool setMapObject(MapObject &dstObj, int objectIndex);
+    static bool setMapMissile(MapMissile &dstMis, int misType);
 
     bool microColumnEmpty(int pn, int column) const;
     bool subtileFloorLeft(int pn) const;
@@ -350,6 +398,7 @@ private:
     std::vector<std::vector<MapMonster>> monsters;
     std::vector<std::vector<MapObject>> objects;
     std::vector<std::vector<int>> rooms;
+    std::vector<std::vector<MapMissile>> missiles;
 
     int defaultTile;
     QString assetPath;
@@ -357,13 +406,17 @@ private:
     std::vector<CustomObjectStruct> customObjectTypes;
     std::vector<CustomMonsterStruct> customMonsterTypes;
     std::vector<CustomItemStruct> customItemTypes;
+    std::vector<CustomMissileStruct> customMissileTypes;
     std::vector<ObjectCacheEntry> objectCache;
     std::vector<MonsterCacheEntry> monsterCache;
     std::vector<ItemCacheEntry> itemCache;
+    std::vector<MissileCacheEntry> missileCache;
     std::vector<std::pair<D1Gfx *, unsigned>> objDataCache;
     std::vector<std::pair<D1Gfx *, unsigned>> monDataCache;
     std::vector<std::pair<D1Gfx *, unsigned>> itemDataCache;
+    std::vector<MissileDataEntry> missileDataCache;
 };
 
 extern const DunObjectStruct DunObjConvTbl[128];
 extern const DunMonsterStruct DunMonstConvTbl[128];
+extern const DunMissileStruct DunMissConvTbl[96];
