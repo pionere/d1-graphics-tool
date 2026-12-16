@@ -396,6 +396,8 @@ void EnterGameLevel(D1Dun *dun, D1Tileset *tileset, LevelCelView *view, const Ge
     for (int y = 0; y < MAXDUNY; y++) {
         for (int x = 0; x < MAXDUNX; x++) {
             dun->setItemAt(x, y, 0);
+            MapObject obj = { 0, 0, 0, OPR_NORMAL };
+            dun->setObjectAt(x, y, obj);
         }
     }
     for (int y = 0; y < DMAXY; y++) {
@@ -412,51 +414,51 @@ void EnterGameLevel(D1Dun *dun, D1Tileset *tileset, LevelCelView *view, const Ge
         itemTypes.insert(idx - 1);
         dun->setItemAt((unsigned)is->_ipos.x / DUN_WIDTH, (unsigned)is->_ipos.y / DUN_WIDTH, idx);
     }
+    for (int i = 0; i < numobjects; i++) {
+        int objIdx = i + 1;
+        MapObject obj = { 0, 0, 0, OPR_NORMAL };
+        const ObjectStruct* os = &objects[i];
+        GetObjectStr(objIdx - 1);
+        obj.oPreFlag = os->_oPreFlag;
+        ObjStruct on;
+        on.otype = os->_otype;
+        on.baseFrame = os->_oGfxFrame;
+        if (on.baseFrame == 0 && os->_oAnimFlag != OAM_LOOP)
+            on.baseFrame = 1;
+        on.animFrame = os->_oAnimFlag == OAM_LOOP ? 0 : -1;
+        on.name = infostr;
+        auto iter = objectTypes.begin();
+        for (; iter != objectTypes.end(); iter++) {
+            if (*iter == on) {
+                break;
+            }
+        }
+        obj.oType = lengthof(DunObjConvTbl) + std::distance(objectTypes.begin(), iter);
+        if (iter == objectTypes.end()) {
+            objectTypes.push_back(on);
+        }
+        dun->setObjectAt((unsigned)os->_opos.x / DUN_WIDTH, (unsigned)os->_opos.y / DUN_WIDTH, obj);
+    }
     for (int y = 0; y < MAXDUNY; y++) {
         for (int x = 0; x < MAXDUNX; x++) {
             dun->setSubtileAt(x, y, dPiece[x][y]);
-            int mon = dMonster[x][y];
-            DunMonsterType monType = { 0, false };
-            if (mon != 0) {
-                MonsterStruct *ms = &monsters[mon - 1];
-                monType.monUnique = ms->_muniqtype != 0;
-                if (!monType.monUnique) {
-                    mon = ms->_mMTidx;
-                    mon += lengthof(DunMonstConvTbl);
+            int monIdx = dMonster[x][y];
+            MapMonster mon = { { 0, false, false }, 0, 0, 0, 0 };
+            if (monIdx != 0) {
+                MonsterStruct *ms = &monsters[monIdx - 1];
+                mon.moType.monUnique = ms->_muniqtype != 0;
+                if (!mon.moType.monUnique) {
+                    monIdx = ms->_mMTidx;
+                    monIdx += lengthof(DunMonstConvTbl);
                 } else {
-                    // monUniques.push_back(mon - 1);
-                    // mon = nummtypes + monUniques.size() - 1;
-                    mon = ms->_muniqtype;
+                    // monUniques.push_back(monIdx - 1);
+                    // monIdx = nummtypes + monUniques.size() - 1;
+                    monIdx = ms->_muniqtype;
                 }
                 // mon += lengthof(DunMonstConvTbl);
-                monType.monIndex = mon;
+                mon.moType.monIndex = monIdx;
             }
-            dun->setMonsterAt(x, y, monType, 0, 0);
-            int obj = dObject[x][y];
-            if (obj > 0) {
-                GetObjectStr(obj - 1);
-                ObjectStruct *os = &objects[obj - 1];
-                ObjStruct on;
-                on.otype = os->_otype;
-                on.baseFrame = os->_oGfxFrame;
-                if (on.baseFrame == 0 && os->_oAnimFlag != OAM_LOOP)
-                    on.baseFrame = 1;
-                on.animFrame = os->_oAnimFlag == OAM_LOOP ? 0 : -1;
-                on.name = infostr;
-                auto iter = objectTypes.begin();
-                for (; iter != objectTypes.end(); iter++) {
-                    if (*iter == on) {
-                        break;
-                    }
-                }
-                obj = lengthof(DunObjConvTbl) + std::distance(objectTypes.begin(), iter);
-                if (iter == objectTypes.end()) {
-                    objectTypes.push_back(on);
-                }
-            } else {
-                obj = 0;
-            }
-            dun->setObjectAt(x, y, obj);
+            dun->setMonsterAt(x, y, mon);
             dun->setRoomAt(x, y, dTransVal[x][y]);
         }
     }

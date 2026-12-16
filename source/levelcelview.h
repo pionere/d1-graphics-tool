@@ -190,8 +190,9 @@ private:
     void setTileIndex(int tileIndex);
     void swapSubtiles(unsigned subtileIndex0, unsigned subtileIndex1);
     void swapTiles(unsigned tileIndex0, unsigned tileIndex1);
-    void setMonsterType(int monsterIndex, bool monsterUnique);
-    void setMonsterOffset(const MapMonster &mon);
+    void setMonsterType(int monsterIndex, bool monsterUnique, int monsterDir, bool monsterDead);
+    void setObjectIndex(int objectIndex);
+    void setCurrentMonster(const MapMonster &mon);
 
     void selectTilesetPath(QString path);
     void selectAssetPath(QString path);
@@ -289,13 +290,16 @@ private slots:
     void on_dungeonObjectLineEdit_escPressed();
     void on_dungeonObjectComboBox_activated(int index);
     void on_dungeonObjectAddButton_clicked();
+    void on_dungeonObjectPreComboBox_activated(int index);
     void on_dungeonMonsterLineEdit_returnPressed();
     void on_dungeonMonsterLineEdit_escPressed();
     void on_dungeonMonsterCheckBox_clicked();
     void on_dungeonMonsterComboBox_activated(int index);
+    void on_dungeonMonsterAddButton_clicked();
     void on_dungeonMonsterXOffSpinBox_valueChanged(int value);
     void on_dungeonMonsterYOffSpinBox_valueChanged(int value);
-    void on_dungeonMonsterAddButton_clicked();
+    void on_dungeonMonsterDeadCheckBox_clicked();
+    void on_dungeonMonsterDirComboBox_activated(int index);
     void on_dungeonItemLineEdit_returnPressed();
     void on_dungeonItemLineEdit_escPressed();
     void on_dungeonItemComboBox_activated(int index);

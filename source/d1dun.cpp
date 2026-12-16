@@ -459,7 +459,7 @@ bool D1Dun::load(const QString &filePath, const OpenAsParam &params)
                 for (int y = 0; y < dunHeight * TILE_HEIGHT; y++) {
                     for (int x = 0; x < dunWidth * TILE_WIDTH; x++) {
                         in >> readWord;
-                        this->objects[y][x] = readWord;
+                        this->objects[y][x] = { readWord, 0 };
                     }
                 }
                 numLayers++;
@@ -649,10 +649,10 @@ bool D1Dun::save(const SaveAsParam &params)
             if (this->subtileProtections[y][x] != 0) {
                 layers |= 1 << 0;
             }
-            if (this->monsters[y][x].type.monIndex != 0) {
+            if (this->monsters[y][x].moType.monIndex != 0 || this->monsters[y][x].moType.monUnique) {
                 layers |= 1 << 1;
             }
-            if (this->objects[y][x] != 0) {
+            if (this->objects[y][x].oType != 0) {
                 layers |= 1 << 2;
             }
         }
@@ -842,7 +842,7 @@ bool D1Dun::save(const SaveAsParam &params)
         if (numLayers >= 2) {
             for (int y = 0; y < dunHeight * TILE_HEIGHT; y++) {
                 for (int x = 0; x < dunWidth * TILE_WIDTH; x++) {
-                    writeWord = this->monsters[y][x].type.monIndex | (this->monsters[y][x].type.monUnique ? 1 << 15 : 0);
+                    writeWord = this->monsters[y][x].moType.monIndex | (this->monsters[y][x].moType.monUnique ? 1 << 15 : 0);
                     out << writeWord;
                 }
             }
@@ -852,7 +852,7 @@ bool D1Dun::save(const SaveAsParam &params)
         if (numLayers >= 3) {
             for (int y = 0; y < dunHeight * TILE_HEIGHT; y++) {
                 for (int x = 0; x < dunWidth * TILE_WIDTH; x++) {
-                    writeWord = this->objects[y][x];
+                    writeWord = this->objects[y][x].oType;
                     out << writeWord;
                 }
             }
@@ -948,20 +948,24 @@ void D1Dun::compareTo(const LoadFileContent *fileContent) const
             }
             for (int y = 0; y < dunHeight * TILE_HEIGHT; y++) {
                 for (int x = 0; x < dunWidth * TILE_WIDTH; x++) {
-                    if (this->objects[y][x] != dunB->objects[y][x]) {
+                    if (this->objects[y][x].oType != dunB->objects[y][x].oType) {
                         reportDiff(QApplication::tr("object %1:%2 is %3 (was %4)").arg(x).arg(y)
-                            .arg(this->objects[y][x] == 0 ? "-" : this->getObjectName(this->objects[y][x]))
-                            .arg(dunB->objects[y][x] == 0 ? "-" : this->getObjectName(dunB->objects[y][x])), header);
+                            .arg(this->objects[y][x].oType == 0 ? "-" : this->getObjectName(this->objects[y][x].oType))
+                            .arg(dunB->objects[y][x].oType == 0 ? "-" : this->getObjectName(dunB->objects[y][x].oType)), header);
                     }
 
                 }
             }
             for (int y = 0; y < dunHeight * TILE_HEIGHT; y++) {
                 for (int x = 0; x < dunWidth * TILE_WIDTH; x++) {
-                    if (this->monsters[y][x].type != dunB->monsters[y][x].type) {
+                    const DunMonsterType &aMonster = this->monsters[y][x].moType;
+                    const DunMonsterType &bMonster = dunB->monsters[y][x].moType;
+                    if (this->monsters[y][x].moType != dunB->monsters[y][x].moType) {
+                        QString aMonsterName = (aMonster.monIndex || aMonster.monUnique) ? this->getMonsterName(aMonster) : QString("-");
+                        QString bMonsterName = (bMonster.monIndex || bMonster.monUnique) ? this->getMonsterName(bMonster) : QString("-");
                         reportDiff(QApplication::tr("monster %1:%2 is %3 (was %4)").arg(x).arg(y)
-                            .arg(this->monsters[y][x].type.monIndex == 0 ? "-" : this->getMonsterName(this->monsters[y][x].type))
-                            .arg(dunB->monsters[y][x].type.monIndex == 0 ? "-" : this->getMonsterName(dunB->monsters[y][x].type)), header);
+                            .arg(aMonsterName)
+                            .arg(bMonsterName), header);
                     }
 
                 }
@@ -1087,34 +1091,35 @@ void D1Dun::DrawGrid(QImage &image, int assetMpl, const QColor &color)
     }
 }
 
-QImage D1Dun::getObjectImage(int objectIndex, unsigned time)
+QImage D1Dun::getObjectImage(const MapObject &mapObj)
 {
     const ObjectCacheEntry *objEntry = nullptr;
     for (const auto &obj : this->objectCache) {
-        if (obj.objectIndex == objectIndex) {
+        if (obj.objectIndex == mapObj.oType) {
             objEntry = &obj;
             break;
         }
     }
     if (objEntry == nullptr) {
-        this->loadObject(objectIndex);
+        this->loadObject(mapObj.oType);
         objEntry = &this->objectCache.back();
     }
     QImage result = QImage();
     if (objEntry->objGfx != nullptr) {
         const int frameCount = objEntry->objGfx->getFrameCount();
         if (frameCount != 0) {
-            int baseFrameNum = objEntry->baseFrameNum;
+            int baseFrameNum = mapObj.baseFrameNum;
+            if (baseFrameNum == 0)
+                baseFrameNum = objEntry->baseFrameNum;
             if (baseFrameNum != 0) {
                 result = objEntry->objGfx->getFrameImage(baseFrameNum - 1);
             }
-            int animFrameNum = objEntry->animFrameNum;
+            int animFrameNum = mapObj.animFrameNum;
+            if (animFrameNum == 0)
+                animFrameNum = objEntry->animFrameNum;
             if (animFrameNum >= 0) {
-                if (animFrameNum == 0) {
-                    animFrameNum = 1 + (time % frameCount);
-                } else if (frameCount < animFrameNum) {
+                if (animFrameNum == 0 || frameCount < animFrameNum)
                     animFrameNum = 1;
-                }
                 QImage anim = objEntry->objGfx->getFrameImage(animFrameNum - 1);
                 if (result.isNull()) {
                     result = anim;
@@ -1134,22 +1139,24 @@ QImage D1Dun::getObjectImage(int objectIndex, unsigned time)
     return result;
 }
 
-QImage D1Dun::getMonsterImage(DunMonsterType monType, unsigned time)
+QImage D1Dun::getMonsterImage(const MapMonster &mapMon)
 {
     const MonsterCacheEntry *monEntry = nullptr;
     for (const auto &mon : this->monsterCache) {
-        if (mon.monType == monType) {
+        if (mon.monType == mapMon.moType) {
             monEntry = &mon;
             break;
         }
     }
     if (monEntry == nullptr) {
-        this->loadMonster(monType);
+        this->loadMonster(mapMon);
         monEntry = &this->monsterCache.back();
     }
-    if (monEntry->monGfx != nullptr) {
-        std::pair<int, int> frameIndices = monEntry->monGfx->getGroupFrameIndices(monEntry->monDir);
-        int frameIdx = frameIndices.first + (time % (frameIndices.second - frameIndices.first + 1));
+    if (monEntry->monGfx != nullptr && monEntry->monGfx->getGroupCount() > mapMon.moDir) {
+        const std::pair<int, int> frameIndices = monEntry->monGfx->getGroupFrameIndices(mapMon.moDir);
+        int frameIdx = frameIndices.first + ((unsigned)mapMon.frameNum % (unsigned)(frameIndices.second - frameIndices.first + 1));
+        if (mapMon.moType.monDeadFlag)
+            frameIdx = frameIndices.second;
         monEntry->monGfx->setPalette(monEntry->monPal);
         return monEntry->monGfx->getFrameImage(frameIdx);
     } else {
@@ -1403,6 +1410,7 @@ typedef struct SceneEntry {
             int scIdx;
             int scIdx1;
         };
+        const MapObject* mapObj;
         const MapMonster* mapMon;
     };
     int scPosx;
@@ -1587,7 +1595,7 @@ void D1Dun::DrawSceneItem(QPainter &dungeon, const SceneEntry &sceneEntry, unsig
     }
 }
 
-void D1Dun::DrawSceneObject(QPainter &dungeon, const SceneEntry &sceneEntry, unsigned cellWidth, bool &middleText, bool &bottomText, const DunDrawParam &params)
+void D1Dun::DrawSceneObject(QPainter &dungeon, const SceneEntry &sceneEntry, unsigned cellWidth, bool &middleText, bool &bottomText)
 {
     const unsigned backWidth = cellWidth;
     const unsigned backHeight = cellWidth / 2;
@@ -1595,12 +1603,12 @@ void D1Dun::DrawSceneObject(QPainter &dungeon, const SceneEntry &sceneEntry, uns
     int drawCursorY = sceneEntry.scPosy;
     unsigned cellCenterX = drawCursorX + backWidth / 2;
     unsigned cellCenterY = drawCursorY - backHeight / 2;
-    int objectIndex = sceneEntry.scIdx;
-    QImage objectImage = this->getObjectImage(objectIndex, params.time);
+    const MapObject &obj = *sceneEntry.mapObj;
+    QImage objectImage = this->getObjectImage(obj);
     if (!objectImage.isNull()) {
         dungeon.drawImage(drawCursorX + ((int)backWidth - objectImage.width()) / 2, drawCursorY - objectImage.height(), objectImage, 0, 0, -1, -1, Qt::NoFormatConversion | Qt::NoOpaqueDetection);
     } else {
-        QString text = this->getObjectName(objectIndex);
+        QString text = this->getObjectName(obj.oType);
         QFontMetrics fm(dungeon.font());
         unsigned textWidth = fm.horizontalAdvance(text);
         dungeon.drawText(cellCenterX - textWidth / 2, cellCenterY + (middleText ? 1 : -1) * fm.height() / 2, text);
@@ -1608,7 +1616,7 @@ void D1Dun::DrawSceneObject(QPainter &dungeon, const SceneEntry &sceneEntry, uns
     }
 }
 
-void D1Dun::DrawSceneMonster(QPainter &dungeon, const SceneEntry &sceneEntry, unsigned cellWidth, const DunDrawParam &params)
+void D1Dun::DrawSceneMonster(QPainter &dungeon, const SceneEntry &sceneEntry, unsigned cellWidth)
 {
     const unsigned backWidth = cellWidth;
     const unsigned backHeight = cellWidth / 2;
@@ -1616,15 +1624,14 @@ void D1Dun::DrawSceneMonster(QPainter &dungeon, const SceneEntry &sceneEntry, un
     int drawCursorY = sceneEntry.scPosy;
     unsigned cellCenterX = drawCursorX + backWidth / 2;
     unsigned cellCenterY = drawCursorY - backHeight / 2;
-    const MapMonster* mon = sceneEntry.mapMon;
-    const DunMonsterType &monType = mon->type;
-    QImage monImage = this->getMonsterImage(monType, params.time);
+    const MapMonster &mon = *sceneEntry.mapMon;
+    QImage monImage = this->getMonsterImage(mon);
     if (!monImage.isNull()) {
-        int xo = mon->mox;
-        int yo = mon->moy;
+        int xo = mon.mox;
+        int yo = mon.moy;
         dungeon.drawImage(drawCursorX + ((int)backWidth - monImage.width()) / 2 + xo, drawCursorY - monImage.height() + yo, monImage, 0, 0, -1, -1, Qt::NoFormatConversion | Qt::NoOpaqueDetection);
     } else {
-        QString text = this->getMonsterName(monType);
+        QString text = this->getMonsterName(mon.moType);
         QFontMetrics fm(dungeon.font());
         unsigned textWidth = fm.horizontalAdvance(text);
         dungeon.drawText(cellCenterX - textWidth / 2, cellCenterY - (3 * fm.height() / 2), text);
@@ -2045,7 +2052,7 @@ static SceneEntry* scene_placeEntry(unsigned numCells, unsigned numDungeonEntrie
     return cellEntry;
 }
 
-static void scene_addObject(int oi, POS32 opos, int lightIdx, unsigned zorder, SceneEntry* entry, std::vector<SceneEntry> &scene)
+static void scene_addObject(const MapObject &obj, POS32 opos, int lightIdx, unsigned zorder, SceneEntry* entry, std::vector<SceneEntry> &scene)
 {
     SceneEntry sceneEntry;
 
@@ -2054,7 +2061,7 @@ static void scene_addObject(int oi, POS32 opos, int lightIdx, unsigned zorder, S
     // sceneEntry.scTrans = FALSE; // gbCelTransparencyActive;
     sceneEntry.scPosx = opos.x;
     sceneEntry.scPosy = opos.y;
-    sceneEntry.scIdx = oi;
+    sceneEntry.mapObj = &obj;
 
     sceneEntry.scZOrder = zorder;
     sceneEntry.scNext = entry->scNext;
@@ -2092,6 +2099,26 @@ static void scene_addMonster(const MapMonster &mon, POS32 mpos, BYTE bFlag, int 
     // sceneEntry.scLight = lightIdx;
     sceneEntry.scTrans = trans; // gbCelTransparencyActive;
     sceneEntry.scOutClr = PAL16_RED + 9;
+    sceneEntry.scPosx = mpos.x;
+    sceneEntry.scPosy = mpos.y;
+    sceneEntry.mapMon = &mon;
+
+    sceneEntry.scZOrder = zorder;
+    sceneEntry.scNext = entry->scNext;
+
+    entry->scNext = scene.size();
+
+    scene.push_back(sceneEntry);
+}
+
+static void scene_addDeadMonsterEntry(const MapMonster &mon, POS32 mpos, BYTE bFlag, int lightIdx, unsigned zorder, SceneEntry* entry, std::vector<SceneEntry> &scene)
+{
+    SceneEntry sceneEntry;
+    // assert((unsigned)mnum < MAXMONSTERS);
+
+    sceneEntry.scType = SCT_DEAD_MONSTER;
+    // sceneEntry.scLight = lightIdx;
+    sceneEntry.scTrans = lightIdx; // gbCelTransparencyActive;
     sceneEntry.scPosx = mpos.x;
     sceneEntry.scPosy = mpos.y;
     sceneEntry.mapMon = &mon;
@@ -2228,18 +2255,39 @@ void D1Dun::drawLayer(QPainter &dunPainter, const DunDrawParam &params, int laye
         // for (int oi = 0; oi < numobjects; ++oi) {
         for (int y = 0; y < this->height; y++) {
         for (int x = 0; x < this->width; x++) {
-            int oi = this->objects[y][x];
-            if (oi == 0) continue;
+            const MapObject &obj = this->objects[y][x];
+            if (obj.oType == 0) continue;
             // if (obj._oModeFlags & OMF_RESERVED) continue;
             // adjust subtile position of large objects
             POS32 opos = DungeonToDunPos(x, y);
             POS32 pos = opos;
             unsigned typeOrder = ZOR_OBJECT << ZOR_SHIFT;
+            switch (obj.oPreFlag) {
+            case OPR_NORMAL: break;
+            case OPR_FLOOR: typeOrder = ZOR_PRE_OBJECT << ZOR_SHIFT; break;
+            case OPR_SHIFT_N:
+                pos.x -= DUN_WIDTH / 2 - (1 << DUN_SHIFT);
+                pos.y -= DUN_WIDTH / 2 - (1 << DUN_SHIFT);
+                break;
+            case OPR_SHIFT_NN:
+                // extra subtile at [-1,-1]
+                // assert(os->_oSolidFlag & 8);
+                pos.x -= DUN_WIDTH + DUN_WIDTH / 2 - (1 << DUN_SHIFT);
+                pos.y -= DUN_WIDTH + DUN_WIDTH / 2 - (1 << DUN_SHIFT);
+                break;
+            case OPR_SHIFT_NE:
+                // extra subtile at [-1,-1]
+                // assert(os->_oSolidFlag & 2);
+                pos.x -= DUN_WIDTH / 2 - (1 << DUN_SHIFT);
+                pos.y -= DUN_WIDTH + DUN_WIDTH / 2 - (1 << DUN_SHIFT);
+                break;
+            default: ASSUME_UNREACHABLE;
+            }
             const unsigned zorder = SubtileZOrder(pos) | typeOrder | OffsetZOrder(pos);
             SceneEntry* entry = scene_placeEntry(numCells, numDungeonEntries, zorder, scene);
             // if (entry == NULL) continue;
             int lightIdx = 0; // dLight[(unsigned)opos.x / DUN_WIDTH][(unsigned)os->_opos.y / DUN_WIDTH];
-            scene_addObject(oi, opos, lightIdx, zorder, entry, scene);
+            scene_addObject(obj, opos, lightIdx, zorder, entry, scene);
         }
         }
         }
@@ -2265,14 +2313,18 @@ void D1Dun::drawLayer(QPainter &dunPainter, const DunDrawParam &params, int laye
         for (int y = 0; y < this->height; y++) {
         for (int x = 0; x < this->width; x++) {
             const MapMonster &mon = this->monsters[y][x];
-            if (mon.type.monIndex == 0) continue;
+            if (mon.moType.monIndex == 0 && !mon.moType.monUnique) continue;
             POS32 mpos = DungeonToDunPos(x, y);
-            const unsigned zorder = SubtileZOrder(mpos) | ((ZOR_MONSTER) << ZOR_SHIFT) | OffsetZOrder(mpos);
+            const unsigned zorder = SubtileZOrder(mpos) | ((!mon.moType.monDeadFlag ? ZOR_MONSTER : ZOR_DEAD_MONSTER) << ZOR_SHIFT) | OffsetZOrder(mpos);
             SceneEntry* entry = scene_placeEntry(numCells, numDungeonEntries, zorder, scene);
             // if (entry == NULL) continue;
             BYTE bFlag = 0; // dFlags[(unsigned)mon->_mpos.x / DUN_WIDTH][(unsigned)mon->_mpos.y / DUN_WIDTH];
             int lightIdx = 0; // dLight[(unsigned)mon->_mpos.x / DUN_WIDTH][(unsigned)mon->_mpos.y / DUN_WIDTH];
-            scene_addMonster(mon, mpos, bFlag, lightIdx, zorder, entry, scene);
+            if (!mon.moType.monDeadFlag) {
+                scene_addMonster(mon, mpos, bFlag, lightIdx, zorder, entry, scene);
+            } else {
+                scene_addDeadMonsterEntry(mon, mpos, bFlag, lightIdx, zorder, entry, scene);
+            }
         }
         }
         }
@@ -2325,16 +2377,16 @@ void D1Dun::drawLayer(QPainter &dunPainter, const DunDrawParam &params, int laye
             // light_trn_index = entry->scLight;
             switch (entry->scType) {
             // case SCT_FLOOR:        DrawSceneFloor(dunPainter, *entry, cellWidth);       continue; // light
-            case SCT_CELL:         DrawSceneCell(dunPainter, *entry, cellWidth, params, middleText);               continue; // light, transp
-            case SCT_ITEM:         DrawSceneItem(dunPainter, *entry, cellWidth, bottomText);                       continue; // light
-            case SCT_OBJECT:       DrawSceneObject(dunPainter, *entry, cellWidth, middleText, bottomText, params); continue; // light
+            case SCT_CELL:         DrawSceneCell(dunPainter, *entry, cellWidth, params, middleText);       continue; // light, transp
+            case SCT_ITEM:         DrawSceneItem(dunPainter, *entry, cellWidth, bottomText);               continue; // light
+            case SCT_OBJECT:       DrawSceneObject(dunPainter, *entry, cellWidth, middleText, bottomText); continue; // light
             // case SCT_MISSILE:      DrawSceneMissile(dunPainter, *entry, cellWidth);     continue; // trn
-            // case SCT_TOWNER:       DrawSceneTowner(dunPainter, *entry, cellWidth);      continue;
+            // case SCT_TOWNER:
             case SCT_MONSTER:
-            case SCT_DEAD_MONSTER: DrawSceneMonster(dunPainter, *entry, cellWidth, params);                        continue; // trn
+            case SCT_DEAD_MONSTER: DrawSceneMonster(dunPainter, *entry, cellWidth);                        continue; // trn
             // case SCT_PLAYER:
             // case SCT_DEAD_PLAYER:  DrawScenePlayer(dunPainter, *entry, cellWidth);      continue; // trn
-            case SCT_SPECIAL:      DrawSceneSpecial(dunPainter, *entry);                                           continue; // light, transp
+            case SCT_SPECIAL:      DrawSceneSpecial(dunPainter, *entry);                                   continue; // light, transp
             case SCT_DUMMY:
                 // DrawSceneDummy(*entry);
                 break;
@@ -2433,8 +2485,8 @@ bool D1Dun::hasContentAt(int x, int y) const
     hasContent |= this->items[y][x] != 0;
     hasContent |= this->tileProtections[y / TILE_HEIGHT][x / TILE_WIDTH] != Qt::Unchecked;
     hasContent |= this->subtileProtections[y][x] != 0;
-    hasContent |= this->monsters[y][x].type.monIndex != 0;
-    hasContent |= this->objects[y][x] != 0;
+    hasContent |= this->monsters[y][x].moType.monIndex != 0 || this->monsters[y][x].moType.monUnique;
+    hasContent |= this->objects[y][x].oType != 0;
     hasContent |= this->rooms[y][x] != 0;
     return hasContent;
 }
@@ -2498,7 +2550,7 @@ bool D1Dun::setWidth(int newWidth, bool force)
     for (std::vector<MapMonster> &monsRow : this->monsters) {
         monsRow.resize(newWidth);
     }
-    for (std::vector<int> &objsRow : this->objects) {
+    for (std::vector<MapObject> &objsRow : this->objects) {
         objsRow.resize(newWidth);
     }
     for (std::vector<int> &roomsRow : this->rooms) {
@@ -2655,29 +2707,27 @@ MapMonster D1Dun::getMonsterAt(int posx, int posy) const
     return this->monsters[posy][posx];
 }
 
-bool D1Dun::setMonsterAt(int posx, int posy, const DunMonsterType monType, int xoff, int yoff)
+bool D1Dun::setMonsterAt(int posx, int posy, const MapMonster &mon)
 {
-    if (this->monsters[posy][posx].type == monType && this->monsters[posy][posx].mox == xoff && this->monsters[posy][posx].moy == yoff) {
+    if (this->monsters[posy][posx] == mon) {
         return false;
     }
-    this->monsters[posy][posx].type = monType;
-    this->monsters[posy][posx].mox = xoff;
-    this->monsters[posy][posx].moy = yoff;
+    this->monsters[posy][posx] = mon;
     this->modified = true;
     return true;
 }
 
-int D1Dun::getObjectAt(int posx, int posy) const
+MapObject D1Dun::getObjectAt(int posx, int posy) const
 {
     return this->objects[posy][posx];
 }
 
-bool D1Dun::setObjectAt(int posx, int posy, int objectIndex)
+bool D1Dun::setObjectAt(int posx, int posy, const MapObject &obj)
 {
-    if (this->objects[posy][posx] == objectIndex) {
+    if (this->objects[posy][posx] == obj) {
         return false;
     }
-    this->objects[posy][posx] = objectIndex;
+    this->objects[posy][posx] = obj;
     this->modified = true;
     return true;
 }
@@ -2994,18 +3044,18 @@ bool D1Dun::swapPositions(int mode, int posx0, int posy0, int posx1, int posy1)
             for (int dx = 0; dx < (mode == -1 ? TILE_WIDTH : 1); dx++) {
                 MapMonster mon0 = this->getMonsterAt(posx0 + dx, posy0 + dy);
                 MapMonster mon1 = this->getMonsterAt(posx1 + dx, posy1 + dy);
-                change |= this->setMonsterAt(posx0 + dx, posy0 + dy, mon1.type, mon1.mox, mon1.moy);
-                change |= this->setMonsterAt(posx1 + dx, posy1 + dy, mon0.type, mon0.mox, mon0.moy);
+                change |= this->setMonsterAt(posx0 + dx, posy0 + dy, mon1);
+                change |= this->setMonsterAt(posx1 + dx, posy1 + dy, mon0);
             }
         }
     }
     if (mode == -1 || mode == BEM_OBJECT) {
         for (int dy = 0; dy < (mode == -1 ? TILE_HEIGHT : 1); dy++) {
             for (int dx = 0; dx < (mode == -1 ? TILE_WIDTH : 1); dx++) {
-                int objectIndex0 = this->getObjectAt(posx0 + dx, posy0 + dy);
-                int objectIndex1 = this->getObjectAt(posx1 + dx, posy1 + dy);
-                change |= this->setObjectAt(posx0 + dx, posy0 + dy, objectIndex1);
-                change |= this->setObjectAt(posx1 + dx, posy1 + dy, objectIndex0);
+                MapObject obj0 = this->getObjectAt(posx0 + dx, posy0 + dy);
+                MapObject obj1 = this->getObjectAt(posx1 + dx, posy1 + dy);
+                change |= this->setObjectAt(posx0 + dx, posy0 + dy, obj1);
+                change |= this->setObjectAt(posx1 + dx, posy1 + dy, obj0);
             }
         }
     }
@@ -3202,7 +3252,7 @@ void D1Dun::loadObject(int objectIndex)
     this->objectCache.push_back(result);
 }
 
-void D1Dun::loadMonsterGfx(const QString &filePath, int dir, const QString &baseTrnFilePath, const QString &uniqueTrnFilePath, MonsterCacheEntry &result)
+void D1Dun::loadMonsterGfx(const QString &filePath, const QString &baseTrnFilePath, const QString &uniqueTrnFilePath, MonsterCacheEntry &result)
 {
     // check for existing entry
     unsigned i = 0;
@@ -3229,7 +3279,6 @@ void D1Dun::loadMonsterGfx(const QString &filePath, int dir, const QString &base
             return;
         }
     }
-    result.monDir = dir;
     if (!uniqueTrnFilePath.isEmpty()) {
         D1Trn *trn = new D1Trn();
         if (trn->load(uniqueTrnFilePath, result.monPal)) {
@@ -3270,41 +3319,41 @@ void D1Dun::loadMonsterGfx(const QString &filePath, int dir, const QString &base
     }
 }
 
-void D1Dun::loadMonster(const DunMonsterType &monType)
+void D1Dun::loadMonster(const MapMonster &mapMon)
 {
-    MonsterCacheEntry result = { monType, nullptr, 0, this->pal, nullptr, nullptr };
+    MonsterCacheEntry result = { mapMon.moType, nullptr, this->pal, nullptr, nullptr };
     // load a custom monster
     unsigned i = 0;
     for ( ; i < this->customMonsterTypes.size(); i++) {
         const CustomMonsterStruct &customMonster = this->customMonsterTypes[i];
-        if (customMonster.type == monType) {
+        if (customMonster.type == mapMon.moType) {
             QString cl2FilePath = customMonster.path;
-            this->loadMonsterGfx(cl2FilePath, customMonster.animGroup, customMonster.baseTrnPath, customMonster.uniqueTrnPath, result);
+            this->loadMonsterGfx(cl2FilePath, customMonster.baseTrnPath, customMonster.uniqueTrnPath, result);
             break;
         }
     }
     if (i >= this->customMonsterTypes.size() && !this->assetPath.isEmpty()) {
         // load normal monster
-        unsigned monBaseType = monType.monIndex;
-        if (!monType.monUnique && monBaseType < (unsigned)lengthof(MonstConvTbl) && MonstConvTbl[monBaseType] != 0) {
+        unsigned monBaseType = mapMon.moType.monIndex;
+        if (!mapMon.moType.monUnique && monBaseType < (unsigned)lengthof(MonstConvTbl) && MonstConvTbl[monBaseType] != 0) {
             const MonsterData &md = monsterdata[MonstConvTbl[monBaseType]];
             QString cl2FilePath = monfiledata[md.moFileNum].moGfxFile;
-            cl2FilePath.replace("%c", "n");
+            cl2FilePath.replace("%c", mapMon.moType.monDeadFlag ? "d" : "n");
             cl2FilePath = this->assetPath + "/" + cl2FilePath;
             QString baseTrnFilePath = getTrnFilePath(md.mTransFile, this->assetPath);
             QString uniqueTrnFilePath;
-            this->loadMonsterGfx(cl2FilePath, 0, baseTrnFilePath, uniqueTrnFilePath, result);
+            this->loadMonsterGfx(cl2FilePath, baseTrnFilePath, uniqueTrnFilePath, result);
         }
         // load unique monster
-        unsigned monUniqueType = monType.monIndex - 1;
-        if (monType.monUnique && monUniqueType < (unsigned)lengthof(uniqMonData) && uniqMonData[monUniqueType].mtype != MT_INVALID) {
+        unsigned monUniqueType = mapMon.moType.monIndex - 1;
+        if (mapMon.moType.monUnique && monUniqueType < (unsigned)lengthof(uniqMonData) && uniqMonData[monUniqueType].mtype != MT_INVALID) {
             const MonsterData &md = monsterdata[uniqMonData[monUniqueType].mtype];
             QString cl2FilePath = monfiledata[md.moFileNum].moGfxFile;
-            cl2FilePath.replace("%c", "n");
+            cl2FilePath.replace("%c", mapMon.moType.monDeadFlag ? "d" : "n");
             cl2FilePath = this->assetPath + "/" + cl2FilePath;
             QString baseTrnFilePath = getTrnFilePath(md.mTransFile, this->assetPath);
             QString uniqueTrnFilePath = getTrnFilePath(uniqMonData[monUniqueType].muTrans, this->assetPath);
-            this->loadMonsterGfx(cl2FilePath, 0, baseTrnFilePath, uniqueTrnFilePath, result);
+            this->loadMonsterGfx(cl2FilePath, baseTrnFilePath, uniqueTrnFilePath, result);
         }
     }
     this->monsterCache.push_back(result);
@@ -3417,10 +3466,10 @@ std::pair<int, int> D1Dun::collectSpace() const
             quint8 solFlags = this->sla->getSubProperties(subtileRef - 1);
             if (solFlags & (1 << 0))
                 continue; // subtile is non-passable
-            if ((this->subtileProtections[posy][posx] & 1) == 0 && this->monsters[posy][posx].type.monIndex == 0) {
+            if ((this->subtileProtections[posy][posx] & 1) == 0 && (this->monsters[posy][posx].moType.monIndex == 0 && !this->monsters[posy][posx].moType.monUnique)) {
                 spaceMonster++;
             }
-            if ((this->subtileProtections[posy][posx] & 2) == 0 && this->monsters[posy][posx].type.monIndex == 0 && this->objects[posy][posx] == 0) {
+            if ((this->subtileProtections[posy][posx] & 2) == 0 && (this->monsters[posy][posx].moType.monIndex == 0 && !this->monsters[posy][posx].moType.monUnique) && this->objects[posy][posx].oType == 0) {
                 spaceObject++;
             }
         }
@@ -3452,19 +3501,18 @@ void D1Dun::collectMonsters(std::vector<std::pair<DunMonsterType, int>> &foundMo
 {
     for (const std::vector<MapMonster> &monstersRow : this->monsters) {
         for (const MapMonster &mon : monstersRow) {
-            const DunMonsterType &monType = mon.type;
-            int monsterIndex = monType.monIndex;
-            if (monsterIndex == 0) {
+            const DunMonsterType &monType = mon.moType;
+            if (monType.monIndex == 0 && !monType.monUnique)
                 continue;
-            }
+            bool added = false;
             for (std::pair<DunMonsterType, int> &monsterEntry : foundMonsters) {
                 if (monsterEntry.first == monType) {
                     monsterEntry.second++;
-                    monsterIndex = 0;
+                    added = true;
                     break;
                 }
             }
-            if (monsterIndex != 0) {
+            if (!added) {
                 foundMonsters.push_back(std::pair<DunMonsterType, int>(monType, 1));
             }
         }
@@ -3473,19 +3521,20 @@ void D1Dun::collectMonsters(std::vector<std::pair<DunMonsterType, int>> &foundMo
 
 void D1Dun::collectObjects(std::vector<std::pair<int, int>> &foundObjects) const
 {
-    for (const std::vector<int> &objectsRow : this->objects) {
-        for (int objectIndex : objectsRow) {
-            if (objectIndex == 0) {
+    for (const std::vector<MapObject> &objectsRow : this->objects) {
+        for (const MapObject obj : objectsRow) {
+            if (obj.oType == 0) {
                 continue;
             }
+            bool added = false;
             for (std::pair<int, int> &objectEntry : foundObjects) {
-                if (objectEntry.first == objectIndex) {
+                if (objectEntry.first == obj.oType) {
                     objectEntry.second++;
-                    objectIndex = 0;
+                    added = true;
                 }
             }
-            if (objectIndex != 0) {
-                foundObjects.push_back(std::pair<int, int>(objectIndex, 1));
+            if (!added) {
+                foundObjects.push_back(std::pair<int, int>(obj.oType, 1));
             }
         }
     }
@@ -3554,7 +3603,7 @@ void D1Dun::checkProtections() const
         for (int x = 0; x < this->width; x++) {
             bool protection = (this->subtileProtections[y][x] & 1) != 0 && this->tileProtections[y / TILE_HEIGHT][x / TILE_WIDTH] != Qt::Unchecked;
             if (!protection) {
-                if (this->objects[y][x] != 0) {
+                if (this->objects[y][x].oType != 0) {
                     dProgressWarn() << tr("Subtile with an object is not protected at %1:%2.").arg(x).arg(y);
                     result = true;
                 }
@@ -3624,7 +3673,7 @@ void D1Dun::checkMonsters() const
     dProgress() << progress;
     for (int y = 0; y < this->height; y++) {
         for (int x = 0; x < this->width; x++) {
-            const DunMonsterType &monType = this->monsters[y][x].type;
+            const DunMonsterType &monType = this->monsters[y][x].moType;
             if (monType.monIndex == 0) {
                 if (monType.monUnique) {
                     dProgressWarn() << tr("An unique monster is indicated at %1:%2, but its index is zero which is not supported by the game (Diablo 1/DevilutionX).").arg(x).arg(y);
@@ -3668,7 +3717,7 @@ void D1Dun::checkObjects() const
     dProgress() << progress;
     for (int y = 0; y < this->height; y++) {
         for (int x = 0; x < this->width; x++) {
-            int objectIndex = this->objects[y][x];
+            int objectIndex = this->objects[y][x].oType;
             if (objectIndex == 0) {
                 continue;
             }
@@ -3687,7 +3736,7 @@ void D1Dun::checkObjects() const
                     result = true;
                 }
             }
-            if (this->monsters[y][x].type.monIndex != 0) {
+            if (this->monsters[y][x].moType.monIndex != 0 || this->monsters[y][x].moType.monUnique) {
                 dProgressErr() << tr("'%1' at %2:%3 is sharing a subtile with a monster.").arg(objectName).arg(x).arg(y);
                 result = true;
             }
@@ -3760,32 +3809,22 @@ bool D1Dun::removeMonsters()
     bool result = false;
     for (std::vector<MapMonster> &monstersRow : this->monsters) {
         for (MapMonster &mon : monstersRow) {
-            DunMonsterType &monType = mon.type;
-            if (monType.monIndex != 0 || monType.monUnique) {
-                monType.monIndex = 0;
-                monType.monUnique = false;
-                result = true;
-                this->modified = true;
-            }
-            mon.mox = 0;
-            mon.moy = 0;
+            result |= D1Dun::setMapMonster(mon, 0, false, false);
         }
     }
+    this->modified |= result;
     return result;
 }
 
 bool D1Dun::removeObjects()
 {
     bool result = false;
-    for (std::vector<int> &objectsRow : this->objects) {
-        for (int &objectIndex : objectsRow) {
-            if (objectIndex != 0) {
-                objectIndex = 0;
-                result = true;
-                this->modified = true;
-            }
+    for (std::vector<MapObject> &objectsRow : this->objects) {
+        for (MapObject &obj : objectsRow) {
+            result |= D1Dun::setMapObject(obj, 0);
         }
     }
+    this->modified |= result;
     return result;
 }
 
@@ -3884,17 +3923,14 @@ void D1Dun::loadMonsters(const D1Dun *srcDun)
     }
     for (int y = 0; y < std::min(this->height, srcDun->height); y++) {
         for (int x = 0; x < std::min(this->width, srcDun->width); x++) {
-            const DunMonsterType &newMonster = srcDun->monsters[y][x].type;
-            const DunMonsterType &currMonster = this->monsters[y][x].type;
-            if (newMonster.monIndex != 0 && currMonster != newMonster) {
-                if (currMonster.monIndex != 0) {
+            const DunMonsterType &newMonster = srcDun->monsters[y][x].moType;
+            const DunMonsterType currMonster = this->monsters[y][x].moType;
+            if ((newMonster.monIndex != 0 || newMonster.monUnique) && D1Dun::setMapMonster(this->monsters[y][x], newMonster.monIndex, newMonster.monUnique, newMonster.monDeadFlag)) {
+                if (currMonster.monIndex != 0 || currMonster.monUnique) {
                     QString currMonsterName = this->getMonsterName(currMonster);
                     QString newMonsterName = this->getMonsterName(newMonster);
                     dProgressWarn() << tr("'%1'(%2) %3monster at %4:%5 was replaced by '%6'(%7)%8.").arg(currMonsterName).arg(currMonster.monIndex).arg(currMonster.monUnique ? "unique " : "").arg(x).arg(y).arg(newMonsterName).arg(newMonster.monIndex).arg(newMonster.monUnique ? " unique monster" : "");
                 }
-                this->monsters[y][x].type = newMonster;
-                this->monsters[y][x].mox = 0;
-                this->monsters[y][x].moy = 0;
                 this->modified = true;
             }
         }
@@ -3908,15 +3944,14 @@ void D1Dun::loadObjects(const D1Dun *srcDun)
     }
     for (int y = 0; y < std::min(this->height, srcDun->height); y++) {
         for (int x = 0; x < std::min(this->width, srcDun->width); x++) {
-            int newObjectIndex = srcDun->objects[y][x];
-            int currObjectIndex = this->objects[y][x];
-            if (newObjectIndex != 0 && currObjectIndex != newObjectIndex) {
+            int newObjectIndex = srcDun->objects[y][x].oType;
+            int currObjectIndex = this->objects[y][x].oType;
+            if (newObjectIndex != 0 && D1Dun::setMapObject(this->objects[y][x], newObjectIndex)) {
                 if (currObjectIndex != 0) {
                     QString currObjectName = this->getObjectName(currObjectIndex);
                     QString newObjectName = this->getObjectName(newObjectIndex);
                     dProgressWarn() << tr("'%1'(%2) object at %3:%4 was replaced by '%5'(%6).").arg(currObjectName).arg(currObjectIndex).arg(x).arg(y).arg(newObjectName).arg(newObjectIndex);
                 }
-                this->objects[y][x] = newObjectIndex;
                 this->modified = true;
             }
         }
@@ -4104,7 +4139,7 @@ bool D1Dun::maskTilesFrom(const D1Dun *srcDun)
 
 bool D1Dun::needsProtectionAt(int posx, int posy) const
 {
-    if (this->objects[posy][posx] == 0 && this->monsters[posy][posx].type.monIndex == 0) {
+    if (this->objects[posy][posx].oType == 0 && (this->monsters[posy][posx].moType.monIndex == 0 || this->monsters[posy][posx].moType.monUnique)) {
         return false;
     }
     int subtileRef = this->subtiles[posy][posx];
@@ -4216,7 +4251,7 @@ void D1Dun::insertTileRow(int posy)
         this->subtilesZOrder.insert(this->subtilesZOrder.begin() + TILE_HEIGHT * tilePosY, std::vector<int>(this->width));
         this->items.insert(this->items.begin() + TILE_HEIGHT * tilePosY, std::vector<int>(this->width));
         this->monsters.insert(this->monsters.begin() + TILE_HEIGHT * tilePosY, std::vector<MapMonster>(this->width));
-        this->objects.insert(this->objects.begin() + TILE_HEIGHT * tilePosY, std::vector<int>(this->width));
+        this->objects.insert(this->objects.begin() + TILE_HEIGHT * tilePosY, std::vector<MapObject>(this->width));
         this->rooms.insert(this->rooms.begin() + TILE_HEIGHT * tilePosY, std::vector<int>(this->width));
     }
     // update subtiles to match the defaultTile - TODO: better solution?
@@ -4255,8 +4290,8 @@ void D1Dun::insertTileColumn(int posx)
         for (std::vector<MapMonster> &monsRow : this->monsters) {
             monsRow.insert(monsRow.begin() + TILE_WIDTH * tilePosX, MapMonster());
         }
-        for (std::vector<int> &objsRow : this->objects) {
-            objsRow.insert(objsRow.begin() + TILE_WIDTH * tilePosX, 0);
+        for (std::vector<MapObject> &objsRow : this->objects) {
+            objsRow.insert(objsRow.begin() + TILE_WIDTH * tilePosX, MapObject());
         }
         for (std::vector<int> &roomsRow : this->rooms) {
             roomsRow.insert(roomsRow.begin() + TILE_WIDTH * tilePosX, 0);
@@ -4319,7 +4354,7 @@ void D1Dun::removeTileColumn(int posx)
         for (std::vector<MapMonster> &monsRow : this->monsters) {
             monsRow.erase(monsRow.begin() + TILE_WIDTH * tilePosX);
         }
-        for (std::vector<int> &objsRow : this->objects) {
+        for (std::vector<MapObject> &objsRow : this->objects) {
             objsRow.erase(objsRow.begin() + TILE_WIDTH * tilePosX);
         }
         for (std::vector<int> &roomsRow : this->rooms) {
@@ -4329,6 +4364,31 @@ void D1Dun::removeTileColumn(int posx)
 
     this->width -= TILE_WIDTH;
     this->modified = true;
+}
+
+bool D1Dun::setMapMonster(MapMonster &dstMon, int monsterIndex, bool isUnique, bool isDead)
+{
+    if (dstMon.moType.monIndex == monsterIndex && dstMon.moType.monUnique == isUnique) {
+        return false;
+    }
+    dstMon.moType = { monsterIndex, isUnique, isDead };
+    dstMon.moDir = DIR_S;
+    dstMon.frameNum = 0;
+    dstMon.mox = 0;
+    dstMon.moy = 0;
+    return true;
+}
+
+bool D1Dun::setMapObject(MapObject &dstObj, int objectIndex)
+{
+    if (dstObj.oType == objectIndex) {
+        return false;
+    }
+    dstObj.oType = objectIndex;
+    dstObj.baseFrameNum = 0;
+    dstObj.animFrameNum = -1;
+    dstObj.oPreFlag = false;
+    return true;
 }
 
 bool D1Dun::changeTileAt(int tilePosX, int tilePosY, int tileRef)
@@ -4346,11 +4406,14 @@ bool D1Dun::changeTileAt(int tilePosX, int tilePosY, int tileRef)
 
 bool D1Dun::changeObjectAt(int posx, int posy, int objectIndex)
 {
-    int prevObject = this->objects[posy][posx];
+    MapObject &mapObj = this->objects[posy][posx];
+    int prevObject = mapObj.oType;
+    if (!D1Dun::setMapObject(mapObj, objectIndex)) {
+        return false;
+    }
     if (prevObject == objectIndex) {
         return false;
     }
-    this->objects[posy][posx] = objectIndex;
     if (objectIndex == 0) {
         dProgress() << tr("Removed Object '%1' from %2:%3.").arg(prevObject).arg(posx).arg(posy);
     } else if (prevObject == 0) {
@@ -4364,11 +4427,11 @@ bool D1Dun::changeObjectAt(int posx, int posy, int objectIndex)
 
 bool D1Dun::changeMonsterAt(int posx, int posy, int monsterIndex, bool isUnique)
 {
-    DunMonsterType prevMon = this->monsters[posy][posx].type;
-    if (prevMon.monIndex == monsterIndex && prevMon.monUnique == isUnique) {
+    MapMonster &mapMon = this->monsters[posy][posx];
+    DunMonsterType prevMon = mapMon.moType;
+    if (!D1Dun::setMapMonster(mapMon, monsterIndex, isUnique, false)) {
         return false;
     }
-    this->monsters[posy][posx].type = { monsterIndex, isUnique };
     if (monsterIndex == 0) {
         dProgress() << tr("Removed %1Monster '%2' from %3:%4.").arg(prevMon.monUnique ? "unique " : "").arg(prevMon.monIndex).arg(posx).arg(posy);
     } else if (prevMon.monIndex == 0) {
@@ -6038,6 +6101,8 @@ bool D1Dun::addResource(const AddResourceParam &params)
                 customObject.name = params.name;
                 customObject.path = params.path;
                 customObject.frameNum = params.frame;
+                // customObject.width = params.width;
+                customObject.coPreFlag = params.preFlag;
                 return true;
             }
         }
@@ -6047,6 +6112,8 @@ bool D1Dun::addResource(const AddResourceParam &params)
         customObject.name = params.name;
         customObject.path = params.path;
         customObject.frameNum = params.frame;
+        // customObject.width = params.width;
+        customObject.coPreFlag = params.preFlag;
         this->customObjectTypes.push_back(customObject);
     } break;
     case DUN_ENTITY_TYPE::MONSTER: {
@@ -6068,14 +6135,9 @@ bool D1Dun::addResource(const AddResourceParam &params)
         openParams.celWidth = params.width;
         D1Cl2::load(*monGfx, cl2FilePath, openParams);
         bool result = monGfx->getFrameCount() != 0;
-        bool resGroup = monGfx->getGroupCount() > params.frameGroup;
         delete monGfx;
         if (!result) {
             dProgressFail() << tr("Failed loading CL2 file: %1.").arg(QDir::toNativeSeparators(cl2FilePath));
-            return false;
-        }
-        if (!resGroup) {
-            dProgressFail() << tr("Not enough frame groups in the CL2 file: %1.").arg(QDir::toNativeSeparators(cl2FilePath));
             return false;
         }
         // check if the TRNs can be loaded
@@ -6099,7 +6161,7 @@ bool D1Dun::addResource(const AddResourceParam &params)
         }
         // remove cache entry
         for (unsigned i = 0; i < this->monsterCache.size(); i++) {
-            if (this->monsterCache[i].monType.monIndex == params.index && this->monsterCache[i].monType.monUnique == params.uniqueMon) {
+            if (this->monsterCache[i].monType.monIndex == params.index && this->monsterCache[i].monType.monUnique == params.uniqueMon && this->monsterCache[i].monType.monDeadFlag == params.preFlag) {
                 D1Gfx *gfx = this->monsterCache[i].monGfx;
                 this->monsterCache.erase(this->monsterCache.begin() + i);
                 if (gfx == nullptr) {
@@ -6120,7 +6182,7 @@ bool D1Dun::addResource(const AddResourceParam &params)
             }
         }
         // replace previous entry
-        DunMonsterType monType = { params.index, params.uniqueMon };
+        DunMonsterType monType = { params.index, params.uniqueMon, params.preFlag };
         for (unsigned i = 0; i < this->customMonsterTypes.size(); i++) {
             CustomMonsterStruct &customMonster = this->customMonsterTypes[i];
             if (customMonster.type == monType) {
@@ -6128,7 +6190,7 @@ bool D1Dun::addResource(const AddResourceParam &params)
                 customMonster.path = params.path;
                 customMonster.baseTrnPath = params.baseTrnPath;
                 customMonster.uniqueTrnPath = params.uniqueTrnPath;
-                customMonster.animGroup = params.frameGroup;
+                // customMonster.width = params.width;
                 return true;
             }
         }
@@ -6139,7 +6201,7 @@ bool D1Dun::addResource(const AddResourceParam &params)
         customMonster.path = params.path;
         customMonster.baseTrnPath = params.baseTrnPath;
         customMonster.uniqueTrnPath = params.uniqueTrnPath;
-        customMonster.animGroup = params.frameGroup;
+        // customMonster.width = params.width;
         this->customMonsterTypes.push_back(customMonster);
     } break;
     case DUN_ENTITY_TYPE::ITEM: {
@@ -6224,4 +6286,17 @@ const std::vector<CustomMonsterStruct> &D1Dun::getCustomMonsterTypes() const
 const std::vector<CustomItemStruct> &D1Dun::getCustomItemTypes() const
 {
     return this->customItemTypes;
+}
+
+void D1Dun::game_logic()
+{
+    // process monsters
+    for (unsigned y = 0; y < this->monsters.size(); y++) {
+        std::vector<MapMonster> &monstersRow = this->monsters[y];
+        for (unsigned x = 0; x < monstersRow.size(); x++) {
+            if (monstersRow[x].moType.monIndex != 0 || monstersRow[x].moType.monUnique) {
+                monstersRow[x].frameNum++;
+            }
+        }
+    }
 }

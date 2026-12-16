@@ -71,20 +71,35 @@ typedef enum dun_overlay_type {
 typedef struct DunMonsterType {
     int monIndex;
     bool monUnique;
-
+    bool monDeadFlag;
     bool operator==(const DunMonsterType &rhs) const {
-        return monIndex == rhs.monIndex && monUnique == rhs.monUnique;
+        return monIndex == rhs.monIndex && monUnique == rhs.monUnique && monDeadFlag == rhs.monDeadFlag;
     }
     bool operator!=(const DunMonsterType &rhs) const {
-        return monIndex != rhs.monIndex || monUnique != rhs.monUnique;
+        return monIndex != rhs.monIndex || monUnique != rhs.monUnique || monDeadFlag != rhs.monDeadFlag;
     }
 } DunMonsterType;
 Q_DECLARE_METATYPE(DunMonsterType);
 
+typedef struct MapObject {
+    int oType;
+    int baseFrameNum;
+    int animFrameNum;
+    int oPreFlag;
+    bool operator==(const MapObject & oobj) const {
+        return oType == oobj.oType && baseFrameNum == oobj.baseFrameNum && animFrameNum == oobj.animFrameNum && oPreFlag == oobj.oPreFlag;
+    };
+} MapObject;
+
 typedef struct MapMonster {
-    DunMonsterType type;
+    DunMonsterType moType;
+    int moDir;
+    int frameNum;
     int mox;
     int moy;
+    bool operator==(const MapMonster & omon) const {
+        return moType == omon.moType && moDir == omon.moDir && frameNum == omon.frameNum && mox == omon.mox && moy == omon.moy;
+    };
 } MapMonster;
 
 typedef struct DunObjectStruct {
@@ -96,6 +111,7 @@ typedef struct CustomObjectStruct {
     QString path;
     QString name;
     int frameNum;
+    bool coPreFlag;
 } CustomObjectStruct;
 
 typedef struct DunMonsterStruct {
@@ -104,7 +120,6 @@ typedef struct DunMonsterStruct {
 
 typedef struct CustomMonsterStruct {
     DunMonsterType type;
-    int animGroup;
     QString path;
     QString baseTrnPath;
     QString uniqueTrnPath;
@@ -128,7 +143,6 @@ typedef struct ObjectCacheEntry {
 typedef struct MonsterCacheEntry {
     DunMonsterType monType;
     D1Gfx *monGfx;
-    int monDir;
     D1Pal *monPal;
     D1Trn *monBaseTrn;
     D1Trn *monUniqueTrn;
@@ -164,8 +178,8 @@ public:
     void compareTo(const LoadFileContent *fileContent) const;
 
     QImage getImage(const DunDrawParam &params);
-    QImage getObjectImage(int objectIndex, unsigned time);
-    QImage getMonsterImage(DunMonsterType monType, unsigned time);
+    QImage getObjectImage(const MapObject &mapObj);
+    QImage getMonsterImage(const MapMonster &mapMon);
     QImage getItemImage(int itemIndex);
 
     void setPal(D1Pal *pal);
@@ -185,9 +199,9 @@ public:
     int getItemAt(int posx, int posy) const;
     bool setItemAt(int posx, int posy, int itemIndex);
     MapMonster getMonsterAt(int posx, int posy) const;
-    bool setMonsterAt(int posx, int posy, const DunMonsterType monType, int xoff, int yoff);
-    int getObjectAt(int posx, int posy) const;
-    bool setObjectAt(int posx, int posy, int objectIndex);
+    bool setMonsterAt(int posx, int posy, const MapMonster &mon);
+    MapObject getObjectAt(int posx, int posy) const;
+    bool setObjectAt(int posx, int posy, const MapObject &obj);
     int getRoomAt(int posx, int posy) const;
     bool setRoomAt(int posx, int posy, int roomIndex);
     Qt::CheckState getTileProtectionAt(int posx, int posy) const;
@@ -260,6 +274,8 @@ public:
     const std::vector<CustomItemStruct> &getCustomItemTypes() const;
     void clearAssets();
 
+    void game_logic();
+
     static void DrawDir(D1GfxFrame* frame, int assetMpl, int type);
     static void DrawGrid(QImage &image, int assetMpl, const QColor &color);
 
@@ -276,8 +292,8 @@ private:
     void DrawSceneCell(QPainter &dungeon, const SceneEntry &sceneEntry, unsigned cellWidth, const DunDrawParam &params, bool &middleText);
     void DrawSceneSpecial(QPainter &dungeon, const SceneEntry &sceneEntry);
     void DrawSceneItem(QPainter &dungeon, const SceneEntry &sceneEntry, unsigned cellWidth, bool &bottomText);
-    void DrawSceneObject(QPainter &dungeon, const SceneEntry &sceneEntry, unsigned cellWidth, bool &middleText, bool &bottomText, const DunDrawParam &params);
-    void DrawSceneMonster(QPainter &dungeon, const SceneEntry &sceneEntry, unsigned cellWidth, const DunDrawParam &params);
+    void DrawSceneObject(QPainter &dungeon, const SceneEntry &sceneEntry, unsigned cellWidth, bool &middleText, bool &bottomText);
+    void DrawSceneMonster(QPainter &dungeon, const SceneEntry &sceneEntry, unsigned cellWidth);
     void DrawSceneMissile(QPainter &dungeon, const SceneEntry &sceneEntry, unsigned cellWidth);
     void drawBack(QPainter &dungeon, unsigned cellWidth, int drawCursorX, int drawCursorY, const DunDrawParam &params);
     void drawFloor(QPainter &dungeon, unsigned cellWidth, int drawCursorX, int drawCursorY, int dunCursorX, int dunCursorY, const DunDrawParam &params);
@@ -287,10 +303,10 @@ private:
     void drawLayer(QPainter &dungeon, const DunDrawParam &params, int layer);
     void initVectors(int width, int height);
     void loadObjectGfx(const QString &filePath, ObjectCacheEntry &result);
-    void loadMonsterGfx(const QString &filePath, int dir, const QString &baseTrnFilePath, const QString &uniqueTrnFilePath, MonsterCacheEntry &result);
+    void loadMonsterGfx(const QString &filePath, const QString &baseTrnFilePath, const QString &uniqueTrnFilePath, MonsterCacheEntry &result);
     void loadItemGfx(const QString &filePath, int width, ItemCacheEntry &result);
     void loadObject(int objectIndex);
-    void loadMonster(const DunMonsterType &monType);
+    void loadMonster(const MapMonster &mapMon);
     void loadItem(int itemIndex);
     void updateSubtiles(int tilePosX, int tilePosY, int tileRef);
     bool changeTileAt(int tilePosX, int tilePosY, int tileRef);
@@ -301,6 +317,8 @@ private:
     bool changeSubtileProtectionAt(int posx, int posy, int protection);
     bool needsProtectionAt(int posx, int posy) const;
     bool hasContentAt(int posx, int posy) const;
+    static bool setMapMonster(MapMonster &dstMon, int monsterIndex, bool isUnique, bool isDead);
+    static bool setMapObject(MapObject &dstObj, int objectIndex);
 
     bool microColumnEmpty(int pn, int column) const;
     bool subtileFloorLeft(int pn) const;
@@ -330,7 +348,7 @@ private:
     std::vector<std::vector<int>> subtileProtections;
     std::vector<std::vector<int>> items;
     std::vector<std::vector<MapMonster>> monsters;
-    std::vector<std::vector<int>> objects;
+    std::vector<std::vector<MapObject>> objects;
     std::vector<std::vector<int>> rooms;
 
     int defaultTile;
