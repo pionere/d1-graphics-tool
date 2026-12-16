@@ -17,7 +17,7 @@ DungeonResourceDialog::~DungeonResourceDialog()
     delete ui;
 }
 
-void DungeonResourceDialog::initialize(DUN_ENTITY_TYPE t, int index, bool unique, D1Dun *d)
+void DungeonResourceDialog::initialize(DUN_ENTITY_TYPE t, int index, D1Dun *d)
 {
     this->dun = d;
 
@@ -31,7 +31,6 @@ void DungeonResourceDialog::initialize(DUN_ENTITY_TYPE t, int index, bool unique
         this->ui->frameLineEdit->setText("");
         this->ui->baseTrnFileLineEdit->setText("");
         this->ui->uniqueTrnFileLineEdit->setText("");
-        this->ui->uniqueMonCheckBox->setChecked(false);
         this->ui->preFlagCheckBox->setChecked(false);
         this->ui->preFlagComboBox->setCurrentIndex(0);
         // select window title
@@ -62,8 +61,6 @@ void DungeonResourceDialog::initialize(DUN_ENTITY_TYPE t, int index, bool unique
         this->ui->uniqueTrnFileBrowsePushButton->setVisible(t == DUN_ENTITY_TYPE::MONSTER);
         this->ui->uniqueTrnFileClearPushButton->setVisible(t == DUN_ENTITY_TYPE::MONSTER);
 
-        this->ui->uniqueMonCheckBox->setVisible(t == DUN_ENTITY_TYPE::MONSTER);
-
         this->ui->frameLabel->setVisible(t == DUN_ENTITY_TYPE::OBJECT);
         this->ui->frameLineEdit->setVisible(t == DUN_ENTITY_TYPE::OBJECT);
 
@@ -75,12 +72,10 @@ void DungeonResourceDialog::initialize(DUN_ENTITY_TYPE t, int index, bool unique
         this->adjustSize();
     }
 
-    if (this->prevIndex != index || this->prevUnique != unique) {
+    if (this->prevIndex != index) {
         this->prevIndex = index;
-        this->prevUnique = unique;
         if (index != 0) {
             this->ui->indexLineEdit->setText(QString::number(index));
-            this->ui->uniqueMonCheckBox->setChecked(unique);
         }
     }
 }
@@ -118,7 +113,6 @@ void DungeonResourceDialog::on_uniqueTrnFileBrowsePushButton_clicked()
         return;
     }
     this->ui->uniqueTrnFileLineEdit->setText(filePath);
-    this->ui->uniqueMonCheckBox->setChecked(true);
 }
 
 void DungeonResourceDialog::on_uniqueTrnFileClearPushButton_clicked()
@@ -146,7 +140,6 @@ void DungeonResourceDialog::on_addButton_clicked()
     params.frame = this->ui->frameLineEdit->text().toInt();
     params.baseTrnPath = this->ui->baseTrnFileLineEdit->text();
     params.uniqueTrnPath = this->ui->uniqueTrnFileLineEdit->text();
-    params.uniqueMon = this->ui->uniqueMonCheckBox->isChecked();
     params.preFlag = params.type == DUN_ENTITY_TYPE::OBJECT ? this->ui->preFlagComboBox->currentIndex() : this->ui->preFlagCheckBox->isChecked();
     if (params.frame < 0 && params.type == DUN_ENTITY_TYPE::OBJECT) {
         return;

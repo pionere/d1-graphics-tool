@@ -172,13 +172,13 @@ typedef struct ItemStruct {
 	BYTE _iMagical;	// item_quality
 	BYTE _iSelFlag;
 	BYTE _iSpawnIdx; // idx + 1 when the item is spawned, 0 otherwise
-	BOOLEAN _iAnimFlag;
-	const CelAnimBuf* _iAnimData;
+//	BOOLEAN _iAnimFlag;
+//	const CelAnimBuf* _iAnimData;
 	//unsigned _iAnimFrameLen; // Tick length of each frame in the current animation
-	unsigned _iAnimCnt;      // Increases by one each game tick, counting how close we are to _iAnimFrameLen
-	unsigned _iAnimLen;      // Number of frames in current animation -- unused
-	unsigned _iAnimFrame;    // Current frame of animation.
-	unsigned _iGfxFrame;     // the base frame of graphics
+//	unsigned _iAnimCnt;      // Increases by one each game tick, counting how close we are to _iAnimFrameLen
+//	unsigned _iAnimLen;      // Number of frames in current animation -- unused
+//	unsigned _iAnimFrame;    // Current frame of animation.
+//	unsigned _iGfxFrame;     // the base frame of graphics
 	//int _iAnimWidth;
 	//int _iAnimXOffset;
 	//BOOL _iPostDraw; // should be drawn during the post-phase (magic rock on the stand) -- unused
@@ -955,7 +955,9 @@ typedef struct LightListStruct {
 	BYTE _lunr;       // Previous radius of the vision/light
 	BOOLEAN _ldel;    // Whether the vision/light should be deleted
 	BOOLEAN _lunflag; // whether the vision/light should be restored around the source
-	BOOL _lmine;      // Whether the vision belongs to the local player
+	// BOOL _lmine;      // Whether the vision belongs to the local player
+	int8_t _lunxoff;
+	int8_t _lunyoff;
 } LightListStruct;
 
 //////////////////////////////////////////////////

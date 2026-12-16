@@ -70,13 +70,12 @@ typedef enum dun_overlay_type {
 
 typedef struct DunMonsterType {
     int monIndex;
-    bool monUnique;
     bool monDeadFlag;
     bool operator==(const DunMonsterType &rhs) const {
-        return monIndex == rhs.monIndex && monUnique == rhs.monUnique && monDeadFlag == rhs.monDeadFlag;
+        return monIndex == rhs.monIndex && monDeadFlag == rhs.monDeadFlag;
     }
     bool operator!=(const DunMonsterType &rhs) const {
-        return monIndex != rhs.monIndex || monUnique != rhs.monUnique || monDeadFlag != rhs.monDeadFlag;
+        return monIndex != rhs.monIndex || monDeadFlag != rhs.monDeadFlag;
     }
 } DunMonsterType;
 Q_DECLARE_METATYPE(DunMonsterType);
@@ -359,13 +358,13 @@ private:
     bool changeSubtileAt(int posx, int posy, int subtileRef);
     bool changeTileAt(int tilePosX, int tilePosY, int tileRef);
     bool changeObjectAt(int posx, int posy, int objectIndex);
-    bool changeMonsterAt(int posx, int posy, int monsterIndex, bool isUnique);
+    bool changeMonsterAt(int posx, int posy, int monsterIndex);
     bool changeItemAt(int posx, int posy, int itemIndex);
     bool changeTileProtectionAt(int tilePosX, int tilePosY, Qt::CheckState protection);
     bool changeSubtileProtectionAt(int posx, int posy, int protection);
     bool needsProtectionAt(int posx, int posy) const;
     bool hasContentAt(int posx, int posy) const;
-    static bool setMapMonster(MapMonster &dstMon, int monsterIndex, bool isUnique, bool isDead);
+    static bool setMapMonster(MapMonster &dstMon, int monsterIndex, bool isDead);
     static bool setMapObject(MapObject &dstObj, int objectIndex);
     static bool setMapMissile(MapMissile &dstMis, int misType);
 

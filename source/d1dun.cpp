@@ -777,7 +777,7 @@ bool D1Dun::save(const SaveAsParam &params)
             if (this->subtileProtections[y][x] != 0) {
                 layers |= 1 << 0;
             }
-            if (this->monsters[y][x].moType.monIndex != 0 || this->monsters[y][x].moType.monUnique) {
+            if (this->monsters[y][x].moType.monIndex != 0) {
                 layers |= 1 << 1;
             }
             if (this->objects[y][x].oType != 0) {
@@ -976,7 +976,7 @@ bool D1Dun::save(const SaveAsParam &params)
         if (numLayers >= 2) {
             for (int y = 0; y < dunHeight * TILE_HEIGHT; y++) {
                 for (int x = 0; x < dunWidth * TILE_WIDTH; x++) {
-                    writeWord = this->monsters[y][x].moType.monIndex | (this->monsters[y][x].moType.monUnique ? 1 << 15 : 0);
+                    writeWord = this->monsters[y][x].moType.monIndex;
                     out << writeWord;
                 }
             }
@@ -1095,8 +1095,8 @@ void D1Dun::compareTo(const LoadFileContent *fileContent) const
                     const DunMonsterType &aMonster = this->monsters[y][x].moType;
                     const DunMonsterType &bMonster = dunB->monsters[y][x].moType;
                     if (this->monsters[y][x].moType != dunB->monsters[y][x].moType) {
-                        QString aMonsterName = (aMonster.monIndex || aMonster.monUnique) ? this->getMonsterName(aMonster) : QString("-");
-                        QString bMonsterName = (bMonster.monIndex || bMonster.monUnique) ? this->getMonsterName(bMonster) : QString("-");
+                        QString aMonsterName = aMonster.monIndex != 0 ? this->getMonsterName(aMonster) : QString("-");
+                        QString bMonsterName = bMonster.monIndex != 0 ? this->getMonsterName(bMonster) : QString("-");
                         reportDiff(QApplication::tr("monster %1:%2 is %3 (was %4)").arg(x).arg(y)
                             .arg(aMonsterName)
                             .arg(bMonsterName), header);
@@ -2550,7 +2550,7 @@ void D1Dun::drawLayer(QPainter &dunPainter, const DunDrawParam &params, int laye
         for (int y = 0; y < this->height; y++) {
         for (int x = 0; x < this->width; x++) {
             const MapMonster &mon = this->monsters[y][x];
-            if (mon.moType.monIndex == 0 && !mon.moType.monUnique) continue;
+            if (mon.moType.monIndex == 0) continue;
             POS32 mpos = DungeonToDunPos(x, y);
             const unsigned zorder = SubtileZOrder(mpos) | ((!mon.moType.monDeadFlag ? ZOR_MONSTER : ZOR_DEAD_MONSTER) << ZOR_SHIFT) | OffsetZOrder(mpos);
             SceneEntry* entry = scene_placeEntry(numCells, numDungeonEntries, zorder, scene);
@@ -2748,7 +2748,7 @@ bool D1Dun::hasContentAt(int x, int y) const
     hasContent |= this->items[y][x] != 0;
     hasContent |= this->tileProtections[y / TILE_HEIGHT][x / TILE_WIDTH] != Qt::Unchecked;
     hasContent |= this->subtileProtections[y][x] != 0;
-    hasContent |= this->monsters[y][x].moType.monIndex != 0 || this->monsters[y][x].moType.monUnique;
+    hasContent |= this->monsters[y][x].moType.monIndex != 0;
     hasContent |= this->objects[y][x].oType != 0;
     hasContent |= this->rooms[y][x] != 0;
     hasContent |= this->missiles[y][x].miType != 0;
@@ -3473,19 +3473,12 @@ QString D1Dun::getMonsterName(const DunMonsterType &monType) const
         }
     }
     // check if it is built-in monster
-    // - normal monster
     unsigned monBaseType = monType.monIndex;
-    if (!monType.monUnique && monBaseType < (unsigned)lengthof(DunMonstConvTbl) && DunMonstConvTbl[monBaseType].name != nullptr) {
+    if (monBaseType < (unsigned)lengthof(DunMonstConvTbl) && DunMonstConvTbl[monBaseType].name != nullptr) {
         return DunMonstConvTbl[monBaseType].name;
     }
-    // - unique monster
-    unsigned monUniqType = monType.monIndex - 1;
-    if (monType.monUnique && monUniqType < (unsigned)lengthof(uniqMonData) && uniqMonData[monUniqType].mName != nullptr) {
-        return uniqMonData[monUniqType].mName;
-    }
     // out of options -> generic name
-    QString result = monType.monUnique ? tr("UniqMonster%1") : tr("Monster%1");
-    return result.arg(monType.monIndex);
+    return tr("Monster%1").arg(monType.monIndex);
 }
 
 QString D1Dun::getObjectName(int objectIndex) const
@@ -3679,25 +3672,21 @@ void D1Dun::loadMonster(const MapMonster &mapMon)
     if (i >= this->customMonsterTypes.size() && !this->assetPath.isEmpty()) {
         // load normal monster
         unsigned monBaseType = mapMon.moType.monIndex;
-        if (!mapMon.moType.monUnique && monBaseType < (unsigned)lengthof(MonstConvTbl) && MonstConvTbl[monBaseType] != 0) {
-            const MonsterData &md = monsterdata[MonstConvTbl[monBaseType]];
-            QString cl2FilePath = monfiledata[md.moFileNum].moGfxFile;
-            cl2FilePath.replace("%c", mapMon.moType.monDeadFlag ? "d" : "n");
-            cl2FilePath = this->assetPath + "/" + cl2FilePath;
-            QString baseTrnFilePath = getTrnFilePath(md.mTransFile, this->assetPath);
-            QString uniqueTrnFilePath;
-            this->loadMonsterGfx(cl2FilePath, baseTrnFilePath, uniqueTrnFilePath, result);
-        }
-        // load unique monster
-        unsigned monUniqueType = mapMon.moType.monIndex - 1;
-        if (mapMon.moType.monUnique && monUniqueType < (unsigned)lengthof(uniqMonData) && uniqMonData[monUniqueType].mtype != MT_INVALID) {
-            const MonsterData &md = monsterdata[uniqMonData[monUniqueType].mtype];
-            QString cl2FilePath = monfiledata[md.moFileNum].moGfxFile;
-            cl2FilePath.replace("%c", mapMon.moType.monDeadFlag ? "d" : "n");
-            cl2FilePath = this->assetPath + "/" + cl2FilePath;
-            QString baseTrnFilePath = getTrnFilePath(md.mTransFile, this->assetPath);
-            QString uniqueTrnFilePath = getTrnFilePath(uniqMonData[monUniqueType].muTrans, this->assetPath);
-            this->loadMonsterGfx(cl2FilePath, baseTrnFilePath, uniqueTrnFilePath, result);
+        if (monBaseType < (unsigned)lengthof(MonstConvTbl)) {
+            monBaseType = MonstConvTbl[monBaseType];
+            if (monBaseType != 0) {
+                const MonsterData &md = monsterdata[monBaseType];
+                QString cl2FilePath = monfiledata[md.moFileNum].moGfxFile;
+                cl2FilePath.replace("%c", mapMon.moType.monDeadFlag ? "d" : "n");
+                cl2FilePath = this->assetPath + "/" + cl2FilePath;
+                QString baseTrnFilePath = getTrnFilePath(md.mTransFile, this->assetPath);
+                QString uniqueTrnFilePath;
+                if (monBaseType >= MT_UNIQUE_FIRST) {
+                    unsigned monUniqueType = monBaseType - MT_UNIQUE_FIRST;
+                    uniqueTrnFilePath = getTrnFilePath(uniqMonData[monUniqueType].muTrans, this->assetPath);
+                }
+                this->loadMonsterGfx(cl2FilePath, baseTrnFilePath, uniqueTrnFilePath, result);
+            }
         }
     }
     this->monsterCache.push_back(result);
@@ -3917,10 +3906,10 @@ std::pair<int, int> D1Dun::collectSpace() const
             quint8 solFlags = this->sla->getSubProperties(subtileRef - 1);
             if (solFlags & (1 << 0))
                 continue; // subtile is non-passable
-            if ((this->subtileProtections[posy][posx] & 1) == 0 && (this->monsters[posy][posx].moType.monIndex == 0 && !this->monsters[posy][posx].moType.monUnique)) {
+            if ((this->subtileProtections[posy][posx] & 1) == 0 && this->monsters[posy][posx].moType.monIndex == 0) {
                 spaceMonster++;
             }
-            if ((this->subtileProtections[posy][posx] & 2) == 0 && (this->monsters[posy][posx].moType.monIndex == 0 && !this->monsters[posy][posx].moType.monUnique) && this->objects[posy][posx].oType == 0) {
+            if ((this->subtileProtections[posy][posx] & 2) == 0 && this->monsters[posy][posx].moType.monIndex == 0 && this->objects[posy][posx].oType == 0) {
                 spaceObject++;
             }
         }
@@ -3953,7 +3942,7 @@ void D1Dun::collectMonsters(std::vector<std::pair<DunMonsterType, int>> &foundMo
     for (const std::vector<MapMonster> &monstersRow : this->monsters) {
         for (const MapMonster &mon : monstersRow) {
             const DunMonsterType &monType = mon.moType;
-            if (monType.monIndex == 0 && !monType.monUnique)
+            if (monType.monIndex == 0)
                 continue;
             bool added = false;
             for (std::pair<DunMonsterType, int> &monsterEntry : foundMonsters) {
@@ -4126,10 +4115,6 @@ void D1Dun::checkMonsters() const
         for (int x = 0; x < this->width; x++) {
             const DunMonsterType &monType = this->monsters[y][x].moType;
             if (monType.monIndex == 0) {
-                if (monType.monUnique) {
-                    dProgressWarn() << tr("An unique monster is indicated at %1:%2, but its index is zero which is not supported by the game (Diablo 1/DevilutionX).").arg(x).arg(y);
-                    result = true;
-                }
                 continue;
             }
             int subtileRef = this->subtiles[y][x];
@@ -4187,7 +4172,7 @@ void D1Dun::checkObjects() const
                     result = true;
                 }
             }
-            if (this->monsters[y][x].moType.monIndex != 0 || this->monsters[y][x].moType.monUnique) {
+            if (this->monsters[y][x].moType.monIndex != 0) {
                 dProgressErr() << tr("'%1' at %2:%3 is sharing a subtile with a monster.").arg(objectName).arg(x).arg(y);
                 result = true;
             }
@@ -4388,11 +4373,11 @@ void D1Dun::loadMonsters(const D1Dun *srcDun)
         for (int x = 0; x < std::min(this->width, srcDun->width); x++) {
             const DunMonsterType &newMonster = srcDun->monsters[y][x].moType;
             const DunMonsterType currMonster = this->monsters[y][x].moType;
-            if ((newMonster.monIndex != 0 || newMonster.monUnique) && D1Dun::setMapMonster(this->monsters[y][x], newMonster.monIndex, newMonster.monUnique, newMonster.monDeadFlag)) {
-                if (currMonster.monIndex != 0 || currMonster.monUnique) {
+            if (newMonster.monIndex != 0 && D1Dun::setMapMonster(this->monsters[y][x], newMonster.monIndex, newMonster.monDeadFlag)) {
+                if (currMonster.monIndex != 0) {
                     QString currMonsterName = this->getMonsterName(currMonster);
                     QString newMonsterName = this->getMonsterName(newMonster);
-                    dProgressWarn() << tr("'%1'(%2) %3monster at %4:%5 was replaced by '%6'(%7)%8.").arg(currMonsterName).arg(currMonster.monIndex).arg(currMonster.monUnique ? "unique " : "").arg(x).arg(y).arg(newMonsterName).arg(newMonster.monIndex).arg(newMonster.monUnique ? " unique monster" : "");
+                    dProgressWarn() << tr("'%1'(%2) monster at %3:%4 was replaced by '%5'(%6).").arg(currMonsterName).arg(currMonster.monIndex).arg(x).arg(y).arg(newMonsterName).arg(newMonster.monIndex);
                 }
                 this->modified = true;
             }
@@ -4602,7 +4587,7 @@ bool D1Dun::maskTilesFrom(const D1Dun *srcDun)
 
 bool D1Dun::needsProtectionAt(int posx, int posy) const
 {
-    if (this->objects[posy][posx].oType == 0 && (this->monsters[posy][posx].moType.monIndex == 0 || this->monsters[posy][posx].moType.monUnique)) {
+    if (this->objects[posy][posx].oType == 0 && this->monsters[posy][posx].moType.monIndex == 0) {
         return false;
     }
     int subtileRef = this->subtiles[posy][posx];
@@ -4837,12 +4822,12 @@ void D1Dun::removeTileColumn(int posx)
     this->modified = true;
 }
 
-bool D1Dun::setMapMonster(MapMonster &dstMon, int monsterIndex, bool isUnique, bool isDead)
+bool D1Dun::setMapMonster(MapMonster &dstMon, int monsterIndex, bool isDead)
 {
-    if (dstMon.moType.monIndex == monsterIndex && dstMon.moType.monUnique == isUnique) {
+    if (dstMon.moType.monIndex == monsterIndex) {
         return false;
     }
-    dstMon.moType = { monsterIndex, isUnique, isDead };
+    dstMon.moType = { monsterIndex, isDead };
     dstMon.moDir = DIR_S;
     dstMon.frameNum = 0;
     dstMon.mox = 0;
@@ -4923,7 +4908,7 @@ bool D1Dun::changeObjectAt(int posx, int posy, int objectIndex)
     return true;
 }
 
-bool D1Dun::changeMonsterAt(int posx, int posy, int monsterIndex, bool isUnique)
+bool D1Dun::changeMonsterAt(int posx, int posy, int monsterIndex)
 {
     MapMonster &mapMon = this->monsters[posy][posx];
     DunMonsterType prevMon = mapMon.moType;
@@ -4931,11 +4916,11 @@ bool D1Dun::changeMonsterAt(int posx, int posy, int monsterIndex, bool isUnique)
         return false;
     }
     if (monsterIndex == 0) {
-        dProgress() << tr("Removed %1Monster '%2' from %3:%4.").arg(prevMon.monUnique ? "unique " : "").arg(prevMon.monIndex).arg(posx).arg(posy);
+        dProgress() << tr("Removed Monster '%1' from %2:%3.").arg(prevMon.monIndex).arg(posx).arg(posy);
     } else if (prevMon.monIndex == 0) {
-        dProgress() << tr("Added %1Monster '%2' to %3:%4.").arg(isUnique ? "unique " : "").arg(monsterIndex).arg(posx).arg(posy);
+        dProgress() << tr("Added Monster '%1' to %2:%3.").arg(monsterIndex).arg(posx).arg(posy);
     } else {
-        dProgress() << tr("Changed Monster at %1:%2 from '%3'%4 to '%5'%6.").arg(posx).arg(posy).arg(prevMon.monIndex).arg(prevMon.monUnique ? " unique monster" : "").arg(monsterIndex).arg(isUnique ? " unique monster" : "");
+        dProgress() << tr("Changed Monster at %1:%2 from '%3' to '%4'.").arg(posx).arg(posy).arg(prevMon.monIndex).arg(monsterIndex);
     }
     this->modified = true;
     return true;
@@ -5282,7 +5267,7 @@ void D1Dun::patch(int dunFileIndex)
         for (int y = 0; y < 18 * 2; y++) {
             for (int x = 0; x < 32 * 2; x++) {
                 change |= this->changeObjectAt(x, y, 0);
-                change |= this->changeMonsterAt(x, y, 0, false);
+                change |= this->changeMonsterAt(x, y, 0);
             }
         }
         // adjust the number of layers
@@ -5345,17 +5330,17 @@ void D1Dun::patch(int dunFileIndex)
         change |= this->changeTileAt(4, 3, 150);
         change |= this->changeTileAt(6, 7, 150);
         /*// add monsters from Blind2.DUN
-        change |= this->changeMonsterAt(1, 6, 32, false);
-        change |= this->changeMonsterAt(4, 1, 32, false);
-        change |= this->changeMonsterAt(6, 3, 32, false);
-        change |= this->changeMonsterAt(6, 9, 32, false);
-        change |= this->changeMonsterAt(5, 6, 32, false);
-        change |= this->changeMonsterAt(7, 5, 32, false);
-        change |= this->changeMonsterAt(7, 7, 32, false);
-        change |= this->changeMonsterAt(13, 14, 32, false);
-        change |= this->changeMonsterAt(14, 17, 32, false);
-        change |= this->changeMonsterAt(14, 11, 32, false);
-        change |= this->changeMonsterAt(15, 13, 32, false);*/
+        change |= this->changeMonsterAt(1, 6, 32);
+        change |= this->changeMonsterAt(4, 1, 32);
+        change |= this->changeMonsterAt(6, 3, 32);
+        change |= this->changeMonsterAt(6, 9, 32);
+        change |= this->changeMonsterAt(5, 6, 32);
+        change |= this->changeMonsterAt(7, 5, 32);
+        change |= this->changeMonsterAt(7, 7, 32);
+        change |= this->changeMonsterAt(13, 14, 32);
+        change |= this->changeMonsterAt(14, 17, 32);
+        change |= this->changeMonsterAt(14, 11, 32);
+        change |= this->changeMonsterAt(15, 13, 32);*/
         // remove obsolete 'protection' (item)
         // change |= this->changeTileProtectionAt(5, 10, Qt::Unchecked);
         // protect the main structure
@@ -5372,7 +5357,7 @@ void D1Dun::patch(int dunFileIndex)
         // remove monsters
         for (int y = 0; y < 11 * 2; y++) {
             for (int x = 0; x < 11 * 2; x++) {
-                change |= this->changeMonsterAt(x, y, 0, false);
+                change |= this->changeMonsterAt(x, y, 0);
             }
         }
         // adjust the number of layers
@@ -5466,21 +5451,21 @@ void D1Dun::patch(int dunFileIndex)
         change |= this->changeObjectAt(9, 24, 15);
         // replace monsters
         // - corridor
-        change |= this->changeMonsterAt(8, 3, 62, false);
-        change |= this->changeMonsterAt(9, 3, 62, false);
-        change |= this->changeMonsterAt(10, 3, 62, false);
-        change |= this->changeMonsterAt(5, 4, 62, false);
-        change |= this->changeMonsterAt(12, 4, 62, false);
+        change |= this->changeMonsterAt(8, 3, 62);
+        change |= this->changeMonsterAt(9, 3, 62);
+        change |= this->changeMonsterAt(10, 3, 62);
+        change |= this->changeMonsterAt(5, 4, 62);
+        change |= this->changeMonsterAt(12, 4, 62);
         // - left room
-        change |= this->changeMonsterAt(3, 8, 62, false);
-        change |= this->changeMonsterAt(3, 12, 62, false);
+        change |= this->changeMonsterAt(3, 8, 62);
+        change |= this->changeMonsterAt(3, 12, 62);
         // - right room
-        change |= this->changeMonsterAt(14, 8, 62, false);
-        change |= this->changeMonsterAt(14, 12, 62, false);
+        change |= this->changeMonsterAt(14, 8, 62);
+        change |= this->changeMonsterAt(14, 12, 62);
         // - front room
-        change |= this->changeMonsterAt(9, 22, 62, false);
-        change |= this->changeMonsterAt(6, 25, 62, false);
-        change |= this->changeMonsterAt(12, 25, 62, false);
+        change |= this->changeMonsterAt(9, 22, 62);
+        change |= this->changeMonsterAt(6, 25, 62);
+        change |= this->changeMonsterAt(12, 25, 62);
         // remove items
         change |= this->changeItemAt(9, 2, 0);*/
         // protect the main structure
@@ -5498,7 +5483,7 @@ void D1Dun::patch(int dunFileIndex)
         for (int y = 0; y < 16 * 2; y++) {
             for (int x = 0; x < 10 * 2; x++) {
                 change |= this->changeObjectAt(x, y, 0);
-                change |= this->changeMonsterAt(x, y, 0, false);
+                change |= this->changeMonsterAt(x, y, 0);
                 // change |= this->changeItemAt(x, y, 0);
             }
         }
@@ -5523,7 +5508,7 @@ void D1Dun::patch(int dunFileIndex)
                 if (x == 6 && y == 33) {
                     continue;
                 }
-                change |= this->changeMonsterAt(x, y, 0, false);
+                change |= this->changeMonsterAt(x, y, 0);
             }
         }
         break;
@@ -5567,9 +5552,9 @@ void D1Dun::patch(int dunFileIndex)
         // use the new shadows
         change |= this->changeTileAt(14, 5, 152);
         // add the unique monsters
-        change |= this->changeMonsterAt(16, 30, UMT_LAZARUS + 1, true);
-        change |= this->changeMonsterAt(24, 29, UMT_RED_VEX + 1, true);
-        change |= this->changeMonsterAt(22, 33, UMT_BLACKJADE + 1, true);
+        change |= this->changeMonsterAt(16, 30, 121); // UMT_LAZARUS
+        change |= this->changeMonsterAt(24, 29, 122); // UMT_RED_VEX
+        change |= this->changeMonsterAt(22, 33, 123); // UMT_BLACKJADE
         // replace books
         change |= this->changeObjectAt(10, 29, 47);
         change |= this->changeObjectAt(29, 30, 47);
@@ -5642,7 +5627,7 @@ void D1Dun::patch(int dunFileIndex)
         for (int y = 0; y < 23 * 2; y++) {
             for (int x = 0; x < 21 * 2; x++) {
                 change |= this->changeObjectAt(x, y, 0);
-                change |= this->changeMonsterAt(x, y, 0, false);
+                change |= this->changeMonsterAt(x, y, 0);
             }
         }
         // ensure the changing tiles are reserved
@@ -5678,19 +5663,19 @@ void D1Dun::patch(int dunFileIndex)
             }
         }
         // replace monsters from Warlord.DUN
-        change |= this->changeMonsterAt(2, 2, 100, false);
-        change |= this->changeMonsterAt(2, 10, 100, false);
-        change |= this->changeMonsterAt(13, 4, 100, false);
-        change |= this->changeMonsterAt(13, 9, 100, false);
-        change |= this->changeMonsterAt(10, 2, 100, false);
-        change |= this->changeMonsterAt(10, 10, 100, false);
+        change |= this->changeMonsterAt(2, 2, 100);
+        change |= this->changeMonsterAt(2, 10, 100);
+        change |= this->changeMonsterAt(13, 4, 100);
+        change |= this->changeMonsterAt(13, 9, 100);
+        change |= this->changeMonsterAt(10, 2, 100);
+        change |= this->changeMonsterAt(10, 10, 100);
         // add monsters from Warlord.DUN
-        change |= this->changeMonsterAt(6, 2, 100, false);
-        change |= this->changeMonsterAt(6, 10, 100, false);
-        change |= this->changeMonsterAt(11, 2, 100, false);
-        change |= this->changeMonsterAt(11, 10, 100, false);
+        change |= this->changeMonsterAt(6, 2, 100);
+        change |= this->changeMonsterAt(6, 10, 100);
+        change |= this->changeMonsterAt(11, 2, 100);
+        change |= this->changeMonsterAt(11, 10, 100);
         // - add the Warlord
-        change |= this->changeMonsterAt(6, 7, UMT_WARLORD + 1, true);
+        change |= this->changeMonsterAt(6, 7, 125); // UMT_WARLORD
         // add objects from Warlord.DUN
         change |= this->changeObjectAt(2, 3, 108);
         change |= this->changeObjectAt(2, 9, 108);
@@ -5744,7 +5729,7 @@ void D1Dun::patch(int dunFileIndex)
         // remove monsters, objects
         for (int y = 0; y < 14; y++) {
             for (int x = 0; x < 16; x++) {
-                change |= this->changeMonsterAt(x, y, 0, false);
+                change |= this->changeMonsterAt(x, y, 0);
                 change |= this->changeObjectAt(x, y, 0);
             }
         }
@@ -5782,15 +5767,15 @@ void D1Dun::patch(int dunFileIndex)
         // replace monsters
         for (int y = 7; y <= 9; y++) {
             for (int x = 7; x <= 13; x++) {
-                change |= this->changeMonsterAt(x, y, 16, false);
+                change |= this->changeMonsterAt(x, y, 16);
             }
         }
         // - remove monsters
-        change |= this->changeMonsterAt(1, 4, 0, false);
-        change |= this->changeMonsterAt(13, 5, 0, false);
-        change |= this->changeMonsterAt(7, 12, 0, false);
+        change |= this->changeMonsterAt(1, 4, 0);
+        change |= this->changeMonsterAt(13, 5, 0);
+        change |= this->changeMonsterAt(7, 12, 0);
         // - add unique
-        change |= this->changeMonsterAt(8, 12, UMT_SNOTSPIL + 1, true);
+        change |= this->changeMonsterAt(8, 12, 124); // UMT_SNOTSPIL
         // - add sign-chest
         change |= this->changeObjectAt(10, 3, 90);
         break;
@@ -5856,7 +5841,7 @@ void D1Dun::patch(int dunFileIndex)
         // remove monsters
         for (int y = 0; y < 16; y++) {
             for (int x = 0; x < 16; x++) {
-                change |= this->changeMonsterAt(x, y, 0, false);
+                change |= this->changeMonsterAt(x, y, 0);
             }
         }
         // adjust the number of layers
@@ -5913,19 +5898,19 @@ void D1Dun::patch(int dunFileIndex)
         change |= this->changeObjectAt(46, 34, 46);
         change |= this->changeObjectAt(52, 34, 46);
         // add the skeleton king
-        change |= this->changeMonsterAt(19, 31, UMT_SKELKING + 1, true);
+        change |= this->changeMonsterAt(19, 31, 120); // UMT_SKELKING
         // remove monsters
         for (int y = 21; y <= 41; y++) {
             for (int x = 13; x <= 39; x++) {
                 if (x >= 18 && y >= 30 && x <= 20 && y <= 32) {
                     continue;
                 }
-                change |= this->changeMonsterAt(x, y, 0, false);
+                change |= this->changeMonsterAt(x, y, 0);
             }
         }
         for (int y = 21; y <= 36; y++) {
             for (int x = 43; x <= 59; x++) {
-                change |= this->changeMonsterAt(x, y, 0, false);
+                change |= this->changeMonsterAt(x, y, 0);
             }
         }
         // protect subtiles from spawning monsters/objects
@@ -6092,7 +6077,7 @@ void D1Dun::patch(int dunFileIndex)
         for (int y = 0; y < 25 * 2; y++) {
             for (int x = 0; x < 37 * 2; x++) {
                 change |= this->changeObjectAt(x, y, 0);
-                change |= this->changeMonsterAt(x, y, 0, false);
+                change |= this->changeMonsterAt(x, y, 0);
                 // change |= this->changeItemAt(x, y, 0);
             }
         }
@@ -6127,9 +6112,9 @@ void D1Dun::patch(int dunFileIndex)
         change |= this->changeTileAt(4, 6, 2);
         // change |= this->changeTileAt(6, 3, 50);
         // - add the unique monsters
-        change |= this->changeMonsterAt(3, 6, UMT_LAZARUS + 1, true);
-        change |= this->changeMonsterAt(5, 3, UMT_RED_VEX + 1, true);
-        change |= this->changeMonsterAt(5, 9, UMT_BLACKJADE + 1, true);
+        change |= this->changeMonsterAt(3, 6, 121); // UMT_LAZARUS
+        change |= this->changeMonsterAt(5, 3, 122); // UMT_RED_VEX
+        change |= this->changeMonsterAt(5, 9, 123); // UMT_BLACKJADE
         // protect inner tiles from spawning additional monsters/objects
         for (int y = 0; y <= 5; y++) {
             for (int x = 0; x <= 5; x++) {
@@ -6277,7 +6262,7 @@ void D1Dun::patch(int dunFileIndex)
         // remove monsters
         for (int y = 0; y < 24; y++) {
             for (int x = 0; x < 22; x++) {
-                change |= this->changeMonsterAt(x, y, 0, false);
+                change |= this->changeMonsterAt(x, y, 0);
             }
         }
         // remove objects
@@ -6422,7 +6407,7 @@ void D1Dun::patch(int dunFileIndex)
         // remove monsters
         for (int y = 0; y < 22; y++) {
             for (int x = 0; x < 22; x++) {
-                change |= this->changeMonsterAt(x, y, 0, false);
+                change |= this->changeMonsterAt(x, y, 0);
             }
         }
         // remove objects
@@ -6459,9 +6444,9 @@ void D1Dun::patch(int dunFileIndex)
             }
         }
         // make diablo unique
-        change |= this->changeMonsterAt(8, 8, UMT_DIABLO + 1, true);
+        change |= this->changeMonsterAt(8, 8, 119, true); // UMT_DIABLO
         // replace the only black knight
-        change |= this->changeMonsterAt(4, 6, 101, false);
+        change |= this->changeMonsterAt(4, 6, 101);
         // protect changing tiles from objects
         // - SW-wall
         for (int y = 4; y < 14; y++) {
@@ -6524,7 +6509,7 @@ void D1Dun::patch(int dunFileIndex)
         // remove monsters
         for (int y = 0; y < 18; y++) {
             for (int x = 0; x < 18; x++) {
-                change |= this->changeMonsterAt(x, y, 0, false);
+                change |= this->changeMonsterAt(x, y, 0);
             }
         }
         // adjust the number of layers
@@ -6659,7 +6644,7 @@ bool D1Dun::addResource(const AddResourceParam &params)
         }
         // remove cache entry
         for (unsigned i = 0; i < this->monsterCache.size(); i++) {
-            if (this->monsterCache[i].monType.monIndex == params.index && this->monsterCache[i].monType.monUnique == params.uniqueMon && this->monsterCache[i].monType.monDeadFlag == params.preFlag) {
+            if (this->monsterCache[i].monType.monIndex == params.index && this->monsterCache[i].monType.monDeadFlag == params.preFlag) {
                 D1Gfx *gfx = this->monsterCache[i].monGfx;
                 this->monsterCache.erase(this->monsterCache.begin() + i);
                 if (gfx == nullptr) {
@@ -6680,7 +6665,7 @@ bool D1Dun::addResource(const AddResourceParam &params)
             }
         }
         // replace previous entry
-        DunMonsterType monType = { params.index, params.uniqueMon, params.preFlag };
+        DunMonsterType monType = { params.index, params.preFlag };
         for (unsigned i = 0; i < this->customMonsterTypes.size(); i++) {
             CustomMonsterStruct &customMonster = this->customMonsterTypes[i];
             if (customMonster.type == monType) {
@@ -6876,7 +6861,7 @@ void D1Dun::game_logic()
     for (unsigned y = 0; y < this->monsters.size(); y++) {
         std::vector<MapMonster> &monstersRow = this->monsters[y];
         for (unsigned x = 0; x < monstersRow.size(); x++) {
-            if (monstersRow[x].moType.monIndex != 0 || monstersRow[x].moType.monUnique) {
+            if (monstersRow[x].moType.monIndex != 0) {
                 monstersRow[x].frameNum++;
             }
         }

@@ -216,14 +216,6 @@ void InitItems()
 			PlaceQuestItemInArea(IDI_GLDNELIX, 5);
 		if (QuestStatus(Q_MUSHROOM))
 			PlaceQuestItemInArea(IDI_FUNGALTM, 5);
-#ifdef HELLFIRE
-		if (quests[Q_JERSEY]._qactive != QUEST_NOTAVAIL) {
-			if (currLvl._dLevelIdx == DLV_NEST4)
-				PlaceQuestItemInArea(IDI_BROWNSUIT, 3);
-			else if (currLvl._dLevelIdx == DLV_NEST3)
-				PlaceQuestItemInArea(IDI_GRAYSUIT, 3);
-		}
-#endif
 		if ((currLvl._dLevelIdx >= DLV_CATHEDRAL1 && currLvl._dLevelIdx <= DLV_CATHEDRAL4)
 		 || (currLvl._dLevelIdx >= DLV_CATACOMBS1 && currLvl._dLevelIdx <= DLV_CATACOMBS4))
 			PlaceInitItems();
@@ -1139,33 +1131,31 @@ void PlaceQuestItemInArea(int idx, int areasize)
 
 void RespawnItem(int ii)
 {
-	ItemStruct* is;
 #if 0
+	ItemStruct* is;
 	const CelAnimBuf* anim;
 
 	is = &items[ii];
 	anim = itemanims[ItemCAnimTbl[is->_iCurs]];
-//	is->_iAnimData = anim;
+	is->_iAnimData = anim;
 	//is->_iAnimLen = anim->caFrameCnt;
 	//is->_iAnimFrameLen = ITEM_ANIM_DELAY;
 	//is->_iAnimWidth = anim->caWidth;
 	//is->_iAnimXOffset = 0;
 	//is->_iPostDraw = FALSE;
 	is->_iSelFlag = FlipFlag ? 0 : 1;
+	if (FlipFlag) {
+		is->_iAnimFlag = TRUE;
+		is->_iAnimFrame = 1;
+		is->_iGfxFrame = anim->caFrameLen > 1 ? 0 : (anim->caFrameCnt + 1);
+		// assert(gbGameLogicProgress < GLP_ITEMS_DONE || deltaload);
+		is->_iAnimCnt = -1;
+	} else {
 		is->_iAnimFlag = anim->caFrameCnt > anim->caFrameLen;
 		is->_iAnimFrame = anim->caFrameCnt > anim->caFrameLen ? anim->caFrameLen : 0;
 		is->_iGfxFrame = anim->caFrameCnt + 1;
 		//is->_iAnimCnt = -1;
-#else
-	int it;
-
-	is = &items[ii];
-	it = ItemCAnimTbl[is->_iCurs];
-	is->_iAnimLen = itemfiledata[it].iAnimLen;
-	is->_iSelFlag = 1;
-		is->_iAnimFrame = 0;
-		is->_iGfxFrame = is->_iAnimLen;
-		is->_iAnimFlag = is->_iCurs == ICURS_MAGIC_ROCK;
+	}
 #endif
 }
 
