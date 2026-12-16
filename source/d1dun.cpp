@@ -184,7 +184,7 @@ const DunMonsterStruct DunMonstConvTbl[128] = {
                { nullptr }, //MT_RFALLSP,
 /*MT_DFALLSP*/ { "Carver" }, // Q_PWATER
                { nullptr }, //MT_YFALLSP,
-               { nullptr }, // {   8, DMOFILE_FALLSP, "FalSpear\\Blue",  "Dark One" }, // Monster from banner2.dun,
+               { nullptr }, //MT_BFALLSP // Monster from banner2.dun,
                { nullptr }, //MT_WSKELAX,
                { nullptr }, //MT_TSKELAX,
 /*MT_RSKELAX*/ { "Burning Dead" }, // SklKng2.DUN
@@ -295,15 +295,15 @@ const DunMonsterStruct DunMonstConvTbl[128] = {
                { nullptr },
                { nullptr }, //MT_GOLEM,
                { nullptr },
-               { nullptr },
-               { nullptr }, // Monster from blood1.dun and blood2.dun
-               { nullptr },
-               { nullptr },
-               { nullptr },
-               { nullptr }, // { "Snotspill" }, // Banner2.dun
-               { nullptr },
-               { nullptr },
-               { nullptr }, ///MT_BIGFALL,
+/*UMT_DIABLO*/   { "The Dark Lord" },
+/*UMT_SKELKING*/ { "Skeleton King" }, // Monster from blood1.dun and blood2.dun
+/*UMT_LAZARUS*/  { "Arch-Bishop Lazarus" },
+/*UMT_RED_VEX*/  { "Red Vex" },
+/*UMT_BLACKJADE*/{ "Black Jade" },
+/*UMT_SNOTSPIL*/ { "Snotspill" }, // Banner2.dun
+/*UMT_WARLORD*/  { "Warlord of Blood" },
+                 { nullptr },
+                 { nullptr }, ///MT_BIGFALL,
     // clang-format on
 };
 
