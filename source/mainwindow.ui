@@ -208,6 +208,7 @@
     <addaction name="actionRemoveItems_Dungeon"/>
     <addaction name="actionRemoveMonsters_Dungeon"/>
     <addaction name="actionRemoveObjects_Dungeon"/>
+    <addaction name="actionRemoveMissiles_Dungeon"/>
    </widget>
    <widget class="QMenu" name="menuDungeonLoad">
     <property name="title">
@@ -1286,6 +1287,14 @@
    </property>
    <property name="toolTip">
     <string>Load objects from another dungeon</string>
+   </property>
+  </action>
+  <action name="actionRemoveMissiles_Dungeon">
+   <property name="text">
+    <string>Missiles</string>
+   </property>
+   <property name="toolTip">
+    <string>Remove every missile from the dungeon</string>
    </property>
   </action>
   <action name="actionGenerate_Dungeon">
