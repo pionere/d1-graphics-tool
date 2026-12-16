@@ -770,19 +770,10 @@ void EnterGameLevel(D1Dun *dun, D1Tileset *tileset, LevelCelView *view, const Ge
         for (int x = 0; x < MAXDUNX; x++) {
             dun->setSubtileAt(x, y, dPiece[x][y]);
             int monIdx = dMonster[x][y];
-            MapMonster mon = { { 0, false, false }, 0, 0, 0, 0 };
+            MapMonster mon = { { 0, false }, 0, 0, 0, 0 };
             if (monIdx != 0) {
                 MonsterStruct *ms = &monsters[monIdx - 1];
-                mon.moType.monUnique = ms->_muniqtype != 0;
-                if (!mon.moType.monUnique) {
-                    monIdx = ms->_mMTidx;
-                    monIdx += lengthof(DunMonstConvTbl);
-                } else {
-                    // monUniques.push_back(monIdx - 1);
-                    // monIdx = nummtypes + monUniques.size() - 1;
-                    monIdx = ms->_muniqtype;
-                }
-                // mon += lengthof(DunMonstConvTbl);
+                monIdx += lengthof(DunMonstConvTbl);
                 mon.moType.monIndex = monIdx;
             }
             dun->setMonsterAt(x, y, mon);
@@ -814,27 +805,15 @@ void EnterGameLevel(D1Dun *dun, D1Tileset *tileset, LevelCelView *view, const Ge
         monRes.path = assetPath + "/" + monRes.path;
         // monRes.width = monfiledata[md.cmFileNum].moWidth;
         monRes.baseTrnPath = getTrnFilePath(monsterdata[md.cmType].mTransFile, assetPath);
-        monRes.uniqueMon = false;
+        if (md.cmType > MT_UNIQUE_FIRST) {
+            int minionType = uniqMonData[md.cmType - MT_UNIQUE_FIRST].mtype;
+            if (minionType != MT_INVALID) {
+                monRes.uniqueTrnPath = monRes.baseTrnPath;
+                monRes.baseTrnPath = getTrnFilePath(monsterdata[minionType].mTransFile, assetPath);
+            }
+        }
         dun->addResource(monRes);
     }
-    // - unique
-    /*for (unsigned i = 0; i < monUniques.size(); i++) {
-        int mon = monUniques[i];
-        MonsterStruct *ms = &monsters[mon];
-        const MapMonData &md = mapMonTypes[ms->_mMTidx];
-        AddResourceParam monRes = AddResourceParam();
-        monRes.type = DUN_ENTITY_TYPE::MONSTER;
-        monRes.index = lengthof(DunMonstConvTbl) + nummtypes + i;
-        monRes.name = ms->_mName;
-        monRes.path = monfiledata[md.cmFileNum].moGfxFile;
-        monRes.path.replace("%c", "N");
-        monRes.path = assetPath + "/" + monRes.path;
-        monRes.width = monfiledata[md.cmFileNum].moWidth;
-        monRes.baseTrnPath = getTrnFilePath(monsterdata[md.cmType].mTransFile, assetPath);
-        monRes.uniqueTrnPath = getTrnFilePath(uniqMonData[ms->_muniqtype - 1].muTrans, assetPath);
-        monRes.uniqueMon = true;
-        dun->addResource(monRes);
-    }*/
     // add objects
     for (unsigned i = 0; i < objectTypes.size(); i++) {
         const ObjStruct &objType = objectTypes[i];
