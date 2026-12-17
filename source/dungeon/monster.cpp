@@ -573,7 +573,7 @@ static void InitMonster(int mnum, int dir, int mtidx, POS32 pos)
 		mon->_muniqtype = mon->_mType - MT_UNIQUE_FIRST + 1;
 		mon->_mNameColor = COL_GOLD;
 
-		const UniqMonData* uniqm = &uniqMonData[mon->_muniqtype - 1];
+		const UniqMonData* uniqm = &uniqMonData[mon->_mType - MT_UNIQUE_FIRST];
 		if (uniqm->mtalkmsg != TEXT_NONE) {
 			mon->_mgoal = MGOAL_TALKING;
 			mon->_mgoalvar1 = FALSE;           // TALK_INQUIRING

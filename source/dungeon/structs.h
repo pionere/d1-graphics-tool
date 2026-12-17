@@ -618,14 +618,11 @@ typedef struct MonEnemyStruct {
 } MonEnemyStruct;
 
 typedef struct UniqMonData {
-	int mtype; // _monster_id
-	const char* mName;
-	BYTE muTrans;
+	BYTE muType;     // _monster_id
 	BYTE muLevelIdx; // level-index to place the monster (dungeon_level)
-	BYTE mUnqFlags;// _uniq_monster_flag
-	BYTE mQuestId; // quest_id
-	int mtalkmsg;  // _speech_id
-	ALIGNMENT64(2)
+	BYTE mUnqFlags;  // _uniq_monster_flag
+	BYTE mQuestId;   // quest_id
+	int mtalkmsg;    // _speech_id
 } UniqMonData;
 
 typedef struct MinionMonData {

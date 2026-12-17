@@ -511,123 +511,123 @@ const BYTE MonstConvTbl[128] = {
 /** Contains the data related to each unique monster ID. */
 const UniqMonData uniqMonData[NUM_UMTYPES] = {
 	// clang-format off
-//                  mtype,       mName,                      muTrans,          muLevelIdx,     mUnqFlags, mQuestId,  mtalkmsg
-/*UMT_GARBUD*/    { MT_NGOATMC,  "Gharbad the Weak",         TRN_UMON_BSDB,    DLV_CATHEDRAL4,         0, Q_GARBUD,  TEXT_GARBUD1,  ALIGN64 },
-/*UMT_SKELKING*/  { MT_INVALID,  "Skeleton King",            TRN_NONE,         0,                      0, Q_INVALID, TEXT_NONE,     ALIGN64 },
-/*UMT_ZHAR*/      { MT_NMAGE,    "Zhar the Mad",             TRN_UMON_GENERAL, DLV_CATACOMBS4,         0, Q_ZHAR,    TEXT_ZHAR1,    ALIGN64 },
-/*UMT_SNOTSPIL*/  { MT_BFALLSP,  "Snotspill",                TRN_NONE,         0,                      0, Q_INVALID, TEXT_BANNER10, ALIGN64 },
-/*UMT_LAZARUS*/   { MT_BMAGE,    "Arch-Bishop Lazarus",      TRN_UMON_GENERAL, 0,                      0, Q_INVALID, TEXT_VILE13,   ALIGN64 },
-/*UMT_RED_VEX*/   { MT_RSUCC,    "Red Vex",                  TRN_UMON_REDV,    0,                      0, Q_INVALID, TEXT_VILE13,   ALIGN64 },
-/*UMT_BLACKJADE*/ { MT_RSUCC,    "Black Jade",               TRN_UMON_BLKJD,   0,                      0, Q_INVALID, TEXT_VILE13,   ALIGN64 },
-/*UMT_LACHDAN*/   { MT_GBLACK,   "Lachdanan",                TRN_UMON_BHKA,    DLV_HELL2,      UMF_LIGHT, Q_VEIL,    TEXT_VEIL9,    ALIGN64 },
-/*UMT_WARLORD*/   { MT_BBLACK,   "Warlord of Blood",         TRN_UMON_GENERAL, 0,                      0, Q_INVALID, TEXT_WARLRD9,  ALIGN64 },
-/*UMT_BUTCHER*/   { MT_INVALID,  "The Butcher",              TRN_NONE,         0,                      0, Q_INVALID, TEXT_NONE,     ALIGN64 },
-/*UMT_DIABLO*/    { MT_INVALID,  "The Dark Lord",            TRN_NONE,         0,                      0, Q_INVALID, TEXT_NONE,     ALIGN64 },
-/*UMT_ZAMPHIR*/   { MT_YSNEAK,   "Zamphir",                  TRN_UMON_GENERAL, DLV_CAVES2,     UMF_GROUP, Q_INVALID, TEXT_NONE,     ALIGN64 },
+//                  mtype,       muLevelIdx,     mUnqFlags, mQuestId,  mtalkmsg
+/*UMT_GARBUD*/    { MT_NGOATMC,  DLV_CATHEDRAL4, 0,         Q_GARBUD,  TEXT_GARBUD1  },
+/*UMT_SKELKING*/  { MT_INVALID,  0,              0,         Q_INVALID, TEXT_NONE     },
+/*UMT_ZHAR*/      { MT_NMAGE,    DLV_CATACOMBS4, 0,         Q_ZHAR,    TEXT_ZHAR1    },
+/*UMT_SNOTSPIL*/  { MT_BFALLSP,  0,              0,         Q_INVALID, TEXT_BANNER10 },
+/*UMT_LAZARUS*/   { MT_BMAGE,    0,              0,         Q_INVALID, TEXT_VILE13   },
+/*UMT_RED_VEX*/   { MT_RSUCC,    0,              0,         Q_INVALID, TEXT_VILE13   },
+/*UMT_BLACKJADE*/ { MT_RSUCC,    0,              0,         Q_INVALID, TEXT_VILE13   },
+/*UMT_LACHDAN*/   { MT_GBLACK,   DLV_HELL2,      UMF_LIGHT, Q_VEIL,    TEXT_VEIL9    },
+/*UMT_WARLORD*/   { MT_BBLACK,   0,              0,         Q_INVALID, TEXT_WARLRD9  },
+/*UMT_BUTCHER*/   { MT_INVALID,  0,              0,         Q_INVALID, TEXT_NONE     },
+/*UMT_DIABLO*/    { MT_INVALID,  0,              0,         Q_INVALID, TEXT_NONE     },
+/*UMT_ZAMPHIR*/   { MT_YSNEAK,   DLV_CAVES2,     UMF_GROUP, Q_INVALID, TEXT_NONE     },
 #ifdef HELLFIRE
-/*UMT_HORKDMN*/   { MT_INVALID,  "Hork Demon",               TRN_NONE,         DLV_NEST3,              0, Q_INVALID, TEXT_NONE,     ALIGN64 },
-/*UMT_DEFILER*/   { MT_INVALID,  "The Defiler",              TRN_NONE,         DLV_NEST4,              0, Q_INVALID, TEXT_NONE,     ALIGN64 },
-/*UMT_NAKRUL*/    { MT_INVALID,  "Na-Krul",                  TRN_NONE,         0,                      0, Q_INVALID, TEXT_NONE,     ALIGN64 },
+/*UMT_HORKDMN*/   { MT_INVALID,  DLV_NEST3,      0,         Q_INVALID, TEXT_NONE     },
+/*UMT_DEFILER*/   { MT_INVALID,  DLV_NEST4,      0,         Q_INVALID, TEXT_NONE     },
+/*UMT_NAKRUL*/    { MT_INVALID,  0,              0,         Q_INVALID, TEXT_NONE     },
 #endif
-                  { MT_TSKELAX,  "Bonehead Keenaxe",         TRN_UMON_BHKA,    DLV_CATHEDRAL2,  UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_RFALLSD,  "Bladeskin the Slasher",    TRN_UMON_BSTS,    DLV_CATHEDRAL2,  UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_NZOMBIE,  "Soulpus",                  TRN_UMON_GENERAL, DLV_CATHEDRAL2,         0, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_RFALLSP,  "Pukerat the Unclean",      TRN_UMON_PTU,     DLV_CATHEDRAL2,         0, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_WSKELAX,  "Boneripper",               TRN_UMON_BR,      DLV_CATHEDRAL2,  UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_NZOMBIE,  "Rotfeast the Hungry",      TRN_UMON_ETH,     DLV_CATHEDRAL2,  UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_NSCAV,    "Shadowbite",               TRN_UMON_SHBT,    DLV_CATHEDRAL2,  UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_WSKELBW,  "Deadeye",                  TRN_UMON_DE,      DLV_CATHEDRAL2,         0, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_DFALLSD,  "Gutshank the Quick",       TRN_UMON_GTQ,     DLV_CATHEDRAL3,  UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_TSKELSD,  "Brokenhead Bangshield",    TRN_UMON_BHBS,    DLV_CATHEDRAL3,  UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_YFALLSP,  "Bongo",                    TRN_UMON_BNG,     DLV_CATHEDRAL3,  UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_BZOMBIE,  "Rotcarnage",               TRN_UMON_RCRN,    DLV_CATHEDRAL3,  UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_BSCAV,    "El Chupacabras",           TRN_UMON_GENERAL, DLV_CATHEDRAL3,  UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_TSKELBW,  "Skullfire",                TRN_UMON_SKFR,    DLV_CATHEDRAL3,         0, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_NSNEAK,   "Warpskull",                TRN_UMON_TSPO,    DLV_CATHEDRAL3,  UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_GZOMBIE,  "Goretongue",               TRN_UMON_PMR,     DLV_CATHEDRAL3,         0, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_RSKELAX,  "Madeye the Dead",          TRN_UMON_MTD,     DLV_CATHEDRAL4,  UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_WSCAV,    "Pulsecrawler",             TRN_UMON_BHKA,    DLV_CATHEDRAL4,  UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_NBAT,     "Moonbender",               TRN_UMON_GENERAL, DLV_CATHEDRAL4,  UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_YSCAV,    "Spineeater",               TRN_UMON_GENERAL, DLV_CATHEDRAL4,  UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 }, // minions are magic resistant/immune
-                  { MT_RSKELBW,  "Blackash the Burning",     TRN_UMON_BASHTB,  DLV_CATHEDRAL4,  UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-//                { MT_LRDSAYTR, "Blightstone the Weak",     TRN_UMON_BHKA,    DLV_CATHEDRAL4,  UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_NBAT,     "Wrathraven",               TRN_UMON_GENERAL, DLV_CATACOMBS1,  UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_BFALLSD,  "Shadowcrow",               TRN_UMON_GENERAL, DLV_CATACOMBS1,  UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_NGOATBW,  "Bloodskin Darkbow",        TRN_UMON_BSDB,    DLV_CATACOMBS1,  UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_GBAT,     "Foulwing",                 TRN_UMON_DB,      DLV_CATACOMBS1,  UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 }, // minions are magic resistant/immune
-                  { MT_XSKELSD,  "Shadowdrinker",            TRN_UMON_SHDR,    DLV_CATACOMBS1,         0, Q_INVALID, TEXT_NONE,     ALIGN64 },
-//                { MT_BSNEAK,   "Hazeshifter",              TRN_UMON_BHKA,    DLV_CATACOMBS1,  UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_NFAT,     "Bilefroth the Pit Master", TRN_UMON_BFTP,    DLV_CATACOMBS2,  UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_NACID,    "Deathspit",                TRN_UMON_BFDS,    DLV_CATACOMBS2,  UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_RGOATMC,  "Bloodgutter",              TRN_UMON_BGBL,    DLV_CATACOMBS2,  UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_BGOATMC,  "Deathshade Fleshmaul",     TRN_UMON_DSFM,    DLV_CATACOMBS2,         0, Q_INVALID, TEXT_NONE,     ALIGN64 },
-//                { MT_WYRM,     "Warmaggot the Mad",        TRN_UMON_GENERAL, DLV_CATACOMBS2,  UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-//                { MT_RTHIN,    "Glasskull the Jagged",     TRN_UMON_BHKA,    DLV_CATACOMBS3,  UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_RGOATBW,  "Blightfire",               TRN_UMON_BLF,     DLV_CATACOMBS3,  UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_XGARG,    "Nightwing the Cold",       TRN_UMON_GENERAL, DLV_CATACOMBS3,  UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_GGOATBW,  "Gorestone",                TRN_UMON_GENERAL, DLV_CATACOMBS3,  UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 }, // minions are magic resistant/immune
-/*UMT_STEELMACE*/ { MT_GGOATMC,  "Blighthorn Steelmace",     TRN_UMON_BHSM,    DLV_CATACOMBS3,  UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 }, // minions are magic resistant/immune
-                  { MT_YMAGMA,   "Bronzefist Firestone",     TRN_UMON_BR,      DLV_CATACOMBS4, UMF_GROUP, Q_INVALID, TEXT_NONE,     ALIGN64 }, // minions are fire immune even in normal
-//                { MT_INCIN,    "Wrathfire the Doomed",     TRN_UMON_WFTD,    DLV_CATACOMBS4,  UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_NMAGMA,   "Firewound the Grim",       TRN_UMON_BLF,     DLV_CATACOMBS4,  UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-/*UMT_BARON*/     { MT_BFAT,     "Baron Sludge",             TRN_UMON_BSM,     DLV_CATACOMBS4,  UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 }, // minions are light immune in hell
-                  { MT_RACID,    "Chaoshowler",              TRN_UMON_GENERAL, DLV_CATACOMBS4,  UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-//                { MT_REDDTH,   "Doomgrin the Rotting",     TRN_UMON_GENERAL, DLV_CATACOMBS4,  UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-//                { MT_FLAMLRD,  "Madburner",                TRN_UMON_GENERAL, DLV_CAVES1,      UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-//                { MT_LTCHDMN,  "Bonesaw the Litch",        TRN_UMON_GENERAL, DLV_CAVES1,      UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_XRHINO,   "Breakspine",               TRN_UMON_GENERAL, DLV_CAVES1,      UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-//                { MT_REDDTH,   "Devilskull Sharpbone",     TRN_UMON_GENERAL, DLV_CAVES1,      UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_RTHIN,    "Brokenstorm",              TRN_UMON_GENERAL, DLV_CAVES1,      UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 }, // minions are magic immune even in normal
-//                { MT_NTHIN,    "Stormbane",                TRN_UMON_GENERAL, DLV_CAVES1,      UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_XFAT,     "Oozedrool",                TRN_UMON_GENERAL, DLV_CAVES1,      UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 }, // minions are magic immune even in normal
-                  { MT_DGARG,    "Goldblight of the Flame",  TRN_UMON_GENERAL, DLV_CAVES2,      UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_DRHINO,   "Blackstorm",               TRN_UMON_GENERAL, DLV_CAVES2,      UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_RACID,    "Plaguewrath",              TRN_UMON_GENERAL, DLV_CAVES2,      UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_NTHIN,    "The Flayer",               TRN_UMON_GENERAL, DLV_CAVES2,      UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_BRHINO,   "Bluehorn",                 TRN_UMON_GENERAL, DLV_CAVES3,      UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 }, // minions are light resisant even in normal
-                  { MT_NTHIN,    "Doomlock",                 TRN_UMON_BFTP,    DLV_CAVES3,     UMF_GROUP, Q_INVALID, TEXT_NONE,     ALIGN64 }, // minions are magic resistant/immune
-//                { MT_HELLBURN, "Warpfire Hellspawn",       TRN_UMON_GENERAL, DLV_CAVES3,      UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_NSNAKE,   "Fangspeir",                TRN_UMON_GENERAL, DLV_CAVES3,      UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 }, // minions are magic immune even in normal
-//                { MT_UDEDBLRG, "Festerskull",              TRN_UMON_GENERAL, DLV_CAVES3,      UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_NBLACK,   "Lionskull the Bent",       TRN_UMON_GENERAL, DLV_CAVES4,      UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-//                { MT_NMAGE,    "Blacktongue",              TRN_UMON_GENERAL, DLV_CAVES4,      UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_BGARG,    "Viletouch",                TRN_UMON_GENERAL, DLV_CAVES4,      UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 }, // minions are magic immune even in normal
-                  { MT_RSNAKE,   "Viperflame",               TRN_UMON_GENERAL, DLV_CAVES4,      UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 }, // minions are magic immune even in normal
-                  { MT_NSUCC,    "Witchfire the Unholy",     TRN_UMON_GENERAL, DLV_CAVES4,      UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-//                { MT_UNRAV,    "Soulslash",                TRN_UMON_GENERAL, DLV_CAVES4,      UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_BMEGA,    "Windspawn",                TRN_UMON_GENERAL, DLV_CAVES4,      UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_RMEGA,    "Blackskull",               TRN_UMON_BHKA,    DLV_HELL1,       UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 }, // minions are fire immune even in normal
-//                { MT_GSNAKE,   "Lord of the Pit",          TRN_UMON_GENERAL, DLV_HELL1,       UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_RBLACK,   "Rustweaver",               TRN_UMON_GENERAL, DLV_HELL1,              0, Q_INVALID, TEXT_NONE,     ALIGN64 },
-//                { MT_HOLOWONE, "Howlingire the Shade",     TRN_UMON_GENERAL, DLV_HELL1,       UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_GTHIN,    "Doomcloud",                TRN_UMON_GENERAL, DLV_HELL1,              0, Q_INVALID, TEXT_NONE,     ALIGN64 }, // minions are magic resistant/immune
-//                { MT_PAINMSTR, "Bloodmoon Soulfire",       TRN_UMON_GENERAL, DLV_HELL1,       UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_GSUCC,    "Witchmoon",                TRN_UMON_GENERAL, DLV_HELL1,              0, Q_INVALID, TEXT_NONE,     ALIGN64 }, // minions are magic resistant/immune
-                  { MT_BMEGA,    "Gorefeast",                TRN_UMON_GENERAL, DLV_HELL1,              0, Q_INVALID, TEXT_NONE,     ALIGN64 },
-//                { MT_XTHIN,    "Doomlock",                 TRN_UMON_GENERAL, DLV_HELL1,       UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_BSNAKE,   "Fangskin",                 TRN_UMON_BHKA,    DLV_HELL2,       UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_RBLACK,   "Graywar the Slayer",       TRN_UMON_GENERAL, DLV_HELL2,              0, Q_INVALID, TEXT_NONE,     ALIGN64 }, // minions are fire resistant/immune and magic resistant even in normal
-                  { MT_GMAGE,    "Dreadjudge",               TRN_UMON_GENERAL, DLV_HELL2,       UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 }, // minions are fire immune even in normal
-                  { MT_RSUCC,    "Stareye the Witch",        TRN_UMON_GENERAL, DLV_HELL2,              0, Q_INVALID, TEXT_NONE,     ALIGN64 }, // minions are magic resistant/immune and light immune even in normal
-                  { MT_BBLACK,   "Steelskull the Hunter",    TRN_UMON_GENERAL, DLV_HELL2,              0, Q_INVALID, TEXT_NONE,     ALIGN64 }, // minions are magic resistant/immune and fire immune even in normal
-                  { MT_XMAGE,    "The Vizier",               TRN_UMON_GENERAL, DLV_HELL3,       UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 }, // minions are magic resistant/immune and light immune even in normal
-//                { MT_REALWEAV, "Zamphir",                  TRN_UMON_GENERAL, DLV_HELL3,       UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_GSNAKE,   "Lord of the Pit",          TRN_UMON_GENERAL, DLV_HELL3,              0, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_RSUCC,    "Bloodlust",                TRN_UMON_GENERAL, DLV_HELL3,              0, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_BSUCC,    "Fleshdancer",              TRN_UMON_GENERAL, DLV_HELL3,       UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_GBLACK,   "Sir Gorash",               TRN_UMON_GENERAL, DLV_HELL4,              0, Q_INVALID, TEXT_NONE,     ALIGN64 },
-//                { MT_RSUCC,    "Webwidow",                 TRN_UMON_GENERAL, DLV_HELL4,              0, Q_INVALID, TEXT_NONE,     ALIGN64 },
-//                { MT_BSUCC,    "Fleshdancer",              TRN_UMON_GENERAL, DLV_HELL4,              0, Q_INVALID, TEXT_NONE,     ALIGN64 },
+                  { MT_TSKELAX,  DLV_CATHEDRAL2, UMF_GANG,  Q_INVALID, TEXT_NONE     },
+                  { MT_RFALLSD,  DLV_CATHEDRAL2, UMF_GANG,  Q_INVALID, TEXT_NONE     },
+                  { MT_NZOMBIE,  DLV_CATHEDRAL2, 0,         Q_INVALID, TEXT_NONE     },
+                  { MT_RFALLSP,  DLV_CATHEDRAL2, 0,         Q_INVALID, TEXT_NONE     },
+                  { MT_WSKELAX,  DLV_CATHEDRAL2, UMF_GANG,  Q_INVALID, TEXT_NONE     },
+                  { MT_NZOMBIE,  DLV_CATHEDRAL2, UMF_GANG,  Q_INVALID, TEXT_NONE     },
+                  { MT_NSCAV,    DLV_CATHEDRAL2, UMF_GANG,  Q_INVALID, TEXT_NONE     },
+                  { MT_WSKELBW,  DLV_CATHEDRAL2, 0,         Q_INVALID, TEXT_NONE     },
+                  { MT_DFALLSD,  DLV_CATHEDRAL3, UMF_GANG,  Q_INVALID, TEXT_NONE     },
+                  { MT_TSKELSD,  DLV_CATHEDRAL3, UMF_GANG,  Q_INVALID, TEXT_NONE     },
+                  { MT_YFALLSP,  DLV_CATHEDRAL3, UMF_GANG,  Q_INVALID, TEXT_NONE     },
+                  { MT_BZOMBIE,  DLV_CATHEDRAL3, UMF_GANG,  Q_INVALID, TEXT_NONE     },
+                  { MT_BSCAV,    DLV_CATHEDRAL3, UMF_GANG,  Q_INVALID, TEXT_NONE     },
+                  { MT_TSKELBW,  DLV_CATHEDRAL3, 0,         Q_INVALID, TEXT_NONE     },
+                  { MT_NSNEAK,   DLV_CATHEDRAL3, UMF_GANG,  Q_INVALID, TEXT_NONE     },
+                  { MT_GZOMBIE,  DLV_CATHEDRAL3, 0,         Q_INVALID, TEXT_NONE     },
+                  { MT_RSKELAX,  DLV_CATHEDRAL4, UMF_GANG,  Q_INVALID, TEXT_NONE     },
+                  { MT_WSCAV,    DLV_CATHEDRAL4, UMF_GANG,  Q_INVALID, TEXT_NONE     },
+                  { MT_NBAT,     DLV_CATHEDRAL4, UMF_GANG,  Q_INVALID, TEXT_NONE     },
+                  { MT_YSCAV,    DLV_CATHEDRAL4, UMF_GANG,  Q_INVALID, TEXT_NONE     }, // minions are magic resistant/immune
+                  { MT_RSKELBW,  DLV_CATHEDRAL4, UMF_GANG,  Q_INVALID, TEXT_NONE     },
+//                { MT_LRDSAYTR, DLV_CATHEDRAL4,  UMF_GANG, Q_INVALID, TEXT_NONE     },
+                  { MT_NBAT,     DLV_CATACOMBS1, UMF_GANG,  Q_INVALID, TEXT_NONE     },
+                  { MT_BFALLSD,  DLV_CATACOMBS1, UMF_GANG,  Q_INVALID, TEXT_NONE     },
+                  { MT_NGOATBW,  DLV_CATACOMBS1, UMF_GANG,  Q_INVALID, TEXT_NONE     },
+                  { MT_GBAT,     DLV_CATACOMBS1, UMF_GANG,  Q_INVALID, TEXT_NONE     }, // minions are magic resistant/immune
+                  { MT_XSKELSD,  DLV_CATACOMBS1, 0,         Q_INVALID, TEXT_NONE     },
+//                { MT_BSNEAK,   DLV_CATACOMBS1,  UMF_GANG, Q_INVALID, TEXT_NONE     },
+                  { MT_NFAT,     DLV_CATACOMBS2, UMF_GANG,  Q_INVALID, TEXT_NONE     },
+                  { MT_NACID,    DLV_CATACOMBS2, UMF_GANG,  Q_INVALID, TEXT_NONE     },
+                  { MT_RGOATMC,  DLV_CATACOMBS2, UMF_GANG,  Q_INVALID, TEXT_NONE     },
+                  { MT_BGOATMC,  DLV_CATACOMBS2, 0,         Q_INVALID, TEXT_NONE     },
+//                { MT_WYRM,     DLV_CATACOMBS2,  UMF_GANG, Q_INVALID, TEXT_NONE     },
+//                { MT_RTHIN,    DLV_CATACOMBS3,  UMF_GANG, Q_INVALID, TEXT_NONE     },
+                  { MT_RGOATBW,  DLV_CATACOMBS3, UMF_GANG,  Q_INVALID, TEXT_NONE     },
+                  { MT_XGARG,    DLV_CATACOMBS3, UMF_GANG,  Q_INVALID, TEXT_NONE     },
+                  { MT_GGOATBW,  DLV_CATACOMBS3, UMF_GANG,  Q_INVALID, TEXT_NONE     }, // minions are magic resistant/immune
+/*UMT_STEELMACE*/ { MT_GGOATMC,  DLV_CATACOMBS3, UMF_GANG,  Q_INVALID, TEXT_NONE     }, // minions are magic resistant/immune
+                  { MT_YMAGMA,   DLV_CATACOMBS4, UMF_GROUP, Q_INVALID, TEXT_NONE     }, // minions are fire immune even in normal
+//                { MT_INCIN,    DLV_CATACOMBS4,  UMF_GANG, Q_INVALID, TEXT_NONE     },
+                  { MT_NMAGMA,   DLV_CATACOMBS4, UMF_GANG,  Q_INVALID, TEXT_NONE     },
+/*UMT_BARON*/     { MT_BFAT,     DLV_CATACOMBS4, UMF_GANG,  Q_INVALID, TEXT_NONE     }, // minions are light immune in hell
+                  { MT_RACID,    DLV_CATACOMBS4, UMF_GANG,  Q_INVALID, TEXT_NONE     },
+//                { MT_REDDTH,   DLV_CATACOMBS4,  UMF_GANG, Q_INVALID, TEXT_NONE     },
+//                { MT_FLAMLRD,  DLV_CAVES1,      UMF_GANG, Q_INVALID, TEXT_NONE     },
+//                { MT_LTCHDMN,  DLV_CAVES1,      UMF_GANG, Q_INVALID, TEXT_NONE     },
+                  { MT_XRHINO,   DLV_CAVES1,     UMF_GANG,  Q_INVALID, TEXT_NONE     },
+//                { MT_REDDTH,   DLV_CAVES1,      UMF_GANG, Q_INVALID, TEXT_NONE     },
+                  { MT_RTHIN,    DLV_CAVES1,     UMF_GANG,  Q_INVALID, TEXT_NONE     }, // minions are magic immune even in normal
+//                { MT_NTHIN,    DLV_CAVES1,      UMF_GANG, Q_INVALID, TEXT_NONE     },
+                  { MT_XFAT,     DLV_CAVES1,     UMF_GANG,  Q_INVALID, TEXT_NONE     }, // minions are magic immune even in normal
+                  { MT_DGARG,    DLV_CAVES2,     UMF_GANG,  Q_INVALID, TEXT_NONE     },
+                  { MT_DRHINO,   DLV_CAVES2,     UMF_GANG,  Q_INVALID, TEXT_NONE     },
+                  { MT_RACID,    DLV_CAVES2,     UMF_GANG,  Q_INVALID, TEXT_NONE     },
+                  { MT_NTHIN,    DLV_CAVES2,     UMF_GANG,  Q_INVALID, TEXT_NONE     },
+                  { MT_BRHINO,   DLV_CAVES3,     UMF_GANG,  Q_INVALID, TEXT_NONE     }, // minions are light resisant even in normal
+                  { MT_NTHIN,    DLV_CAVES3,     UMF_GROUP, Q_INVALID, TEXT_NONE     }, // minions are magic resistant/immune
+//                { MT_HELLBURN, DLV_CAVES3,      UMF_GANG, Q_INVALID, TEXT_NONE     },
+                  { MT_NSNAKE,   DLV_CAVES3,     UMF_GANG,  Q_INVALID, TEXT_NONE     }, // minions are magic immune even in normal
+//                { MT_UDEDBLRG, DLV_CAVES3,      UMF_GANG, Q_INVALID, TEXT_NONE     },
+                  { MT_NBLACK,   DLV_CAVES4,     UMF_GANG,  Q_INVALID, TEXT_NONE     },
+//                { MT_NMAGE,    DLV_CAVES4,      UMF_GANG, Q_INVALID, TEXT_NONE     },
+                  { MT_BGARG,    DLV_CAVES4,     UMF_GANG,  Q_INVALID, TEXT_NONE     }, // minions are magic immune even in normal
+                  { MT_RSNAKE,   DLV_CAVES4,     UMF_GANG,  Q_INVALID, TEXT_NONE     }, // minions are magic immune even in normal
+                  { MT_NSUCC,    DLV_CAVES4,     UMF_GANG,  Q_INVALID, TEXT_NONE     },
+//                { MT_UNRAV,    DLV_CAVES4,      UMF_GANG, Q_INVALID, TEXT_NONE     },
+                  { MT_BMEGA,    DLV_CAVES4,     UMF_GANG,  Q_INVALID, TEXT_NONE     },
+                  { MT_RMEGA,    DLV_HELL1,      UMF_GANG,  Q_INVALID, TEXT_NONE     }, // minions are fire immune even in normal
+//                { MT_GSNAKE,   DLV_HELL1,       UMF_GANG, Q_INVALID, TEXT_NONE     },
+                  { MT_RBLACK,   DLV_HELL1,      0,         Q_INVALID, TEXT_NONE     },
+//                { MT_HOLOWONE, DLV_HELL1,       UMF_GANG, Q_INVALID, TEXT_NONE     },
+                  { MT_GTHIN,    DLV_HELL1,      0,         Q_INVALID, TEXT_NONE     }, // minions are magic resistant/immune
+//                { MT_PAINMSTR, DLV_HELL1,       UMF_GANG, Q_INVALID, TEXT_NONE     },
+                  { MT_GSUCC,    DLV_HELL1,      0,         Q_INVALID, TEXT_NONE     }, // minions are magic resistant/immune
+                  { MT_BMEGA,    DLV_HELL1,      0,         Q_INVALID, TEXT_NONE     },
+//                { MT_XTHIN,    DLV_HELL1,       UMF_GANG, Q_INVALID, TEXT_NONE     },
+                  { MT_BSNAKE,   DLV_HELL2,      UMF_GANG,  Q_INVALID, TEXT_NONE     },
+                  { MT_RBLACK,   DLV_HELL2,      0,         Q_INVALID, TEXT_NONE     }, // minions are fire resistant/immune and magic resistant even in normal
+                  { MT_GMAGE,    DLV_HELL2,      UMF_GANG,  Q_INVALID, TEXT_NONE     }, // minions are fire immune even in normal
+                  { MT_RSUCC,    DLV_HELL2,      0,         Q_INVALID, TEXT_NONE     }, // minions are magic resistant/immune and light immune even in normal
+                  { MT_BBLACK,   DLV_HELL2,      0,         Q_INVALID, TEXT_NONE     }, // minions are magic resistant/immune and fire immune even in normal
+                  { MT_XMAGE,    DLV_HELL3,      UMF_GANG,  Q_INVALID, TEXT_NONE     }, // minions are magic resistant/immune and light immune even in normal
+//                { MT_REALWEAV, DLV_HELL3,       UMF_GANG, Q_INVALID, TEXT_NONE     },
+                  { MT_GSNAKE,   DLV_HELL3,      0,         Q_INVALID, TEXT_NONE     },
+                  { MT_RSUCC,    DLV_HELL3,      0,         Q_INVALID, TEXT_NONE     },
+                  { MT_BSUCC,    DLV_HELL3,      UMF_GANG,  Q_INVALID, TEXT_NONE     },
+                  { MT_GBLACK,   DLV_HELL4,      0,         Q_INVALID, TEXT_NONE     },
+//                { MT_RSUCC,    DLV_HELL4,              0, Q_INVALID, TEXT_NONE     },
+//                { MT_BSUCC,    DLV_HELL4,              0, Q_INVALID, TEXT_NONE     },
 #ifdef HELLFIRE
-                  { MT_FELLTWIN, "Bloodmoon the Lost",       TRN_UMON_GENERAL, DLV_NEST1,      UMF_GROUP, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_HELLBOAR, "Grimspike",                TRN_UMON_DE,      DLV_NEST2,       UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_SPIDLORD, "Webwidow",                 TRN_UMON_ETH,     DLV_NEST3,              0, Q_INVALID, TEXT_NONE,     ALIGN64 },
-//                { MT_DRHINO,   "Grimspike",                TRN_UMON_GENERAL, DLV_NEST3,       UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_LASHWORM, "Stingiron",                TRN_UMON_BSM,     DLV_NEST4,       UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_LRDSAYTR, "Blightstone",              TRN_UMON_GENERAL, DLV_CRYPT1,      UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 }, // minions are fire resistant/immune
-                  { MT_SKLWING,  "Bonesaw",                  TRN_UMON_REDV,    DLV_CRYPT2,     UMF_GROUP, Q_INVALID, TEXT_NONE,     ALIGN64 },
-                  { MT_BONEDEMN, "Devilskull",               TRN_UMON_BSDB,    DLV_CRYPT3,     UMF_GROUP, Q_INVALID, TEXT_NONE,     ALIGN64 }, // minions are fire immune even in normal
-                  { MT_REAPER,   "Soulslash",                TRN_UMON_BASHTB,  DLV_CRYPT4,      UMF_GANG, Q_INVALID, TEXT_NONE,     ALIGN64 },
+                  { MT_FELLTWIN, DLV_NEST1,      UMF_GROUP, Q_INVALID, TEXT_NONE     },
+                  { MT_HELLBOAR, DLV_NEST2,      UMF_GANG,  Q_INVALID, TEXT_NONE     },
+                  { MT_SPIDLORD, DLV_NEST3,      0,         Q_INVALID, TEXT_NONE     },
+//                { MT_DRHINO,   DLV_NEST3,       UMF_GANG, Q_INVALID, TEXT_NONE     },
+                  { MT_LASHWORM, DLV_NEST4,      UMF_GANG,  Q_INVALID, TEXT_NONE     },
+                  { MT_LRDSAYTR, DLV_CRYPT1,     UMF_GANG,  Q_INVALID, TEXT_NONE     }, // minions are fire resistant/immune
+                  { MT_SKLWING,  DLV_CRYPT2,     UMF_GROUP, Q_INVALID, TEXT_NONE     },
+                  { MT_BONEDEMN, DLV_CRYPT3,     UMF_GROUP, Q_INVALID, TEXT_NONE     }, // minions are fire immune even in normal
+                  { MT_REAPER,   DLV_CRYPT4,     UMF_GANG,  Q_INVALID, TEXT_NONE     },
 #endif
 	// clang-format on
 };

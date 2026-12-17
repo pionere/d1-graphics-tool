@@ -364,8 +364,11 @@ void CppView::delColumn(int index)
     for (int y = 0; y < table->getRowCount() + 1; y++) {
         for (int x = index; x < table->getColumnCount() + 1; x++) {
             QLayoutItem *item = this->ui->tableGrid->itemAtPosition(y, x);
-            QLayoutItem *nextItem = this->ui->tableGrid->itemAtPosition(y, x + 1);
-            CppViewEntryWidget *w = (CppViewEntryWidget *)nextItem->widget();
+            CppViewEntryWidget *w = nullptr;
+            if (x != table->getColumnCount()) {
+                QLayoutItem *nextItem = this->ui->tableGrid->itemAtPosition(y, x + 1);
+                w = (CppViewEntryWidget *)nextItem->widget();
+            }
             if (x == index) {
                 item->widget()->deleteLater();
                 // this->ui->tableGrid->removeItem(item);
@@ -373,10 +376,12 @@ void CppView::delColumn(int index)
             }
             // this->ui->tableGrid->removeItem(nextItem);
             // delete nextItem;
-            this->ui->tableGrid->removeWidget(w);
+            if (w != nullptr) {
+                this->ui->tableGrid->removeWidget(w);
 
-            w->adjustColumnNum(-1);
-            this->ui->tableGrid->addWidget(w, y, x);
+                w->adjustColumnNum(-1);
+                this->ui->tableGrid->addWidget(w, y, x);
+            }
         }
     }
     // this->updateFields();
