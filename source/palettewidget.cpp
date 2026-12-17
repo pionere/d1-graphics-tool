@@ -644,13 +644,12 @@ void PaletteWidget::displayColors()
         bt = ut;
         ut = nullptr;
     }
-LogErrorF("displayColors bt: %d ut: %d type:%d isbt %d", bt != nullptr, ut != nullptr, this->type, this->trn == this->baseTrn);
     int itemIndex = -2;
     // if user just click "Pick" button to select color in parent palette or translation, display all colors
     if (!this->pickingTranslationColor) {
+        // Check palette display filter
         switch (this->palHits->getMode()) {
         case D1PALHITS_MODE::ALL_COLORS:
-            itemIndex = -2;
             break;
         case D1PALHITS_MODE::ALL_FRAMES:
             itemIndex = -1;
@@ -672,36 +671,10 @@ LogErrorF("displayColors bt: %d ut: %d type:%d isbt %d", bt != nullptr, ut != nu
             break;
         }
     }
-
     for (int i = 0; i < D1PAL_COLORS; i++) {
         QColor color = colorPal->getColor(i);
 
-        // Check palette display filter
-
-        // if user just click "Pick" button to select color in parent palette or translation, display all colors
         int indexHits = 1;
-        /*if (!this->pickingTranslationColor) {
-            int itemIndex = -1;
-            switch (this->palHits->getMode()) {
-            case D1PALHITS_MODE::ALL_COLORS:
-            case D1PALHITS_MODE::ALL_FRAMES:
-                break;
-            case D1PALHITS_MODE::CURRENT_TILE:
-                itemIndex = this->levelCelView->getCurrentTileIndex();
-                break;
-            case D1PALHITS_MODE::CURRENT_SUBTILE:
-                itemIndex = this->levelCelView->getCurrentSubtileIndex();
-                break;
-            case D1PALHITS_MODE::CURRENT_FRAME:
-                if (this->levelCelView != nullptr) {
-                    itemIndex = this->levelCelView->getCurrentFrameIndex();
-                } else if (this->celView != nullptr) {
-                    itemIndex = this->celView->getCurrentFrameIndex();
-                } else if (this->gfxsetView != nullptr) {
-                    itemIndex = this->gfxsetView->getCurrentFrameIndex();
-                }
-                break;
-            }*/
         if (itemIndex >= -1) {
             if (ut != nullptr) {
                 // both translations are in effect

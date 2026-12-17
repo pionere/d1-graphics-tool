@@ -806,7 +806,7 @@ void EnterGameLevel(D1Dun *dun, D1Tileset *tileset, LevelCelView *view, const Ge
         // monRes.width = monfiledata[md.cmFileNum].moWidth;
         monRes.baseTrnPath = getTrnFilePath(monsterdata[md.cmType].mTransFile, assetPath);
         if (md.cmType > MT_UNIQUE_FIRST) {
-            int minionType = uniqMonData[md.cmType - MT_UNIQUE_FIRST].mtype;
+            int minionType = uniqMonData[md.cmType - MT_UNIQUE_FIRST].muType;
             if (minionType != MT_INVALID) {
                 monRes.uniqueTrnPath = monRes.baseTrnPath;
                 monRes.baseTrnPath = getTrnFilePath(monsterdata[minionType].mTransFile, assetPath);
