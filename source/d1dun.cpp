@@ -3689,8 +3689,11 @@ void D1Dun::loadMonster(const MapMonster &mapMon)
                 QString baseTrnFilePath = getTrnFilePath(md.mTransFile, this->assetPath);
                 QString uniqueTrnFilePath;
                 if (monBaseType >= MT_UNIQUE_FIRST) {
-                    unsigned monUniqueType = monBaseType - MT_UNIQUE_FIRST;
-                    uniqueTrnFilePath = getTrnFilePath(uniqMonData[monUniqueType].muTrans, this->assetPath);
+                    int minionType = uniqMonData[monBaseType - MT_UNIQUE_FIRST].mtype;
+                    if (minionType != MT_INVALID) {
+                        uniqueTrnFilePath = baseTrnFilePath;
+                        baseTrnFilePath = getTrnFilePath(monsterdata[minionType].mTransFile, this->assetPath);
+                    }
                 }
                 this->loadMonsterGfx(cl2FilePath, baseTrnFilePath, uniqueTrnFilePath, result);
             }
