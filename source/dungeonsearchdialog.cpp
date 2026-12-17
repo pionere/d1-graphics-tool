@@ -28,9 +28,7 @@ void DungeonSearchDialog::initialize(D1Dun *dun)
 
     // this->ui->searchTypeComboBox->setCurrentIndex(0);
     // this->ui->searchIndexLineEdit->setText("");
-    // this->ui->searchSpecCheckBox->setChecked(false);
     this->ui->replaceIndexLineEdit->setText("");
-    this->ui->replaceSpecCheckBox->setChecked(false);
 
     if (this->ui->searchWLineEdit->text().isEmpty() || this->ui->searchHLineEdit->text().isEmpty()
         || this->ui->searchXLineEdit->nonNegInt() + this->ui->searchWLineEdit->nonNegInt() > dun->getWidth()
@@ -74,8 +72,6 @@ void DungeonSearchDialog::search(bool next)
     }
     params.replace = this->ui->replaceIndexLineEdit->text().toInt();
     params.doReplace = !this->ui->replaceIndexLineEdit->text().isEmpty();
-    params.special = this->ui->searchSpecCheckBox->isChecked();
-    params.replaceSpec = this->ui->replaceSpecCheckBox->isChecked();
     params.area.setX(this->ui->searchXLineEdit->nonNegInt());
     params.area.setY(this->ui->searchYLineEdit->nonNegInt());
     params.area.setWidth(this->ui->searchWLineEdit->nonNegInt());
@@ -96,7 +92,7 @@ void DungeonSearchDialog::search(bool next)
     // do the search
     ProgressDialog::start(PROGRESS_DIALOG_STATE::BACKGROUND, tr("Processing..."), 1, next ? PAF_NONE : PAF_OPEN_DIALOG);
 
-    QString msg = tr("Searching for %1 with index %2%3").arg(typeTxt).arg(params.index).arg(params.special ? "*" : "");
+    QString msg = tr("Searching for %1 with index %2").arg(typeTxt).arg(params.index);
     if (params.type == DUN_SEARCH_TYPE::Tile && params.index == UNDEF_TILE) {
         msg = tr("Searching for Undefined Tiles");
     } else if (params.type == DUN_SEARCH_TYPE::Subtile && params.index == UNDEF_SUBTILE) {
@@ -136,7 +132,7 @@ void DungeonSearchDialog::search(bool next)
                 break;
             case DUN_SEARCH_TYPE::Monster: {
                 DunMonsterType monType = this->dun->getMonsterAt(posx, posy).moType;
-                found = monType.monIndex == params.index && monType.monUnique == params.special;
+                found = monType.monIndex == params.index;
             } break;
             case DUN_SEARCH_TYPE::Object:
                 found = this->dun->getObjectAt(posx, posy).oType == params.index;
@@ -178,7 +174,7 @@ void DungeonSearchDialog::search(bool next)
     if (params.doReplace) {
         if (next) {
             if (!overflow && this->replace(matches[matchIdx], params)) {
-                dProgress() << tr("Replaced with %1%2 at %3:%4.").arg(params.replace).arg(params.replaceSpec ? "*" : "").arg(matches[matchIdx].x()).arg(matches[matchIdx].y());
+                dProgress() << tr("Replaced with %1 at %2:%3.").arg(params.replace).arg(matches[matchIdx].x()).arg(matches[matchIdx].y());
                 replaced = true;
                 this->index = matchIdx - 1;
             }
@@ -187,7 +183,7 @@ void DungeonSearchDialog::search(bool next)
                  replaced |= this->replace(match, params);
             }
             if (replaced) {
-                dProgress() << tr("Replaced with %1%2.").arg(params.replace).arg(params.replaceSpec ? "*" : "");
+                dProgress() << tr("Replaced with %1.").arg(params.replace);
             }
         }
     }
@@ -247,7 +243,7 @@ bool DungeonSearchDialog::replace(const QPoint &match, const DungeonSearchParam 
         break;
     case DUN_SEARCH_TYPE::Monster: {
         MapMonster mon = dun->getMonsterAt(match.x(), match.y());
-        mon.moType = { replace, params.replaceSpec };
+        mon.moType = { replace, false };
         result = dun->setMonsterAt(match.x(), match.y(), mon);
     } break;
     case DUN_SEARCH_TYPE::Object: {

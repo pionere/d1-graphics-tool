@@ -274,7 +274,7 @@ void LevelCelView::updateEntityOptions()
     comboBox = this->ui->dungeonMonsterComboBox;
     comboBox->hide();
     comboBox->clear();
-    DunMonsterType monType = { 0, false, false };
+    DunMonsterType monType = { 0, false };
     comboBox->addItem("", QVariant::fromValue(monType));
     //   - custom monsters
     const std::vector<CustomMonsterStruct> &customMonsterTypes = this->dun->getCustomMonsterTypes();
@@ -4885,7 +4885,7 @@ void LevelCelView::on_dungeonObjectPreComboBox_activated(int index)
 void LevelCelView::on_dungeonObjectAddButton_clicked()
 {
     int objectIndex = this->ui->dungeonObjectLineEdit->text().toUShort();
-    this->dungeonResourceDialog.initialize(DUN_ENTITY_TYPE::OBJECT, objectIndex, false, this->dun);
+    this->dungeonResourceDialog.initialize(DUN_ENTITY_TYPE::OBJECT, objectIndex, this->dun);
     this->dungeonResourceDialog.show();
 }
 
@@ -4899,7 +4899,7 @@ void LevelCelView::setMonsterType(int monsterIndex, int monsterDir, bool monster
 
 void LevelCelView::on_dungeonMonsterLineEdit_returnPressed()
 {
-    this->on_dungeonMonsterCheckBox_clicked();
+    this->on_dungeonMonsterDeadCheckBox_clicked();
 
     this->on_dungeonMonsterLineEdit_escPressed();
 }
@@ -4910,15 +4910,6 @@ void LevelCelView::on_dungeonMonsterLineEdit_escPressed()
 
     this->ui->dungeonMonsterLineEdit->setText(QString::number(mon.moType.monIndex));
     this->ui->dungeonMonsterLineEdit->clearFocus();
-}
-
-void LevelCelView::on_dungeonMonsterCheckBox_clicked()
-{
-    int monsterIndex = this->ui->dungeonMonsterLineEdit->text().toUShort();
-    int monsterDir = this->ui->dungeonMonsterDirComboBox->currentIndex();
-    bool monsterDead = this->ui->dungeonMonsterDeadCheckBox->isChecked();
-
-    this->setMonsterType(monsterIndex, monsterDir, monsterDead);
 }
 
 void LevelCelView::on_dungeonMonsterComboBox_activated(int index)
@@ -4934,12 +4925,16 @@ void LevelCelView::on_dungeonMonsterComboBox_activated(int index)
 
 void LevelCelView::on_dungeonMonsterDeadCheckBox_clicked()
 {
-    this->on_dungeonMonsterCheckBox_clicked();
+    int monsterIndex = this->ui->dungeonMonsterLineEdit->text().toUShort();
+    int monsterDir = this->ui->dungeonMonsterDirComboBox->currentIndex();
+    bool monsterDead = this->ui->dungeonMonsterDeadCheckBox->isChecked();
+
+    this->setMonsterType(monsterIndex, monsterDir, monsterDead);
 }
 
 void LevelCelView::on_dungeonMonsterDirComboBox_activated(int index)
 {
-    this->on_dungeonMonsterCheckBox_clicked();
+    this->on_dungeonMonsterDeadCheckBox_clicked();
 }
 
 void LevelCelView::on_dungeonMonsterAddButton_clicked()
@@ -5088,7 +5083,7 @@ void LevelCelView::on_dungeonMissileDir16ComboBox_activated(int index)
 void LevelCelView::on_dungeonMissileAddButton_clicked()
 {
     int misIndex = this->ui->dungeonMissileLineEdit->text().toUShort();
-    this->dungeonResourceDialog.initialize(DUN_ENTITY_TYPE::MISSILE, misIndex, false, this->dun);
+    this->dungeonResourceDialog.initialize(DUN_ENTITY_TYPE::MISSILE, misIndex, this->dun);
     this->dungeonResourceDialog.show();
 }
 
@@ -5131,7 +5126,7 @@ void LevelCelView::on_dungeonItemComboBox_activated(int index)
 void LevelCelView::on_dungeonItemAddButton_clicked()
 {
     int itemIndex = this->ui->dungeonItemLineEdit->text().toUShort();
-    this->dungeonResourceDialog.initialize(DUN_ENTITY_TYPE::ITEM, itemIndex, false, this->dun);
+    this->dungeonResourceDialog.initialize(DUN_ENTITY_TYPE::ITEM, itemIndex, this->dun);
     this->dungeonResourceDialog.show();
 }
 

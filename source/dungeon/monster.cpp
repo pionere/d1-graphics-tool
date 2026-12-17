@@ -484,7 +484,6 @@ static void InitMonster(int mnum, int dir, int mtidx, POS32 pos)
 	mon->_mArmorClass = cmon->cmArmorClass;
 	mon->_mEvasion = cmon->cmEvasion;
 	mon->_mMagicRes = cmon->cmMagicRes;
-	mon->_mAlign_1 = cmon->cmAlign_1;
 	mon->_mExp = cmon->cmExp;
 #if 0
 	mon->_mAFNum = cmon->cmAFNum;
@@ -754,7 +753,7 @@ static void PlaceUniqueMonst(int uniqindex)
 					continue;
 				}
                 if (count == 0) {
-                    dProgressErr() << QApplication::tr("Failed proper unique placement (Id %1. Type %2. Pos %3:%4).").arg(uniqindex).arg(mtidx).arg(xp).arg(yp);
+                    dProgressErr() << QApplication::tr("Failed proper unique placement (Id %1. Pos %2:%3).").arg(uniqindex).arg(xp).arg(yp);
                 }
 			}
 			break;
@@ -1047,6 +1046,16 @@ static bool LineClearF(bool (*Clear)(int, int), int x1, int y1, int x2, int y2)
 bool LineClear(int x1, int y1, int x2, int y2)
 {
 	return LineClearF(CheckVisible, x1, y1, x2, y2);
+}
+
+void SetMonsterPos(int mnum, POS32 pos)
+{
+	MonsterStruct* mon;
+
+	mon = &monsters[mnum];
+	mon->_mpos = pos;
+	mon->_mx = (unsigned)pos.x / DUN_WIDTH;
+	mon->_my = (unsigned)pos.y / DUN_WIDTH;
 }
 
 int PreSpawnSkeleton()
