@@ -294,7 +294,7 @@ const DunMonsterStruct DunMonstConvTbl[128] = {
                { nullptr }, // { "The Dark Lord" }, // Diab4*.dun
                { nullptr },
                { nullptr }, //MT_GOLEM,
-               { nullptr },
+/*UMT_BUTCHER*/  { "The Butcher" },
 /*UMT_DIABLO*/   { "The Dark Lord" },
 /*UMT_SKELKING*/ { "Skeleton King" }, // Monster from blood1.dun and blood2.dun
 /*UMT_LAZARUS*/  { "Arch-Bishop Lazarus" },
@@ -577,7 +577,7 @@ bool D1Dun::load(const QString &filePath, const OpenAsParam &params)
                 for (int y = 0; y < dunHeight * TILE_HEIGHT; y++) {
                     for (int x = 0; x < dunWidth * TILE_WIDTH; x++) {
                         in >> readWord;
-                        this->monsters[y][x] = { { readWord & INT16_MAX, (readWord & ~INT16_MAX) != 0 }, 0, 0 };
+                        this->monsters[y][x] = { { readWord, false }, 0, 0 };
                     }
                 }
                 numLayers++;
@@ -805,6 +805,9 @@ bool D1Dun::save(const SaveAsParam &params)
         // report unsaved information
         for (int y = 0; y < dunHeight * TILE_HEIGHT; y++) {
             for (int x = 0; x < dunWidth * TILE_WIDTH; x++) {
+                if (this->monsters[y][x].moType.monDeadFlag) {
+                    dProgressWarn() << tr("Defined monster at %1:%2 is dead, but that property is not saved.").arg(x).arg(y);
+                }
                 if (this->items[y][x] != 0) {
                     dProgressWarn() << tr("Defined item at %1:%2 is not saved.").arg(x).arg(y);
                 }
