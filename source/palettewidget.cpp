@@ -630,35 +630,39 @@ void PaletteWidget::displayColors()
     // Displaying palette colors
     D1Pal *colorPal = this->isTrn ? this->trn->getResultingPalette() : this->pal;
     const QPen noPen(Qt::NoPen);
+
+    int itemIndex = -2;
+    // if user just click "Pick" button to select color in parent palette or translation, display all colors
+    if (!this->pickingTranslationColor) {
+        // Check palette display filter
+        switch (this->palHits->getMode()) {
+        case D1PALHITS_MODE::ALL_COLORS:
+            break;
+        case D1PALHITS_MODE::ALL_FRAMES:
+            itemIndex = -1;
+            break;
+        case D1PALHITS_MODE::CURRENT_TILE:
+            itemIndex = this->levelCelView->getCurrentTileIndex();
+            break;
+        case D1PALHITS_MODE::CURRENT_SUBTILE:
+            itemIndex = this->levelCelView->getCurrentSubtileIndex();
+            break;
+        case D1PALHITS_MODE::CURRENT_FRAME:
+            if (this->levelCelView != nullptr) {
+                itemIndex = this->levelCelView->getCurrentFrameIndex();
+            } else if (this->celView != nullptr) {
+                itemIndex = this->celView->getCurrentFrameIndex();
+            } else if (this->gfxsetView != nullptr) {
+                itemIndex = this->gfxsetView->getCurrentFrameIndex();
+            }
+            break;
+        }
+    }
     for (int i = 0; i < D1PAL_COLORS; i++) {
         QColor color = colorPal->getColor(i);
 
-        // Check palette display filter
-
-        // if user just click "Pick" button to select color in parent palette or translation, display all colors
         int indexHits = 1;
-        if (!this->pickingTranslationColor) {
-            int itemIndex = -1;
-            switch (this->palHits->getMode()) {
-            case D1PALHITS_MODE::ALL_COLORS:
-            case D1PALHITS_MODE::ALL_FRAMES:
-                break;
-            case D1PALHITS_MODE::CURRENT_TILE:
-                itemIndex = this->levelCelView->getCurrentTileIndex();
-                break;
-            case D1PALHITS_MODE::CURRENT_SUBTILE:
-                itemIndex = this->levelCelView->getCurrentSubtileIndex();
-                break;
-            case D1PALHITS_MODE::CURRENT_FRAME:
-                if (this->levelCelView != nullptr) {
-                    itemIndex = this->levelCelView->getCurrentFrameIndex();
-                } else if (this->celView != nullptr) {
-                    itemIndex = this->celView->getCurrentFrameIndex();
-                } else if (this->gfxsetView != nullptr) {
-                    itemIndex = this->gfxsetView->getCurrentFrameIndex();
-                }
-                break;
-            }
+        if (itemIndex >= -1) {
             indexHits = this->palHits->getIndexHits(i, itemIndex);
         }
 
