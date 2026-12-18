@@ -166,7 +166,7 @@ bool D1Cpp::processContent(int type)
         // case READ_ROW_SIMPLE:
         // case READ_ROW_COMPLEX:
         case READ_ENTRY_SIMPLE:
-            LogMessage(QString("Simple-Entry %1 (%5) of row %2 of table %3 done with content %4.").arg(currRow->entries.size()).arg(currTable->rows.size()).arg(currTable->name).arg(content).arg(type == READ_ENTRY_COMPLEX), LOG_NOTE);
+            LogMessage(QString("Simple-Entry %1 of row %2 of table %3 done with content %4 after %5.").arg(currRow->entries.size()).arg(currTable->rows.size()).arg(currTable->name).arg(content).arg(currEntryData->content), LOG_NOTE);
             currEntryData->content.append(content);
 
             content.clear();
@@ -177,7 +177,7 @@ bool D1Cpp::processContent(int type)
             // fallthrough
         case READ_ENTRY_COMPLEX:
             if (type == READ_ENTRY_COMPLEX)
-            LogMessage(QString("Complex-Entry %1 (%5) of row %2 of table %3 done with content %4.").arg(currRow->entries.size()).arg(currTable->rows.size()).arg(currTable->name).arg(content).arg(type == READ_ENTRY_COMPLEX), LOG_NOTE);
+            LogMessage(QString("Complex-Entry %1 of row %2 of table %3 done with content %4.").arg(currRow->entries.size()).arg(currTable->rows.size()).arg(currTable->name).arg(content), LOG_NOTE);
 
             currRowEntry->dataTexts.back().append(content);
             currRow->entries.push_back(currRowEntry);
@@ -1470,8 +1470,9 @@ bool D1Cpp::postProcess()
             for (D1CppRow *row : table->rows) {
                 D1CppRowEntry *entry = row->entries[i];
                 QString content = entry->datas[0]->content.trimmed();
-                isQoutedString &= content.startsWith('"') && content.endsWith('"');
-                isOneWord &= content.indexOf(' ') == -1;
+                bool ccQoutedString = content.startsWith('"') && content.endsWith('"');
+                isQoutedString &= ccQoutedString;
+                isOneWord &= ccQoutedString || content.indexOf(' ') == -1;
                 if (isNumber) {
                     content.toInt(&isNumber);
                 }
