@@ -1481,8 +1481,9 @@ bool D1Cpp::postProcess()
             for (D1CppRow *row : table->rows) {
                 D1CppRowEntry *entry = row->entries[i];
                 QString content = entry->datas[0]->content.trimmed();
-                isQoutedString &= content.startsWith('"') && content.endsWith('"');
-                isOneWord &= content.indexOf(' ') == -1;
+                bool ccQoutedString = content.startsWith('"') && content.endsWith('"');
+                isQoutedString &= ccQoutedString;
+                isOneWord &= ccQoutedString || content.indexOf(' ') == -1;
                 if (isNumber) {
                     content.toInt(&isNumber);
                 }
