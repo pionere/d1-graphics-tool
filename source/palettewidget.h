@@ -22,6 +22,12 @@
 #define PALETTE_COLOR_SPACING 1
 #define PALETTE_SELECTION_WIDTH 2
 
+enum class PWIDGET_TYPE {
+    PWIDGET_PAL,
+    PWIDGET_BASE_TRN,
+    PWIDGET_UNIQUE_TRN,
+};
+
 enum class PWIDGET_CALLBACK_TYPE {
     PWIDGET_CALLBACK_NEW,
     PWIDGET_CALLBACK_OPEN,
@@ -111,12 +117,10 @@ public:
     explicit PaletteWidget(QWidget *parent, QUndoStack *undoStack, QString title);
     ~PaletteWidget();
 
-    void setPal(D1Pal *p);
-    void setTrn(D1Trn *t);
+    void updateTrns(D1Pal *p, D1Trn *bt, D1Trn *ut);
     bool isTrnWidget();
 
-    void initialize(D1Pal *p, CelView *cv, LevelCelView *lcv, GfxsetView *gsv, D1PalHits *ph);
-    void initialize(D1Trn *t, CelView *cv, LevelCelView *lcv, GfxsetView *gsv, D1PalHits *ph);
+    void initialize(PWIDGET_TYPE type, D1Pal *p, D1Trn *bt, D1Trn *ut, CelView *cv, LevelCelView *lcv, GfxsetView *gsv, D1PalHits *ph);
 
     void initializeUi();
     // void initializePathComboBox();
@@ -196,7 +200,7 @@ private slots:
 private:
     QUndoStack *undoStack;
     Ui::PaletteWidget *ui;
-    bool isTrn;
+    PWIDGET_TYPE type;
 
     CelView *celView;
     LevelCelView *levelCelView;
@@ -214,6 +218,8 @@ private:
 
     D1Pal *pal;
     D1Trn *trn;
+    D1Trn *baseTrn;
+    D1Trn *uniqueTrn;
 
     D1PalHits *palHits;
 };
