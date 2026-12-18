@@ -173,7 +173,7 @@ bool D1Cpp::processContent(int type)
         // case READ_ROW_COMPLEX:
         case READ_ENTRY_SIMPLE:
 if (content.endsWith(' '))
-            LogMessage(QString("Simple-Entry %1 (%5) of row %2 of table %3 done with content %4.").arg(currRow->entries.size()).arg(currTable->rows.size()).arg(currTable->name).arg(content).arg(type == READ_ENTRY_COMPLEX), LOG_ERROR);
+            LogMessage(QString("Simple-Entry %1 of row %2 of table %3 done with content %4 after %5.").arg(currRow->entries.size()).arg(currTable->rows.size()).arg(currTable->name).arg(content).arg(currEntryData->content), LOG_ERROR);
             currEntryData->content.append(content);
 
             content.clear();
@@ -184,7 +184,7 @@ if (content.endsWith(' '))
             // fallthrough
         case READ_ENTRY_COMPLEX:
             if (type == READ_ENTRY_COMPLEX)
-            LogMessage(QString("Complex-Entry %1 (%5) of row %2 of table %3 done with content %4.").arg(currRow->entries.size()).arg(currTable->rows.size()).arg(currTable->name).arg(content).arg(type == READ_ENTRY_COMPLEX), LOG_NOTE);
+            LogMessage(QString("Complex-Entry %1 of row %2 of table %3 done with content %4.").arg(currRow->entries.size()).arg(currTable->rows.size()).arg(currTable->name).arg(content), LOG_NOTE);
 
             currRowEntry->dataTexts.back().append(content);
             currRow->entries.push_back(currRowEntry);

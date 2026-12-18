@@ -356,7 +356,8 @@ void CppView::delColumn(int index)
     this->cpp->setModified();
     // adjust the view-data
     this->gridColumnCount--;
-    if (this->currentColumnIndex > index || this->currentColumnIndex > this->gridColumnCount) {
+LogErrorF("delColumn idx%d cc:%d gc:%d ci%d", index, table->getColumnCount(), this->gridColumnCount, this->currentColumnIndex);
+    if (this->currentColumnIndex > index || this->currentColumnIndex >= this->gridColumnCount - 1) {
         this->currentColumnIndex--;
     }
     this->columnWidths.erase(this->columnWidths.begin() + index);
@@ -364,11 +365,8 @@ void CppView::delColumn(int index)
     for (int y = 0; y < table->getRowCount() + 1; y++) {
         for (int x = index; x < table->getColumnCount() + 1; x++) {
             QLayoutItem *item = this->ui->tableGrid->itemAtPosition(y, x);
-            CppViewEntryWidget *w = nullptr;
-            if (x != table->getColumnCount()) {
-                QLayoutItem *nextItem = this->ui->tableGrid->itemAtPosition(y, x + 1);
-                w = (CppViewEntryWidget *)nextItem->widget();
-            }
+            QLayoutItem *nextItem = this->ui->tableGrid->itemAtPosition(y, x + 1);
+            CppViewEntryWidget *w = (CppViewEntryWidget *)nextItem->widget();
             if (x == index) {
                 item->widget()->deleteLater();
                 // this->ui->tableGrid->removeItem(item);
@@ -376,12 +374,10 @@ void CppView::delColumn(int index)
             }
             // this->ui->tableGrid->removeItem(nextItem);
             // delete nextItem;
-            if (w != nullptr) {
-                this->ui->tableGrid->removeWidget(w);
+            this->ui->tableGrid->removeWidget(w);
 
-                w->adjustColumnNum(-1);
-                this->ui->tableGrid->addWidget(w, y, x);
-            }
+            w->adjustColumnNum(-1);
+            this->ui->tableGrid->addWidget(w, y, x);
         }
     }
     // this->updateFields();
@@ -571,7 +567,7 @@ void CppView::delRow(int index)
     this->cpp->setModified();
     // adjust the view-data
     this->gridRowCount--;
-    if (this->currentRowIndex > index || this->currentRowIndex > this->gridRowCount) {
+    if (this->currentRowIndex > index || this->currentRowIndex >= this->gridRowCount - 1) {
         this->currentRowIndex--;
     }
     // adjust the widgets

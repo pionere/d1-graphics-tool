@@ -250,10 +250,11 @@ void PaletteScene::dropEvent(QGraphicsSceneDragDropEvent *event)
 
 bool PaletteScene::event(QEvent *event)
 {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
     if (event->type() == QEvent::GraphicsSceneLeave) {
         this->view->hoverColor(-1);
     }
-
+#endif
     return QGraphicsScene::event(event);
 }
 
