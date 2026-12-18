@@ -356,7 +356,6 @@ void CppView::delColumn(int index)
     this->cpp->setModified();
     // adjust the view-data
     this->gridColumnCount--;
-LogErrorF("delColumn idx%d cc:%d gc:%d ci%d", index, table->getColumnCount(), this->gridColumnCount, this->currentColumnIndex);
     if (this->currentColumnIndex > index || this->currentColumnIndex >= this->gridColumnCount) {
         this->currentColumnIndex--;
     }

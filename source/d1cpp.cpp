@@ -172,8 +172,7 @@ bool D1Cpp::processContent(int type)
         // case READ_ROW_SIMPLE:
         // case READ_ROW_COMPLEX:
         case READ_ENTRY_SIMPLE:
-if (content.endsWith(' '))
-            LogMessage(QString("Simple-Entry %1 of row %2 of table %3 done with content %4 after %5.").arg(currRow->entries.size()).arg(currTable->rows.size()).arg(currTable->name).arg(content).arg(currEntryData->content), LOG_ERROR);
+            LogMessage(QString("Simple-Entry %1 of row %2 of table %3 done with content %4 after %5.").arg(currRow->entries.size()).arg(currTable->rows.size()).arg(currTable->name).arg(content).arg(currEntryData->content), LOG_NOTE);
             currEntryData->content.append(content);
 
             content.clear();
@@ -239,8 +238,7 @@ if (content.endsWith(' '))
             return false;
         }
         currRow->entryTexts.back().append(content); // TODO: better solution? same as READ_ROW_COMPLEX_POST
-if (content.endsWith(' '))
-        LogMessage(QString("Row post-comment++ %1.").arg(content), LOG_ERROR);
+        LogMessage(QString("Row post-comment++ %1.").arg(content), LOG_NOTE);
         break;
     case READ_ENTRY_SIMPLE:
     case READ_ENTRY_COMPLEX:
@@ -272,8 +270,7 @@ if (content.endsWith(' '))
         // case READ_ROW_COMPLEX:
         case READ_ENTRY_SIMPLE:
         //case READ_ENTRY_COMPLEX:
-if (content.endsWith(' '))
-            LogMessage(QString("Complex content %4 of entry %1 of row %2 of table %3.").arg(currRow->entries.size()).arg(currTable->rows.size()).arg(currTable->name).arg(content), LOG_ERROR);
+            LogMessage(QString("Complex content %4 of entry %1 of row %2 of table %3.").arg(currRow->entries.size()).arg(currTable->rows.size()).arg(currTable->name).arg(content), LOG_NOTE);
             if (currState.first == READ_ENTRY_COMPLEX) {
                 /*if (!currRowEntry->postContent.isEmpty()) {
                     currRowEntry->content.append(currRowEntry->postContent);
@@ -297,8 +294,7 @@ if (content.endsWith(' '))
         } else {
             currEntryData->postContent.append(content);
         }
-if (content.endsWith(' '))
-        LogMessage(QString("Entry comment %1.").arg(content), LOG_ERROR);
+        LogMessage(QString("Entry comment %1.").arg(content), LOG_NOTE);
         break;
     case READ_ENTRY_COMPLEX_POST:
         switch (type) {
@@ -317,8 +313,7 @@ if (content.endsWith(' '))
             return false;
         }
         currRowEntry->dataTexts.back().append(content);
-if (content.length() == 1 && content[0] == newLine)
-        LogMessage(QString("Entry post-comment %1.").arg(content), LOG_ERROR);
+        LogMessage(QString("Entry post-comment %1.").arg(content), LOG_NOTE);
         break;
     default:
         LogMessage(QString("Unhandled entry content in %2 (type: %1).").arg(type).arg(currState.first), LOG_ERROR);
