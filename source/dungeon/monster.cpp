@@ -371,12 +371,12 @@ void GetLevelMTypes()
 			AddMonsterType(MT_HORKSPWN, TRUE);
 		if (lvl == uniqMonData[UMT_HORKDMN].muLevelIdx) {
 			AddMonsterType(MT_HORKSPWN, TRUE);
-			// AddMonsterType(MT_UNIQUE_FIRST + UMT_HORKDMN, FALSE);
+			// AddMonsterType(MT_HORKDMN, FALSE);
 		}
 		//if (lvl == uniqMonData[UMT_DEFILER].muLevelIdx)
-		//	AddMonsterType(MT_UNIQUE_FIRST + UMT_DEFILER, FALSE);
+		//	AddMonsterType(MT_DEFILER, FALSE);
 		//if (lvl == DLV_CRYPT4)
-		//	AddMonsterType(MT_UNIQUE_FIRST + UMT_NAKRUL, FALSE);
+		//	AddMonsterType(MT_NAKRUL, FALSE);
 #endif
 		//if (QuestStatus(Q_BUTCHER))
 		//	AddMonsterType(uniqMonData[UMT_BUTCHER].muType, FALSE);
@@ -415,7 +415,7 @@ void GetLevelMTypes()
 			AddMonsterType(MT_BMAGE, TRUE);
 			AddMonsterType(MT_GBLACK, TRUE);
 			// AddMonsterType(MT_NBLACK, FALSE);
-			// AddMonsterType(MT_UNIQUE_FIRST + UMT_DIABLO, FALSE);
+			// AddMonsterType(MT_DIABLO, FALSE);
 			// return;
 		}
 #ifdef HELLFIRE
@@ -826,12 +826,7 @@ static void SetMapMonsters(int idx)
 				mtype = SwapLE16(*lm);
 				// assert(nummonsters < MAXMONSTERS);
 				posOk = PosOkActor(i, j);
-				if ((mtype & (1 << 15)) == 0) {
-					mtidx = MonstConvTbl[mtype];
-				} else {
-					mtype = (mtype & INT16_MAX) - 1;
-					mtidx = MT_UNIQUE_FIRST + mtype;
-				}
+				mtidx = MonstConvTbl[mtype];
 				mtidx = AddMonsterType(mtidx, FALSE);
 				mnum = PlaceMonster(mtidx, i, j);
 				if (!posOk) {
