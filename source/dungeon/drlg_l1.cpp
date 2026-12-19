@@ -2990,7 +2990,7 @@ resize:
     int dx = dir == 3 ? 0 : 1;
     int dh = (dir & 1) ? 2 : 1;
     int dy = dir == 0 ? 0 : 1;
-    if (!L1CheckRoom(x1 - dx - 1, y1 - dy - 1, w + dw + 2, h + dh + 2)) {
+    if (!L1CheckRoom(x1 - dx, y1 - dy, w + dw, h + dh)) {
 // LogErrorF("Room does not fit %d %d:%d size %d:%d", dir, x1, y1, w, h);
         if (w == 8) {
             if (h == 8 && random_(0, 2)) {
