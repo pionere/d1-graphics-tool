@@ -1011,6 +1011,7 @@ static int L1DrawRoom(int x, int y, int width, int height)
 	}
 	spaceLeft = i;
 #endif
+LogErrorF("L1DrawRoom %d:%d dim%d:%d", x, y, width, height);
 	drlg.L1RoomList[nRoomCnt].lrx = x;
 	drlg.L1RoomList[nRoomCnt].lry = y;
 	drlg.L1RoomList[nRoomCnt].lrw = width;
@@ -1045,7 +1046,7 @@ extern int border;
 				return false;
 		}
 	}
-
+LogErrorF("L1CheckRoom success %d:%d dim%d:%d", x, y, width, height);
 	return true;
 }
 
@@ -2986,6 +2987,7 @@ resize:
         ASSUME_UNREACHABLE
     }
 // LogErrorF("type is %d vs %d", type, testType);
+LogErrorF("type %d dir %d", type, dir);
     int dw = (dir & 1) ? 1 : 2;
     int dx = dir == 3 ? 0 : 1;
     int dh = (dir & 1) ? 2 : 1;
