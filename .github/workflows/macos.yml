@@ -23,6 +23,7 @@ jobs:
       with:
         version: '6.8.3'
         cache: 'true'
+        modules: 'qtmultimedia qtimageformats'
 
     - name: Configure
       run: cmake -S. -Bbuild -DCMAKE_BUILD_TYPE=Release "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0
