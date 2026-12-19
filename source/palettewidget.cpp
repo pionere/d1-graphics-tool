@@ -319,6 +319,7 @@ PaletteWidget::~PaletteWidget()
 
 void PaletteWidget::updateTrns(D1Pal *p, D1Trn *bt, D1Trn *ut)
 {
+#if 0
     bool change = false;
     if (type == PWIDGET_TYPE::PWIDGET_PAL) {
         change = this->pal != p;
@@ -329,6 +330,7 @@ void PaletteWidget::updateTrns(D1Pal *p, D1Trn *bt, D1Trn *ut)
     if (type == PWIDGET_TYPE::PWIDGET_UNIQUE_TRN) {
         change = this->trn != ut;
     }
+#endif
     this->pal = p;
     this->trn = type == PWIDGET_TYPE::PWIDGET_PAL ? nullptr : (type == PWIDGET_TYPE::PWIDGET_BASE_TRN ? bt : ut);
     this->baseTrn = bt;

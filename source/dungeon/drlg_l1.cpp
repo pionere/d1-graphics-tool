@@ -2952,9 +2952,12 @@ static void DRLG_L1CreateRooms(int x, int y, int lastType, int dir)
     if (type > 3 || (type == 3 && lastType == 3))
         return;
 #elif 1
-    int type = random_(0, 4);
-    if (type == 3 && lastType == 3)
-        return;
+    // int type = random_(0, 4);
+    // if (type == 3 && lastType == 3)
+    //    return;
+    int type = random_(0, 3);
+    if (type == lastType)
+        type = (type + 1) % 3;
 #else
     // int type = random_(0, 4);
     int type = testType;
@@ -2987,7 +2990,7 @@ resize:
     int dx = dir == 3 ? 0 : 1;
     int dh = (dir & 1) ? 2 : 1;
     int dy = dir == 0 ? 0 : 1;
-    if (!L1CheckRoom(x1 - dx, y1 - dy, w + dw, h + dh)) {
+    if (!L1CheckRoom(x1 - dx - 1, y1 - dy - 1, w + dw + 2, h + dh + 2)) {
 // LogErrorF("Room does not fit %d %d:%d size %d:%d", dir, x1, y1, w, h);
         if (w == 8) {
             if (h == 8 && random_(0, 2)) {
@@ -3003,7 +3006,7 @@ resize:
         return;
     }
 
-    if (type <= 1) {
+    if (type == 0) {
         if (dir & 1) {
 // LogErrorF("Adding Room 0 %d:%d size %d:%d", x1, y1 + h / 2u - 1, w, 2);
             L1DrawRoom(x1, y1 + h / 2u - 1, w, 2);
@@ -3017,7 +3020,7 @@ resize:
         }
         // DRLG_L1CreateRooms(x2, y2, 0, dir);
         // return;
-    } else if (type == 2) {
+    } else if (type == 1) {
 // LogErrorF("Adding Room 2 %d:%d size %d:%d", x1, y1 + h / 2u - 1, w, 2);
         L1DrawRoom(x1, y1 + h / 2u - 1, w, 2);
 // LogErrorF("Adding Room 3 %d:%d size %d:%d", x1 + w / 2u - 1, y1, 2, h);
@@ -3027,19 +3030,19 @@ resize:
         L1DrawRoom(x1, y1, w, h);
     }
     // if (dir != 2) {
-    if (type > 1 || !(dir & 1))
+    if (type != 0 || !(dir & 1))
     DRLG_L1CreateRooms(x1 + w / 2u, y1 + h, type, 0);
     // }
     // if (dir != 3) {
-    if (type > 1 || (dir & 1))
+    if (type != 0 || (dir & 1))
     DRLG_L1CreateRooms(x1, y1 + h / 2u, type, 1);
     // }
     // if (dir != 0) {
-    if (type > 1 || !(dir & 1))
+    if (type != 0 || !(dir & 1))
     DRLG_L1CreateRooms(x1 + w / 2u, y1, type, 2);
     // }
     // if (dir != 1) {
-    if (type > 1 || (dir & 1))
+    if (type != 0 || (dir & 1))
     DRLG_L1CreateRooms(x1 + w, y1 + h / 2u, type, 3);
     // }
 }
