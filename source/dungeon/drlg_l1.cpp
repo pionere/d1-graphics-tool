@@ -3041,9 +3041,9 @@ LogErrorF("type %d dir %d", type, dir);
     int dy = dir == 0 ? 0 : 1;
     bool fit;
     if (dir & 1) {
-        fit = L1CheckVHall(dir == 1 ? x1 + w : x1, y1 - dy, h + dh);
+        fit = L1CheckVHall(dir == 1 ? x1 + w : (x1 - 1), y1 - dy, h + dh);
     } else {
-        fit = L1CheckHHall(dir == 0 ? y1 : (y1 + h), x1 - dx, w + dw);
+        fit = L1CheckHHall(dir == 0 ? y1 - 1 : (y1 + h), x1 - dx, w + dw);
     }
     if (!fit || !L1CheckRoom(x1 - dx, y1 - dy, w + dw, h + dh)) {
 // LogErrorF("Room does not fit %d %d:%d size %d:%d", dir, x1, y1, w, h);
