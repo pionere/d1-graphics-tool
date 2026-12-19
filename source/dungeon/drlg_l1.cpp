@@ -997,6 +997,7 @@ static void L1ClearChamberFlags()
 	for (i = 0; i < DMAXX * DMAXY; i++, pTmp++)
 		*pTmp &= ~DRLG_L1_CHAMBER;
 }
+static void L1_dumpDun();
 #ifdef SPACEL
 static int spaceLeft;
 #endif
@@ -1025,6 +1026,7 @@ LogErrorF("L1DrawRoom %d:%d dim%d:%d", x, y, width, height);
 			dungeon[i][j] = 1;
 		}
 	}
+L1_dumpDun();
 	return 1;
 }
 
