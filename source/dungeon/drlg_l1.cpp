@@ -1065,6 +1065,7 @@ extern int border;
 	bottom = j + h;
 	if (bottom >= DMAXY - GEN_BORDER)
 		return false;
+#if 0
 	while (j < bottom && dungeon[x][j] == 0)
 		j++;
 	while (j < bottom && dungeon[x][j] == 1)
@@ -1072,6 +1073,27 @@ extern int border;
 	while (j < bottom && dungeon[x][j] == 0)
 		j++;
 	return j == bottom;
+#else
+    int state = 0;
+    while (j < bottom) {
+        BYTE pn = dungeon[x][j];
+        j++;
+        if (pn == 0) {
+            if (state != 1) {
+                continue;
+            } else {
+                state = 2;
+            }
+        } else {
+            if (state != 1) {
+                if (state != 0)
+                    return false;
+                state = 1;
+            }
+        }
+    }
+    return true;
+#endif
 }
 
 static bool L1CheckHHall(int y, int left, int w)
@@ -1084,6 +1106,7 @@ extern int border;
 	right = i + w;
 	if (right >= DMAXX - GEN_BORDER)
 		return false;
+#if 0
 	while (i < right && dungeon[i][y] == 0)
 		i++;
 	while (i < right && dungeon[i][y] == 1)
@@ -1091,6 +1114,27 @@ extern int border;
 	while (i < right && dungeon[i][y] == 0)
 		i++;
 	return i == right;
+#else
+    int state = 0;
+    while (i < right) {
+        BYTE pn = dungeon[i][y];
+        i++;
+        if (pn == 0) {
+            if (state != 1) {
+                continue;
+            } else {
+                state = 2;
+            }
+        } else {
+            if (state != 1) {
+                if (state != 0)
+                    return false;
+                state = 1;
+            }
+        }
+    }
+    return true;
+#endif
 }
 
 static bool L1AddRoomLR(int x, int y, int w, int h, bool left)
@@ -2994,7 +3038,13 @@ LogErrorF("type %d dir %d", type, dir);
     int dx = dir == 3 ? 0 : 1;
     int dh = (dir & 1) ? 2 : 1;
     int dy = dir == 0 ? 0 : 1;
-    if (!L1CheckRoom(x1 - dx, y1 - dy, w + dw, h + dh)) {
+    bool fit;
+    if (dir & 1) {
+        fit = L1CheckVHall(dir == 1 ? x1 + w : x1, y1 - dy, h + dh);
+    } else {
+        fit = L1CheckHHall(dir == 0 ? y1 : (y1 + h), x1 - dx, w + dw);
+    }
+    if (!fit || !L1CheckRoom(x1 - dx, y1 - dy, w + dw, h + dh)) {
 // LogErrorF("Room does not fit %d %d:%d size %d:%d", dir, x1, y1, w, h);
         if (w == 8) {
             if (h == 8 && random_(0, 2)) {
