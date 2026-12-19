@@ -1026,7 +1026,7 @@ static int L1DrawRoom(int x, int y, int width, int height)
 			dungeon[i][j] = 1;
 		}
 	}
-// L1_dumpDun();
+L1_dumpDun();
 	return 1;
 }
 
@@ -1048,7 +1048,7 @@ extern int border;
 				return false;
 		}
 	}
-//LogErrorF("L1CheckRoom success %d:%d dim%d:%d", x, y, width, height);
+LogErrorF("L1CheckRoom success %d:%d dim%d:%d", x, y, width, height);
 	return true;
 }
 
@@ -1065,6 +1065,7 @@ extern int border;
 	bottom = j + h;
 	if (bottom >= DMAXY - GEN_BORDER)
 		return false;
+LogErrorF("L1CheckVHall %d top %d h %d", x, top, h);
 #if 0
 	while (j < bottom && dungeon[x][j] == 0)
 		j++;
@@ -1106,6 +1107,7 @@ extern int border;
 	right = i + w;
 	if (right >= DMAXX - GEN_BORDER)
 		return false;
+LogErrorF("L1CheckHHall %d left %d w %d", y, left, w);
 #if 0
 	while (i < right && dungeon[i][y] == 0)
 		i++;
@@ -3032,7 +3034,7 @@ resize:
     default:
         ASSUME_UNREACHABLE
     }
-//LogErrorF("type %d dir %d", type, dir);
+LogErrorF("type %d dir %d", type, dir);
     int dw = (dir & 1) ? 1 : 2;
     int dx = dir == 3 ? 0 : 1;
     int dh = (dir & 1) ? 2 : 1;
