@@ -6675,7 +6675,7 @@ bool D1Dun::addResource(const AddResourceParam &params)
             }
         }
         // replace previous entry
-        DunMonsterType monType = { params.index, params.preFlag };
+        DunMonsterType monType = { params.index, params.preFlag != 0 };
         for (unsigned i = 0; i < this->customMonsterTypes.size(); i++) {
             CustomMonsterStruct &customMonster = this->customMonsterTypes[i];
             if (customMonster.type == monType) {
