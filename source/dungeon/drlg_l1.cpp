@@ -1661,8 +1661,8 @@ static void L1AddWall()
 	int i, j;
     BYTE bv;
 
-	for (j = 0; j < DMAXY; j++) {
-		for (i = 0; i < DMAXX; i++) {
+	for (i = DMAXX - 1; i >= 0; i--) {
+		for (j = DMAXY - 1; j >= 0; j--) {
 			if (drlgFlags[i][j] != 0)
 				continue;
             bv = dungeon[i][j];

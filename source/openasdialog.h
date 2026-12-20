@@ -36,6 +36,8 @@ public:
     QString slaFilePath;
     QString tlaFilePath;
     QString dunFilePath;
+    QString solFilePath;
+    QString ampFilePath;
     QString tblFilePath;
     int minWidth = 0;
     int minHeight = 0;
@@ -70,6 +72,8 @@ private slots:
     void on_slaFileBrowseButton_clicked();
     void on_tlaFileBrowseButton_clicked();
     void on_dunFileBrowseButton_clicked();
+    void on_solFileBrowseButton_clicked();
+    void on_ampFileBrowseButton_clicked();
     void on_tblFileBrowseButton_clicked();
     void on_openButton_clicked();
     void on_openCancelButton_clicked();

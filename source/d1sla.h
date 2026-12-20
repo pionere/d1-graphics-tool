@@ -48,6 +48,9 @@ public:
     void resetSubtileFlags(int subtileIndex);
 
 private:
+    bool loadFromSol(const QString &filePath);
+
+private:
     QString slaFilePath;
     bool modified;
     QList<quint8> subProperties;

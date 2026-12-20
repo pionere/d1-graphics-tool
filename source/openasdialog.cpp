@@ -40,6 +40,8 @@ void OpenAsDialog::initialize()
     this->ui->slaFileEdit->setText("");
     this->ui->tlaFileEdit->setText("");
     this->ui->dunFileEdit->setText("");
+    this->ui->solFileEdit->setText("");
+    this->ui->ampFileEdit->setText("");
     this->ui->minWidthEdit->setText("0");
     this->ui->minHeightEdit->setText("0");
     this->ui->createDunCheckBox->setChecked(false);
@@ -87,26 +89,54 @@ void OpenAsDialog::on_inputFileBrowseButton_clicked()
         }
         if (isTileset) {
             QString clsFilePath = basePath + "s.cel";
-            if (QFileInfo::exists(clsFilePath)) {
-                this->ui->clsFileEdit->setText(clsFilePath);
-            } else {
-                this->ui->clsFileEdit->setText("");
-            }
+            this->ui->clsFileEdit->setText(QFileInfo::exists(clsFilePath) ? clsFilePath : QString());
             this->ui->tilFileEdit->setText(tilFilePath);
             this->ui->minFileEdit->setText(minFilePath);
             this->ui->slaFileEdit->setText(slaFilePath);
             QString tlaFilePath = basePath + ".tla";
-            if (QFileInfo::exists(tlaFilePath)) {
-                this->ui->tlaFileEdit->setText(tlaFilePath);
-            } else {
-                this->ui->tlaFileEdit->setText("");
-            }
+            this->ui->tlaFileEdit->setText(QFileInfo::exists(tlaFilePath) ? tlaFilePath : QString());
         } else {
             this->ui->clsFileEdit->setText("");
             this->ui->tilFileEdit->setText("");
             this->ui->minFileEdit->setText("");
             this->ui->slaFileEdit->setText("");
             this->ui->tlaFileEdit->setText("");
+        }
+        this->ui->solFileEdit->setText("");
+        this->ui->ampFileEdit->setText("");
+    }
+    if (this->ui->celTypeTilesetRadioButton->isChecked()) {
+        // tileset is requested
+        QString basePath, tilFilePath, minFilePath, slaFilePath, tlaFilePath, clsFilePath, solFilePath, ampFilePath;
+        if (openFilePath.toLower().endsWith(".cel")) {
+            // If a S.CEL, TLA, SLA, MIN or TIL files exists then preset them
+            basePath = openFilePath;
+            basePath.chop(4);
+            tilFilePath = basePath + ".til";
+            minFilePath = basePath + ".min";
+            slaFilePath = basePath + ".sla";
+            tlaFilePath = basePath + ".tla";
+            clsFilePath = basePath + "s.cel";
+            solFilePath = basePath + ".sol";
+            ampFilePath = basePath + ".amp";
+
+            if (QFileInfo::exists(tilFilePath)) {
+                this->ui->tilFileEdit->setText(tilFilePath);
+            }
+            if (QFileInfo::exists(minFilePath)) {
+                this->ui->minFileEdit->setText(minFilePath);
+            }
+            if (QFileInfo::exists(slaFilePath)) {
+                this->ui->slaFileEdit->setText(slaFilePath);
+            }
+            if (QFileInfo::exists(tlaFilePath)) {
+                this->ui->tlaFileEdit->setText(tlaFilePath);
+            }
+            if (QFileInfo::exists(clsFilePath)) {
+                this->ui->clsFileEdit->setText(clsFilePath);
+            }
+            this->ui->solFileEdit->setText(QFileInfo::exists(solFilePath) ? solFilePath : QString());
+            this->ui->ampFileEdit->setText(QFileInfo::exists(ampFilePath) ? ampFilePath : QString());
         }
     }
     QString tblPath;
@@ -206,6 +236,26 @@ void OpenAsDialog::on_dunFileBrowseButton_clicked()
     this->ui->dunFileEdit->setText(openFilePath);
 }
 
+void OpenAsDialog::on_solFileBrowseButton_clicked()
+{
+    QString openFilePath = dMainWindow().fileDialog(FILE_DIALOG_MODE::OPEN, tr("Select SOL file"), tr("SOL Files (*.soa *.SOL)"));
+
+    if (openFilePath.isEmpty())
+        return;
+
+    this->ui->solFileEdit->setText(openFilePath);
+}
+
+void OpenAsDialog::on_ampFileBrowseButton_clicked()
+{
+    QString openFilePath = dMainWindow().fileDialog(FILE_DIALOG_MODE::OPEN, tr("Select AMP file"), tr("AMP Files (*.amp *.AMP)"));
+
+    if (openFilePath.isEmpty())
+        return;
+
+    this->ui->ampFileEdit->setText(openFilePath);
+}
+
 void OpenAsDialog::on_tblFileBrowseButton_clicked()
 {
     QString openFilePath = dMainWindow().fileDialog(FILE_DIALOG_MODE::OPEN, tr("Select TBL file"), tr("TBL Files (*.tbl *.TBL)"));
@@ -250,6 +300,8 @@ void OpenAsDialog::on_openButton_clicked()
     params.tlaFilePath = this->ui->tlaFileEdit->text();
     params.dunFilePath = this->ui->dunFileEdit->text();
     params.createDun = this->ui->createDunCheckBox->isChecked();
+    params.solFilePath = this->ui->solFileEdit->text();
+    params.ampFilePath = this->ui->ampFileEdit->text();
     params.minWidth = this->ui->minWidthEdit->nonNegInt();
     params.minHeight = this->ui->minHeightEdit->nonNegInt();
     params.tblFilePath = this->ui->tblFileEdit->text();
