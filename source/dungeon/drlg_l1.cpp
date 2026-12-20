@@ -2991,115 +2991,123 @@ static void L1_dumpDunF()
     }
 }
 
-static int testType;
 static void DRLG_L1CreateRooms(int x, int y, int lastType, int dir)
 {
-    int w = RandRange(6, 9) & ~1;
-    int h = RandRange(6, 9) & ~1;
+	int w = RandRange(6, 9) & ~1;
+	int h = RandRange(6, 9) & ~1;
 #if 0
-    int type = random_(0, 8);
-    if (type > 3 || (type == 3 && lastType == 3))
-        return;
+	int type = random_(0, 8);
+	if (type > 3 || (type == 3 && lastType == 3))
+		return;
 #elif 1
-    // int type = random_(0, 4);
-    // if (type == 3 && lastType == 3)
-    //    return;
-    int type = random_(0, 3);
-    if (type == lastType)
-        type = (type + 1) % 3;
-#else
-    // int type = random_(0, 4);
-    int type = testType;
+	// int type = random_(0, 4);
+	// if (type == 3 && lastType == 3)
+	//    return;
+	int type = random_(0, 3);
+	if (type == lastType)
+		type = (type + 1) % 3;
 #endif
 // L1_dumpDun();
 resize:
-    int x1, y1, x2, y2;
-    switch (dir) {
-    case 0:
-        x1 = x - w / 2u;
-        y1 = y;
-        break;
-    case 1:
-        x1 = x - w;
-        y1 = y - h / 2u;
-        break;
-    case 2:
-        x1 = x - w / 2u;
-        y1 = y - h;
-        break;
-    case 3:
-        x1 = x;
-        y1 = y - h / 2u;
-        break;
-    default:
-        ASSUME_UNREACHABLE
-    }
-// LogErrorF("type %d dir %d", type, dir);
-    int dw = (dir & 1) ? 1 : 2;
-    int dx = dir == 3 ? 0 : 1;
-    int dh = (dir & 1) ? 2 : 1;
-    int dy = dir == 0 ? 0 : 1;
-    bool fit;
-    if (dir & 1) {
-        fit = L1CheckVHall(dir == 1 ? x1 + w : (x1 - 1), y1 - dy, h + dh);
-    } else {
-        fit = L1CheckHHall(dir == 0 ? y1 - 1 : (y1 + h), x1 - dx, w + dw);
-    }
-    if (!fit || !L1CheckRoom(x1 - dx, y1 - dy, w + dw, h + dh)) {
-// LogErrorF("Room does not fit %d %d:%d size %d:%d", dir, x1, y1, w, h);
-        if (w == 8) {
-            if (h == 8 && random_(0, 2)) {
-                h = 6;
-            } else {
-                w = 6;
-            }
-            goto resize;
-        } else if (h == 8) {
-            h = 6;
-            goto resize;
-        }
-        return;
-    }
+	int x1, y1, x2, y2;
+	switch (dir) {
+	case 0:
+		x1 = x - w / 2u;
+		y1 = y;
+		break;
+	case 1:
+		x1 = x - w;
+		y1 = y - h / 2u;
+		break;
+	case 2:
+		x1 = x - w / 2u;
+		y1 = y - h;
+		break;
+	case 3:
+		x1 = x;
+		y1 = y - h / 2u;
+		break;
+	default:
+		ASSUME_UNREACHABLE
+	}
+	int dw = (dir & 1) ? 1 : 2;
+	int dx = dir == 3 ? 0 : 1;
+	int dh = (dir & 1) ? 2 : 1;
+	int dy = dir == 0 ? 0 : 1;
+	bool fit;
+	if (dir & 1) {
+		fit = L1CheckVHall(dir == 1 ? x1 + w : (x1 - 1), y1 - dy, h + dh);
+	} else {
+		fit = L1CheckHHall(dir == 0 ? y1 - 1 : (y1 + h), x1 - dx, w + dw);
+	}
+	if (!fit || !L1CheckRoom(x1 - dx, y1 - dy, w + dw, h + dh)) {
+		if (w == 8) {
+			if (h == 8 && random_(0, 2)) {
+				h = 6;
+			} else {
+				w = 6;
+			}
+			goto resize;
+		} else if (h == 8) {
+			h = 6;
+			goto resize;
+		}
+		return;
+	}
 
-    if (type == 0) {
-        if (dir & 1) {
-// LogErrorF("Adding Room 0 %d:%d size %d:%d", x1, y1 + h / 2u - 1, w, 2);
-            L1DrawRoom(x1, y1 + h / 2u - 1, w, 2);
-            // x2 = dir == 1 ? x1 - 1 : (x1 + w);
-            // y2 = y1 + h / 2u;
-        } else {
-// LogErrorF("Adding Room 1 %d:%d size %d:%d", x1 + w / 2u - 1, y1, 2, h);
-            L1DrawRoom(x1 + w / 2u - 1, y1, 2, h);
-            // x2 = x1 + w / 2u;
-            // y2 = dir == 0 ? y1 + h : (y1 - 1);
-        }
-        // DRLG_L1CreateRooms(x2, y2, 0, dir);
-        // return;
-    } else if (type == 1) {
-// LogErrorF("Adding Room 2 %d:%d size %d:%d", x1, y1 + h / 2u - 1, w, 2);
-        L1DrawRoom(x1, y1 + h / 2u - 1, w, 2);
-// LogErrorF("Adding Room 3 %d:%d size %d:%d", x1 + w / 2u - 1, y1, 2, h);
-        L1DrawRoom(x1 + w / 2u - 1, y1, 2, h);
-    } else {
-// LogErrorF("Adding Room 4 %d:%d size %d:%d", x1, y1, w, h);
-        L1DrawRoom(x1, y1, w, h);
-    }
-    // if (dir != 2) {
-    if (type != 0 || !(dir & 1))
-    DRLG_L1CreateRooms(x1 + w / 2u, y1 + h, type, 0);
-    // }
-    // if (dir != 3) {
-    if (type != 0 || (dir & 1))
-    DRLG_L1CreateRooms(x1, y1 + h / 2u, type, 1);
-    // }
-    // if (dir != 0) {
-    if (type != 0 || !(dir & 1))
-    DRLG_L1CreateRooms(x1 + w / 2u, y1, type, 2);
-    // }
-    // if (dir != 1) {
-    if (type != 0 || (dir & 1))
-    DRLG_L1CreateRooms(x1 + w, y1 + h / 2u, type, 3);
-    // }
+	if (type == 0) {
+		// hallway
+		if (dir & 1) {
+			L1DrawRoom(x1, y1 + h / 2u - 1, w, 2);
+			// x2 = dir == 1 ? x1 - 1 : (x1 + w);
+			// y2 = y1 + h / 2u;
+		} else {
+			L1DrawRoom(x1 + w / 2u - 1, y1, 2, h);
+			// x2 = x1 + w / 2u;
+			// y2 = dir == 0 ? y1 + h : (y1 - 1);
+		}
+		// DRLG_L1CreateRooms(x2, y2, 0, dir);
+		// return;
+	} else if (type == 1) {
+		// cross
+		L1DrawRoom(x1, y1 + h / 2u - 1, w, 2);
+		L1DrawRoom(x1 + w / 2u - 1, y1, 2, h);
+	} else {
+		// room
+		L1DrawRoom(x1, y1, w, h);
+	}
+	unsigned si = random_(0, 4);
+	for (unsigned i = 0; i < 4; i++) {
+		switch ((i + si) % 4) {
+		case 0:
+			// if (dir != 2) {
+			if (type != 0 || !(dir & 1))
+				DRLG_L1CreateRooms(x1 + w / 2u, y1 + h, type, 0);
+			// }
+			break;
+		case 1:
+			// if (dir != 3) {
+			if (type != 0 || (dir & 1))
+				DRLG_L1CreateRooms(x1, y1 + h / 2u, type, 1);
+			// }
+			break;
+		case 2:
+			// if (dir != 0) {
+			if (type != 0 || !(dir & 1))
+				DRLG_L1CreateRooms(x1 + w / 2u, y1, type, 2);
+			// }
+			break;
+		case 3:
+			// if (dir != 1) {
+			if (type != 0 || (dir & 1))
+				DRLG_L1CreateRooms(x1 + w, y1 + h / 2u, type, 3);
+			// }
+			break;
+		default:
+			ASSUME_UNREACHABLE
+			break;
+		}
+	}
 }
 
 static void DRLG_L1()
@@ -3115,7 +3123,6 @@ static void DRLG_L1()
 	}
     extern int counter1, counter2;
 	while (true) {
-//        testType = -1;
         counter2++;
         i = 0;
 		do {
@@ -3126,8 +3133,6 @@ static void DRLG_L1()
 			memset(dungeon, 0, sizeof(dungeon));
             nRoomCnt = 0;
             if (currLvl._dLevelIdx >= NUM_FIXLVLS) {
-//                testType++;
-//LogErrorF("Testing %d", testType);
                 DRLG_L1CreateRooms(DMAXX / 2 - 2, DMAXY / 2, 0, 0);
 // L1_dumpDun();
             } else {
@@ -3144,7 +3149,7 @@ static void DRLG_L1()
 #else
             }
 			i = DRLG_L1GetArea();
-		} while (i > arealimits[areaidx] || i < arealimits[areaidx + 1]); // || testType < 4);
+		} while (i > arealimits[areaidx] || i < arealimits[areaidx + 1]);
 #endif
 //L1_dumpDun();
 //LogErrorF("Making megas");
@@ -3432,7 +3437,7 @@ static void DRLG_L1FixMap()
 		lm[2 +  9 + 2 * 37] = SwapLE16(143);
 		lm[2 + 12 + 2 * 37] = SwapLE16(143);
 		lm[2 + 10 + 5 * 37] = SwapLE16(157);
-		lm[2 + 24, 18 * 37] = SwapLE16(140);
+		lm[2 + 24 + 18 * 37] = SwapLE16(140);
 		// use common tiles
 		lm[2 +  7 + 14 * 37] = SwapLE16(84);
 		// use the new shadows
