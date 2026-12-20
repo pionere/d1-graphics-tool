@@ -14,7 +14,7 @@
 
 #include "dungeon/all.h"
 
-bool D1Sla::loadFromSol(const QString &filePath)
+bool D1Sla::loadFromSol(const QString &solFilePath)
 {
     // prepare file data source
     QFile file;
@@ -22,15 +22,15 @@ bool D1Sla::loadFromSol(const QString &filePath)
     // if (!params.solFilePath.isEmpty()) {
     //    filePath = params.solFilePath;
     // }
-    file.setFileName(filePath);
+    file.setFileName(solFilePath);
     if (!file.open(QIODevice::ReadOnly)) {
         return false;
     }
 
-    QFileInfo solFileInfo = QFileInfo(filePath);
+    QFileInfo solFileInfo = QFileInfo(solFilePath);
     QString baseDir = solFileInfo.absolutePath();
     QString basePath = baseDir + "/" + solFileInfo.completeBaseName();
-    filePath = basePath + ".sla";
+    QString filePath = basePath + ".sla";
 
     this->clear();
     this->slaFilePath = filePath;
@@ -42,7 +42,7 @@ bool D1Sla::loadFromSol(const QString &filePath)
     int subtileCount = fileData.size();
 
     // prepare empty lists with zeros
-    for (unsigned i = 0; i < subtileCount; i++) {
+    for (int i = 0; i < subtileCount; i++) {
         this->insertSubtile(i);
     }
 
@@ -67,11 +67,11 @@ bool D1Sla::loadFromSol(const QString &filePath)
         this->subProperties[i] = value;
     }
 
-    this->modified = change;
+    this->modified = changed;
     return true;
 }
 
-bool D1Sla::load(const QString &filePath)
+bool D1Sla::load(const QString &filePath, const OpenAsParam &params)
 {
     // prepare file data source
     QFile file;

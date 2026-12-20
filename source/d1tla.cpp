@@ -11,19 +11,19 @@
 #include "progressdialog.h"
 #include "dungeon/all.h"
 
-bool D1Tla::loadFromAmp(const QString &filePath, int tileCount)
+bool D1Tla::loadFromAmp(const QString &ampFilePath, int tileCount)
 {
     QFile file;
 
-    file.setFileName(filePath);
+    file.setFileName(ampFilePath);
     if (!file.open(QIODevice::ReadOnly)) {
         return false;
     }
 
-    QFileInfo ampFileInfo = QFileInfo(filePath);
+    QFileInfo ampFileInfo = QFileInfo(ampFilePath);
     QString baseDir = ampFileInfo.absolutePath();
     QString basePath = baseDir + "/" + ampFileInfo.completeBaseName();
-    filePath = basePath + ".tla";
+    QString filePath = basePath + ".tla";
 
     this->clear();
     this->tlaFilePath = filePath;

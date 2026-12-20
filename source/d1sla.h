@@ -48,7 +48,7 @@ public:
     void resetSubtileFlags(int subtileIndex);
 
 private:
-    bool loadFromSol(const QString &filePath);
+    bool loadFromSol(const QString &filePath, const OpenAsParam &params);
 
 private:
     QString slaFilePath;
