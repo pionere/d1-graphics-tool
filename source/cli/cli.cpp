@@ -620,7 +620,7 @@ void tilesetToSheet(Options &opts)
 
     D1Tileset ts = D1Tileset(&gfx);
     // Loading SLA
-    if (!ts.sla->load(slaPath)) {
+    if (!ts.sla->load(slaPath, params)) {
         fail("Failed to load " + slaPath);
     }
 
@@ -775,6 +775,9 @@ void sheetToTileset(Options &opts)
     D1Gfx gfx;
     gfx.setPalette(pal.get());
     D1Tileset ts = D1Tileset(&gfx);
+    OpenAsParam params;
+    params.minWidth = subWidth;
+    params.minHeight = subtileHeight;
 
     // frames, deduplicated by their content
     QHash<QByteArray, quint16> frameLookup;
@@ -821,7 +824,7 @@ void sheetToTileset(Options &opts)
     QHash<QByteArray, int> subtileLookup;
     // properties of subtiles which were split off of an existing one
     QMap<int, int> splitSubtiles;
-    if (!slaPath.isEmpty() && !ts.sla->load(slaPath)) {
+    if (!slaPath.isEmpty() && !ts.sla->load(slaPath, params)) {
         fail("Failed to load " + slaPath);
     }
     if (keepNumbering) {
@@ -897,9 +900,6 @@ void sheetToTileset(Options &opts)
 
     // assemble the tileset
     // Loading MIN
-    OpenAsParam params;
-    params.minWidth = subWidth;
-    params.minHeight = subtileHeight;
     std::map<unsigned, D1CEL_FRAME_TYPE> celFrameTypes;
     ts.min->load(QString(), &ts, celFrameTypes, params);
     std::vector<unsigned> emptySubtile;

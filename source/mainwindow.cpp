@@ -889,7 +889,7 @@ void MainWindow::importFile(const ImportParam &params)
         } else if (fileType == IMPORT_FILE_TYPE::SLA) {
             // Loading SLA
             D1Sla *sla = new D1Sla();
-            if (sla->load(openParams.celFilePath)) {
+            if (sla->load(openParams.celFilePath, openParams)) {
                 delete this->tileset->sla;
                 this->tileset->sla = sla;
                 if (this->dun != nullptr) {
@@ -1508,7 +1508,7 @@ void MainWindow::loadFile(const OpenAsParam &params, MainWindow *instance, LoadF
     } else if (isTileset) {
         result->tileset = new D1Tileset(result->gfx);
         // Loading SLA
-        if (!result->tileset->sla->load(slaFilePath)) {
+        if (!result->tileset->sla->load(slaFilePath, params)) {
             MainWindow::failWithError(instance, result, tr("Failed loading SLA file: %1.").arg(QDir::toNativeSeparators(slaFilePath)));
             return;
         }
@@ -2446,7 +2446,7 @@ void MainWindow::on_actionDiff_triggered()
         case IMPORT_FILE_TYPE::SLA: {
             // Loading SLA
             D1Sla sla = D1Sla();
-            if (sla.load(params.celFilePath)) {
+            if (sla.load(params.celFilePath, params)) {
                 this->tileset->sla->compareTo(&sla);
             } else {
                 dProgressFail() << tr("Failed loading SLA file: %1.").arg(QDir::toNativeSeparators(params.celFilePath));

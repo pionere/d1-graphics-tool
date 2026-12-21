@@ -14,7 +14,64 @@
 
 #include "dungeon/all.h"
 
-bool D1Sla::load(const QString &filePath)
+bool D1Sla::loadFromSol(const QString &solFilePath)
+{
+    // prepare file data source
+    QFile file;
+    // done by the caller
+    // if (!params.solFilePath.isEmpty()) {
+    //    filePath = params.solFilePath;
+    // }
+    file.setFileName(solFilePath);
+    if (!file.open(QIODevice::ReadOnly)) {
+        return false;
+    }
+
+    QFileInfo solFileInfo = QFileInfo(solFilePath);
+    QString baseDir = solFileInfo.absolutePath();
+    QString basePath = baseDir + "/" + solFileInfo.completeBaseName();
+    QString filePath = basePath + ".sla";
+
+    this->clear();
+    this->slaFilePath = filePath;
+
+    bool changed = true; // !file.isOpen();
+
+    const QByteArray fileData = file.readAll();
+
+    int subtileCount = fileData.size();
+
+    // prepare empty lists with zeros
+    for (int i = 0; i < subtileCount; i++) {
+        this->insertSubtile(i);
+    }
+
+    // Read SOL binary data
+    QDataStream in(fileData);
+    in.setByteOrder(QDataStream::LittleEndian);
+
+    for (int i = 0; i < subtileCount; i++) {
+        quint8 readBytr;
+        in >> readBytr;
+
+        quint8 value = 0;
+        if (readBytr & 1) {
+            value |= PSF_BLOCK_PATH;
+        }
+        if (readBytr & 2) {
+            value |= PSF_BLOCK_LIGHT;
+        }
+        if (readBytr & 4) {
+            value |= PSF_BLOCK_MISSILE;
+        }
+        this->subProperties[i] = value;
+    }
+
+    this->modified = changed;
+    return true;
+}
+
+bool D1Sla::load(const QString &filePath, const OpenAsParam &params)
 {
     // prepare file data source
     QFile file;
@@ -24,9 +81,10 @@ bool D1Sla::load(const QString &filePath)
     // }
     if (!filePath.isEmpty()) {
         file.setFileName(filePath);
-        if (!file.open(QIODevice::ReadOnly)) {
+        if (!file.open(QIODevice::ReadOnly) && params.solFilePath.isEmpty()) {
             return false;
         }
+        return D1Sla::loadFromSol(params.solFilePath);
     }
 
     this->clear();

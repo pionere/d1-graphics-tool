@@ -11,6 +11,69 @@
 #include "progressdialog.h"
 #include "dungeon/all.h"
 
+bool D1Tla::loadFromAmp(const QString &ampFilePath, int tileCount)
+{
+    QFile file;
+
+    file.setFileName(ampFilePath);
+    if (!file.open(QIODevice::ReadOnly)) {
+        return false;
+    }
+
+    QFileInfo ampFileInfo = QFileInfo(ampFilePath);
+    QString baseDir = ampFileInfo.absolutePath();
+    QString basePath = baseDir + "/" + ampFileInfo.completeBaseName();
+    QString filePath = basePath + ".tla";
+
+    this->clear();
+    this->tlaFilePath = filePath;
+
+    bool changed = true; // !file.isOpen();
+
+    const QByteArray fileData = file.readAll();
+
+    // File size check
+    unsigned fileSize = fileData.size();
+    if (fileSize % 2 != 0) {
+        dProgressErr() << tr("Invalid AMP file.");
+        return false;
+    }
+
+    int ampTileCount = fileSize / 2;
+    if (tileCount < 0)
+        tileCount = ampTileCount;
+    else if (ampTileCount != tileCount && ampTileCount != 0) {
+        // warn about misalignment if the files are not empty
+        if (tileCount != 0) {
+            dProgressWarn() << tr("The size of AMP file does not align with TIL file.");
+        }
+        if (ampTileCount > tileCount) {
+            ampTileCount = tileCount; // skip unusable data
+        }
+        // changed = true;
+    }
+
+    // prepare empty lists with zeros
+    for (int i = 0; i < tileCount; i++) {
+        this->properties.append(0);
+    }
+#if 0
+    // Read AMP binary data
+    QDataStream in(fileData);
+    // in.setByteOrder(QDataStream::LittleEndian);
+
+    for (int i = 0; i < ampTileCount; i++) {
+        quint8 readByte;
+        in >> readByte;
+        this->types[i] = readByte;
+        in >> readByte;
+        this->properties[i] = readByte;
+    }
+#endif
+    this->modified = changed;
+    return true;
+}
+
 bool D1Tla::load(const QString &filePath, int tileCount, const OpenAsParam &params)
 {
     // prepare file data source
@@ -21,8 +84,13 @@ bool D1Tla::load(const QString &filePath, int tileCount, const OpenAsParam &para
     // }
     if (!filePath.isEmpty()) {
         file.setFileName(filePath);
-        if (!file.open(QIODevice::ReadOnly) && !params.tlaFilePath.isEmpty()) {
-            return false; // report read-error only if the file was explicitly requested
+        if (!file.open(QIODevice::ReadOnly)) {
+            if (!params.tlaFilePath.isEmpty()) {
+                return false; // report read-error only if the file was explicitly requested
+            }
+            if (!params.ampFilePath.isEmpty()) {
+                return loadFromAmp(params.ampFilePath, tileCount);
+            }
         }
     }
 

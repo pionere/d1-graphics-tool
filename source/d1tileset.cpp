@@ -85,7 +85,7 @@ bool D1Tileset::load(const OpenAsParam &params)
     }
 
     std::map<unsigned, D1CEL_FRAME_TYPE> celFrameTypes;
-    if (!this->sla->load(slaFilePath)) {
+    if (!this->sla->load(slaFilePath, params)) {
         dProgressErr() << QApplication::tr("Failed loading SLA file: %1.").arg(QDir::toNativeSeparators(slaFilePath));
     } else if (!this->min->load(minFilePath, this, celFrameTypes, params)) {
         dProgressErr() << QApplication::tr("Failed loading MIN file: %1.").arg(QDir::toNativeSeparators(minFilePath));

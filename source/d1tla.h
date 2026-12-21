@@ -26,6 +26,9 @@ public:
     void removeTile(int tileIndex);
 
 private:
+    bool loadFromAmp(const QString &filePath, int tileCount);
+
+private:
     QString tlaFilePath;
     bool modified;
     QList<quint8> properties;
