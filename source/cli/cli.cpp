@@ -620,7 +620,7 @@ void tilesetToSheet(Options &opts)
 
     D1Tileset ts = D1Tileset(&gfx);
     // Loading SLA
-    if (!ts.sla->load(slaPath)) {
+    if (!ts.sla->load(slaPath, params)) {
         fail("Failed to load " + slaPath);
     }
 
