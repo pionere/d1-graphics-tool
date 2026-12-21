@@ -2478,7 +2478,7 @@ void MainWindow::on_actionDiff_triggered()
         case IMPORT_FILE_TYPE::SLA: {
             // Loading SLA
             D1Sla sla = D1Sla();
-            if (sla.load(params.celFilePath)) {
+            if (sla.load(params.celFilePath, params)) {
                 this->tileset->sla->compareTo(&sla);
             } else {
                 dProgressFail() << tr("Failed loading SLA file: %1.").arg(QDir::toNativeSeparators(params.celFilePath));
