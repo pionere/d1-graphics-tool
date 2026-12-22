@@ -22,7 +22,6 @@ public:
     int frame;
     QString baseTrnPath;
     QString uniqueTrnPath;
-    bool uniqueMon;
     int preFlag;
 };
 
@@ -37,7 +36,7 @@ public:
     explicit DungeonResourceDialog(QWidget *view);
     ~DungeonResourceDialog();
 
-    void initialize(DUN_ENTITY_TYPE type, int index, bool unique, D1Dun *dun);
+    void initialize(DUN_ENTITY_TYPE type, int index, D1Dun *dun);
 
 private slots:
     void on_celFileBrowsePushButton_clicked();

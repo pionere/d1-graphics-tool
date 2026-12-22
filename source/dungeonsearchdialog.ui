@@ -103,13 +103,6 @@
          </widget>
         </item>
         <item>
-         <widget class="QCheckBox" name="searchSpecCheckBox">
-          <property name="toolTip">
-           <string>Index of a special monster</string>
-          </property>
-         </widget>
-        </item>
-        <item>
          <spacer>
           <property name="orientation">
            <enum>Qt::Horizontal</enum>
@@ -149,13 +142,6 @@
           </property>
           <property name="alignment">
            <enum>Qt::AlignCenter</enum>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QCheckBox" name="replaceSpecCheckBox">
-          <property name="toolTip">
-           <string>Index of a special monster</string>
           </property>
          </widget>
         </item>

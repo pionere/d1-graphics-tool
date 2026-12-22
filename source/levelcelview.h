@@ -191,7 +191,7 @@ private:
     void setTileIndex(int tileIndex);
     void swapSubtiles(unsigned subtileIndex0, unsigned subtileIndex1);
     void swapTiles(unsigned tileIndex0, unsigned tileIndex1);
-    void setMonsterType(int monsterIndex, bool monsterUnique, int monsterDir, bool monsterDead);
+    void setMonsterType(int monsterIndex, int monsterDir, bool monsterDead);
     void setObjectIndex(int objectIndex);
     void setCurrentMonster(const MapMonster &mon);
     void setCurrentMissile(const MapMissile &mis);
@@ -296,7 +296,6 @@ private slots:
     void on_dungeonObjectPreComboBox_activated(int index);
     void on_dungeonMonsterLineEdit_returnPressed();
     void on_dungeonMonsterLineEdit_escPressed();
-    void on_dungeonMonsterCheckBox_clicked();
     void on_dungeonMonsterComboBox_activated(int index);
     void on_dungeonMonsterAddButton_clicked();
     void on_dungeonMonsterXOffSpinBox_valueChanged(int value);

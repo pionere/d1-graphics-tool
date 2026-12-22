@@ -274,7 +274,7 @@ void LevelCelView::updateEntityOptions()
     comboBox = this->ui->dungeonMonsterComboBox;
     comboBox->hide();
     comboBox->clear();
-    DunMonsterType monType = { 0, false, false };
+    DunMonsterType monType = { 0, false };
     comboBox->addItem("", QVariant::fromValue(monType));
     //   - custom monsters
     const std::vector<CustomMonsterStruct> &customMonsterTypes = this->dun->getCustomMonsterTypes();
@@ -288,7 +288,7 @@ void LevelCelView::updateEntityOptions()
     for (int i = 0; i < lengthof(DunMonstConvTbl); i++) {
         const DunMonsterStruct &mon = DunMonstConvTbl[i];
         if (mon.name != nullptr) {
-            DunMonsterType monType = { i, false, false };
+            DunMonsterType monType = { i, false };
             // filter custom entries
             unsigned n = 0;
             for (; n < customMonsterTypes.size(); n++) {
@@ -300,26 +300,6 @@ void LevelCelView::updateEntityOptions()
                 comboBox->addItem(mon.name, QVariant::fromValue(monType));
             }
         }
-    }
-    comboBox->insertSeparator(INT_MAX);
-    //   - unique monsters
-    for (int i = 0;; i++) {
-        const UniqMonData &mon = uniqMonData[i];
-        if (mon.mtype != MT_INVALID) {
-            DunMonsterType monType = { i + 1, true, false };
-            // filter custom entries
-            unsigned n = 0;
-            for (; n < customMonsterTypes.size(); n++) {
-                if (customMonsterTypes[n].type == monType) {
-                    break;
-                }
-            }
-            if (n >= customMonsterTypes.size()) {
-                comboBox->addItem(mon.mName, QVariant::fromValue(monType));
-            }
-            continue;
-        }
-        break;
     }
     comboBox->show();
     // - items
@@ -420,7 +400,7 @@ int LevelCelView::findMonType(const QComboBox *comboBox, const DunMonsterType &v
         }
         const DunMonsterType monType = entry.value<DunMonsterType>();
         // custom entries must match exactly, match standard entries ignoring the monDeadFlag
-        if (monType == value || (num == 0 && monType.monIndex == value.monIndex && monType.monUnique == value.monUnique)) {
+        if (monType == value || (num == 0 && monType.monIndex == value.monIndex)) {
             return index;
         }
     }
@@ -460,7 +440,6 @@ void LevelCelView::updateFields()
         this->ui->dungeonItemComboBox->setCurrentIndex(this->ui->dungeonItemComboBox->findData(itemIndex));
         MapMonster mon = this->dun->getMonsterAt(posx, posy);
         this->ui->dungeonMonsterLineEdit->setText(QString::number(mon.moType.monIndex));
-        this->ui->dungeonMonsterCheckBox->setChecked(mon.moType.monUnique);
         this->ui->dungeonMonsterDeadCheckBox->setChecked(mon.moType.monDeadFlag);
         this->ui->dungeonMonsterComboBox->setCurrentIndex(LevelCelView::findMonType(this->ui->dungeonMonsterComboBox, mon.moType));
         this->ui->dungeonMonsterDirComboBox->setCurrentIndex(mon.moDir);
@@ -4883,21 +4862,21 @@ void LevelCelView::on_dungeonObjectPreComboBox_activated(int index)
 void LevelCelView::on_dungeonObjectAddButton_clicked()
 {
     int objectIndex = this->ui->dungeonObjectLineEdit->text().toUShort();
-    this->dungeonResourceDialog.initialize(DUN_ENTITY_TYPE::OBJECT, objectIndex, false, this->dun);
+    this->dungeonResourceDialog.initialize(DUN_ENTITY_TYPE::OBJECT, objectIndex, this->dun);
     this->dungeonResourceDialog.show();
 }
 
-void LevelCelView::setMonsterType(int monsterIndex, bool monsterUnique, int monsterDir, bool monsterDead)
+void LevelCelView::setMonsterType(int monsterIndex, int monsterDir, bool monsterDead)
 {
     MapMonster mon = this->dun->getMonsterAt(this->currentDunPosX, this->currentDunPosY);
-    mon.moType = { monsterIndex, monsterUnique, monsterDead };
+    mon.moType = { monsterIndex, monsterDead };
     mon.moDir = monsterDir;
     this->setCurrentMonster(mon);
 }
 
 void LevelCelView::on_dungeonMonsterLineEdit_returnPressed()
 {
-    this->on_dungeonMonsterCheckBox_clicked();
+    this->on_dungeonMonsterDeadCheckBox_clicked();
 
     this->on_dungeonMonsterLineEdit_escPressed();
 }
@@ -4910,16 +4889,6 @@ void LevelCelView::on_dungeonMonsterLineEdit_escPressed()
     this->ui->dungeonMonsterLineEdit->clearFocus();
 }
 
-void LevelCelView::on_dungeonMonsterCheckBox_clicked()
-{
-    int monsterIndex = this->ui->dungeonMonsterLineEdit->text().toUShort();
-    bool monsterUnique = this->ui->dungeonMonsterCheckBox->isChecked();
-    int monsterDir = this->ui->dungeonMonsterDirComboBox->currentIndex();
-    bool monsterDead = this->ui->dungeonMonsterDeadCheckBox->isChecked();
-
-    this->setMonsterType(monsterIndex, monsterUnique, monsterDir, monsterDead);
-}
-
 void LevelCelView::on_dungeonMonsterComboBox_activated(int index)
 {
     if (index < 0) {
@@ -4928,24 +4897,27 @@ void LevelCelView::on_dungeonMonsterComboBox_activated(int index)
     DunMonsterType monType = this->ui->dungeonMonsterComboBox->itemData(index).value<DunMonsterType>();
     int monsterDir = this->ui->dungeonMonsterDirComboBox->currentIndex();
 
-    this->setMonsterType(monType.monIndex, monType.monUnique, monsterDir, monType.monDeadFlag);
+    this->setMonsterType(monType.monIndex, monsterDir, monType.monDeadFlag);
 }
 
 void LevelCelView::on_dungeonMonsterDeadCheckBox_clicked()
 {
-    this->on_dungeonMonsterCheckBox_clicked();
+    int monsterIndex = this->ui->dungeonMonsterLineEdit->text().toUShort();
+    int monsterDir = this->ui->dungeonMonsterDirComboBox->currentIndex();
+    bool monsterDead = this->ui->dungeonMonsterDeadCheckBox->isChecked();
+
+    this->setMonsterType(monsterIndex, monsterDir, monsterDead);
 }
 
 void LevelCelView::on_dungeonMonsterDirComboBox_activated(int index)
 {
-    this->on_dungeonMonsterCheckBox_clicked();
+    this->on_dungeonMonsterDeadCheckBox_clicked();
 }
 
 void LevelCelView::on_dungeonMonsterAddButton_clicked()
 {
     int monsterIndex = this->ui->dungeonMonsterLineEdit->text().toUShort();
-    bool monsterUnique = this->ui->dungeonMonsterCheckBox->isChecked();
-    this->dungeonResourceDialog.initialize(DUN_ENTITY_TYPE::MONSTER, monsterIndex, monsterUnique, this->dun);
+    this->dungeonResourceDialog.initialize(DUN_ENTITY_TYPE::MONSTER, monsterIndex, this->dun);
     this->dungeonResourceDialog.show();
 }
 
@@ -5088,7 +5060,7 @@ void LevelCelView::on_dungeonMissileDir16ComboBox_activated(int index)
 void LevelCelView::on_dungeonMissileAddButton_clicked()
 {
     int misIndex = this->ui->dungeonMissileLineEdit->text().toUShort();
-    this->dungeonResourceDialog.initialize(DUN_ENTITY_TYPE::MISSILE, misIndex, false, this->dun);
+    this->dungeonResourceDialog.initialize(DUN_ENTITY_TYPE::MISSILE, misIndex, this->dun);
     this->dungeonResourceDialog.show();
 }
 
@@ -5131,7 +5103,7 @@ void LevelCelView::on_dungeonItemComboBox_activated(int index)
 void LevelCelView::on_dungeonItemAddButton_clicked()
 {
     int itemIndex = this->ui->dungeonItemLineEdit->text().toUShort();
-    this->dungeonResourceDialog.initialize(DUN_ENTITY_TYPE::ITEM, itemIndex, false, this->dun);
+    this->dungeonResourceDialog.initialize(DUN_ENTITY_TYPE::ITEM, itemIndex, this->dun);
     this->dungeonResourceDialog.show();
 }
 

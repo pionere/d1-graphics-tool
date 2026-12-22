@@ -2226,10 +2226,6 @@ bool D1Gfx::check(int assetMpl, bool *typetested) const
                     dProgress() << tr("Item %1 is groupped.").arg(nativeFilePath);
                     result = true;
                 }
-                if (fc != ifdata.iAnimLen) {
-                    dProgress() << tr("Framecount of the item %1 does not match with the game (%2 vs %3).").arg(nativeFilePath).arg(fc).arg(ifdata.iAnimLen);
-                    result = true;
-                }
                 for (int m = 0; m < NUM_CELMETA; m++) {
                     if (this->getMeta(m)->isStored()) {
                         dProgress() << tr("Meta %1 of the item %2 is not used by the game.").arg(D1GfxMeta::metaTypeToStr(m)).arg(nativeFilePath);

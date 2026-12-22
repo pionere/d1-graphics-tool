@@ -184,9 +184,9 @@ const QuestData questlist[NUM_QUESTS] = {
 /*Q_BETRAYER*/{ DLV_HELL3,      SL_VILEBETRAYER, TEXT_VILE1,    "Archbishop Lazarus"       },
 /*Q_DIABLO*/  { DLV_HELL3,      0,               TEXT_VILE3,    "Diablo"                   },
 #ifdef HELLFIRE
-/*Q_JERSEY*/  { DLV_CAVES1,     0,               TEXT_JERSEY4,  "The Jersey's Jersey"      },
-/*Q_FARMER*/  { DLV_CAVES1,     0,               TEXT_FARMER1,  "Farmer's Orchard"         },
-/*Q_GIRL*/    { DLV_NEST1,      0,               TEXT_GIRL2,    "Little Girl"              },
+/*Q_JERSEY*///{ DLV_CAVES1,     0,               TEXT_JERSEY4,  "The Jersey's Jersey"      },
+/*Q_FARMER*///{ DLV_CAVES1,     0,               TEXT_FARMER1,  "Farmer's Orchard"         },
+/*Q_GIRL*/  //{ DLV_NEST1,      0,               TEXT_GIRL2,    "Little Girl"              },
 /*Q_DEFILER*/ { DLV_NEST1,      0,               TEXT_DM_NEST,  "The Defiler"              },
 /*Q_TRADER*///{ DLV_NEST3,      0,               TEXT_TRADER,   "Wandering Trader"         },
 /*Q_GRAVE*/   { DLV_CRYPT1,     0,               TEXT_GRAVE8,   "Grave Matters"            },

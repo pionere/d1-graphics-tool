@@ -75,9 +75,8 @@ void EditDungeonCommand::undo()
         } break;
         case BEM_MONSTER: {
             MapMonster mon = this->dun->getMonsterAt(dp.cellX, dp.cellY);
-            currValue = mon.moType.monIndex | (mon.moType.monUnique ? 1 << 31 : 0);
-            mon.moType.monIndex = dp.value & INT32_MAX;
-            mon.moType.monUnique = (dp.value & (1 << 31)) != 0;
+            currValue = mon.moType.monIndex;
+            mon.moType.monIndex = dp.value;
             this->dun->setMonsterAt(dp.cellX, dp.cellY, mon);
             dp.value = currValue;
         } break;
@@ -256,7 +255,6 @@ bool BuilderWidget::dunClicked(const QPoint &cellClick, int flags)
         break;
     case BEM_MONSTER:
         value = this->currentMonsterType.monIndex; // this->ui->monsterLineEdit->text().toInt();
-        value |= this->currentMonsterType.monUnique /*this->ui->monsterCheckBox->isChecked()*/ ? 1 << 31 : 0;
         if (this->currentMonsterType == this->dun->getMonsterAt(cell.x(), cell.y()).moType) {
             value = 0;
         }
@@ -406,7 +404,7 @@ void BuilderWidget::redrawOverlay(bool forceRedraw)
             }
             break;
         case BEM_MONSTER:
-            if (this->currentMonsterType.monIndex != 0 || this->currentMonsterType.monUnique) {
+            if (this->currentMonsterType.monIndex != 0) {
                 MapMonster mon = MapMonster();
                 mon.moType = this->currentMonsterType;
                 image = this->dun->getMonsterImage(mon);
@@ -678,7 +676,6 @@ void BuilderWidget::setMonsterType(DunMonsterType monType)
 {
     this->currentMonsterType = monType;
     this->ui->monsterLineEdit->setText(QString::number(monType.monIndex));
-    this->ui->monsterCheckBox->setChecked(monType.monUnique);
     this->ui->monsterComboBox->setCurrentIndex(LevelCelView::findMonType(this->ui->monsterComboBox, monType));
     this->redrawOverlay(true);
 }
@@ -808,7 +805,10 @@ void BuilderWidget::on_objectComboBox_activated(int index)
 
 void BuilderWidget::on_monsterLineEdit_returnPressed()
 {
-    this->on_monsterCheckBox_clicked();
+    int monsterIndex = this->ui->monsterLineEdit->text().toUShort();
+    DunMonsterType monType = { monsterIndex, false };
+
+    this->setMonsterType(monType);
 
     this->on_monsterLineEdit_escPressed();
 }
@@ -817,15 +817,6 @@ void BuilderWidget::on_monsterLineEdit_escPressed()
 {
     this->ui->monsterLineEdit->setText(QString::number(this->currentMonsterType.monIndex));
     this->ui->monsterLineEdit->clearFocus();
-}
-
-void BuilderWidget::on_monsterCheckBox_clicked()
-{
-    int monsterIndex = this->ui->monsterLineEdit->text().toUShort();
-    bool monsterUnique = this->ui->monsterCheckBox->isChecked();
-    DunMonsterType monType = { monsterIndex, monsterUnique };
-
-    this->setMonsterType(monType);
 }
 
 void BuilderWidget::on_monsterComboBox_activated(int index)
