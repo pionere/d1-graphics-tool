@@ -760,7 +760,7 @@ static void PlaceUniqueMonst(int uniqindex)
 	mnum = AddMonsterAt(MT_UNIQUE_FIRST + uniqindex, xp, yp);
 	unsigned flags = uniqMonData[uniqindex].mUnqFlags;
 	if (flags & UMF_GROUP) {
-		mtidx = AddMonsterType(uniqMonData[uniqindex].muType, FALSE);
+		int mtidx = AddMonsterType(uniqMonData[uniqindex].muType, FALSE);
 		PlaceGroup(mtidx, MON_PACK_SIZE - 1, flags, mnum);
 	}
 }

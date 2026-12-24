@@ -499,7 +499,7 @@ static void Theme_Monsts_Query(int xx, int yy, void* userParam)
     }
 	if (/*dTransVal[xx][yy] == tv &&*/ (nSolidTable[dPiece[xx][yy]] | dObject[xx][yy]) == 0) {
 		if (random_low(0, param->rndfrq) == 0) {
-			AddMonster(param->mtype, xx, yy);
+			PlaceMonsterAt(param->mtype, xx, yy);
 		}
 	}
 }
@@ -524,7 +524,7 @@ static void PlaceThemeMonsts(const ThemeStruct &theme)
             }
 			if (/*dTransVal[xx][yy] == tv &&*/ (nSolidTable[dPiece[xx][yy]] | dObject[xx][yy]) == 0) {
 				if (random_low(0, rndfrq) == 0) {
-					AddMonster(mtidx, xx, yy);
+					PlaceMonsterAt(mtidx, xx, yy);
 				}
 			}
 		}
@@ -674,7 +674,7 @@ static void AddSkelMonOrBanner(BYTE rnd, int x, int y)
 		return;
 	}
 	if (rnd == 0 || random_low(0, rnd) == 0) {
-		AddMonster(mapSkelTypes[random_low(136, numSkelTypes)], x, y);
+		PlaceMonsterAt(mapSkelTypes[random_low(136, numSkelTypes)], x, y);
 	} else {
 		AddObject(OBJ_BANNER, x, y);
 	}
@@ -875,7 +875,7 @@ static void Theme_Library(int themeId)
 	int mx ,my, xx, yy, dx, dy, type, t0, t1, t2;
 	const BYTE librnds[4] = { 1, 2, 0, 0 };
 	BYTE librnd;
-	const ThemeStruct &theme = themes[themeId];
+	ThemeStruct &theme = themes[themeId];
 	const bool placemonsters = /*QuestStatus(Q_ZHAR) &&*/ themeId != zharlib;
 	const int8_t* ptrn;
 
@@ -1066,7 +1066,7 @@ static void Theme_GoatShrine(int themeId)
         }
 		// assert(dTransVal[x][y] == tv && !nSolidTable[dPiece[x][y]]);
 		if (random_low(0, monstrnd) == 0)
-			AddMonster(mtidx, x, y); // OPPOSITE(i)
+			PlaceMonsterAt(mtidx, x, y); // OPPOSITE(i)
 	}
 }
 
