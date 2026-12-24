@@ -196,6 +196,42 @@ jobs:
         path: D1GraphicsTool.zip
         name: D1GraphicsTool-Linux-x64.zip
 
+  build_mac_x64:
+    needs: build_check
+    if: ${{ needs.build_check.outputs.should_run != 'false' }}
+    name: Nightly-MacOS
+    runs-on: macos-latest
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+
+    # The Qt 6 macOS binaries are universal, so one build covers both
+    # Apple Silicon and Intel Macs. Qt 6.8 needs macOS 12 or newer.
+    - name: Install Qt
+      uses: jurplel/install-qt-action@v4
+      with:
+        version: '6.8.3'
+        cache: 'true'
+        modules: 'qtmultimedia qtimageformats'
+
+    - name: Configure
+      run: cmake -S. -Bbuild -DCMAKE_BUILD_TYPE=Release "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0
+
+    - name: Make
+      run: cmake --build build -j $(sysctl -n hw.ncpu)
+
+    - name: Create package
+      run: |
+        cd build
+        cpack -G DragNDrop
+
+    - name: Upload
+      uses: actions/upload-artifact@v7
+      with:
+        name: D1GraphicsTool-macOS-dmg
+        path: build/*.dmg
+
   release:
     needs: [build_check, build_win_x64, build_win_x86, build_linux_x64]
     if: ${{ needs.build_check.outputs.should_run != 'false' }}

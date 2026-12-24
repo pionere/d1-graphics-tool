@@ -13,7 +13,7 @@ jobs:
 
     steps:
     - name: Checkout
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
 
     # The Qt 6 macOS binaries are universal, so one build covers both
     # Apple Silicon and Intel Macs. Qt 6.8 needs macOS 12 or newer.
@@ -30,14 +30,14 @@ jobs:
     - name: Make
       run: cmake --build build -j $(sysctl -n hw.ncpu)
 
-    - name: DMG
+    - name: Create package
       run: |
         cd build
         cpack -G DragNDrop
 
-    - name: Upload DMG
+    - name: Upload
       if: ${{ !env.ACT }}
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: D1GraphicsTool-macOS-dmg
         path: build/*.dmg
