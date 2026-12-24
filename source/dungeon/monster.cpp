@@ -610,7 +610,13 @@ static int PlaceMonster(int mtidx, int x, int y)
 	return mnum;
 }
 
-void AddMonster(int mtidx, int x, int y)
+int AddMonsterAt(int mtype, int x, int y)
+{
+	int mtidx = AddMonsterType(mtype, FALSE);
+	return PlaceMonster(mtidx, x, y);
+}
+
+void PlaceMonsterAt(int mtidx, int x, int y)
 {
 	if (nummonsters < MAXMONSTERS) {
 		PlaceMonster(mtidx, x, y);
@@ -732,36 +738,26 @@ static void PlaceUniqueMonst(int uniqindex)
 	int count2;
 	int mnum, count;
 
-	switch (uniqindex) {
-	case UMT_ZHAR:
-		if (zharlib == -1)
-			return;
-		xp = themes[zharlib]._tsx1 + 3;
-		yp = themes[zharlib]._tsy1 + 3;
-		break;
-	default:
-		count = 1000;
-		while (true) {
-			xp = random_(91, DSIZEX) + DBORDERX;
-			yp = random_(91, DSIZEY) + DBORDERY;
-			static_assert(DBORDERX >= MON_PACK_DISTANCE, "PlaceUniqueMonst does not check IN_DUNGEON_AREA but expects a large enough border I.");
-			static_assert(DBORDERY >= MON_PACK_DISTANCE, "PlaceUniqueMonst does not check IN_DUNGEON_AREA but expects a large enough border II.");
-			bool visited[MON_PACK_SPACE][MON_PACK_SPACE] = { 0 };
-			count2 = MonPackSpace(xp, yp, MON_PACK_DISTANCE, MON_PACK_DISTANCE, visited);
-			if (count2 < 2 * MON_PACK_SIZE) {
-				if (count2 == 0 || --count != 0) {
-					continue;
-				}
-                if (count == 0) {
-                    dProgressErr() << QApplication::tr("Failed proper unique placement (Id %1. Pos %2:%3).").arg(uniqindex).arg(xp).arg(yp);
-                }
+	count = 1000;
+	while (true) {
+		xp = random_(91, DSIZEX) + DBORDERX;
+		yp = random_(91, DSIZEY) + DBORDERY;
+		static_assert(DBORDERX >= MON_PACK_DISTANCE, "PlaceUniqueMonst does not check IN_DUNGEON_AREA but expects a large enough border I.");
+		static_assert(DBORDERY >= MON_PACK_DISTANCE, "PlaceUniqueMonst does not check IN_DUNGEON_AREA but expects a large enough border II.");
+		bool visited[MON_PACK_SPACE][MON_PACK_SPACE] = { 0 };
+		count2 = MonPackSpace(xp, yp, MON_PACK_DISTANCE, MON_PACK_DISTANCE, visited);
+		if (count2 < 2 * MON_PACK_SIZE) {
+			if (count2 == 0 || --count != 0) {
+				continue;
 			}
-			break;
+            if (count == 0) {
+                dProgressErr() << QApplication::tr("Failed proper unique placement (Id %1. Pos %2:%3).").arg(uniqindex).arg(xp).arg(yp);
+            }
 		}
+		break;
 	}
 	// assert(nummonsters < MAXMONSTERS);
-	int mtidx = AddMonsterType(MT_UNIQUE_FIRST + uniqindex, FALSE);
-	mnum = PlaceMonster(mtidx, xp, yp);
+	mnum = AddMonsterAt(MT_UNIQUE_FIRST + uniqindex, xp, yp);
 	unsigned flags = uniqMonData[uniqindex].mUnqFlags;
 	if (flags & UMF_GROUP) {
 		mtidx = AddMonsterType(uniqMonData[uniqindex].muType, FALSE);
@@ -800,9 +796,9 @@ static void SetMapMonsters(int idx)
 	int startx = DBORDERX + pSetPieces[idx]._spx * 2;
 	int starty = DBORDERY + pSetPieces[idx]._spy * 2;
 	const BYTE* pMap = pSetPieces[idx]._spData;
-	uint16_t rw, rh, *lm, mtype;
+	uint16_t rw, rh, *lm, mid;
 	int i, j;
-	int mtidx, mnum;
+	int mtype, mnum;
 	bool posOk;
 
 	if (pMap == NULL) {
@@ -823,12 +819,11 @@ static void SetMapMonsters(int idx)
 	for (j = starty; j < rh; j++) {
 		for (i = startx; i < rw; i++) {
 			if (*lm != 0) {
-				mtype = SwapLE16(*lm);
+				mid = SwapLE16(*lm);
 				// assert(nummonsters < MAXMONSTERS);
 				posOk = PosOkActor(i, j);
-				mtidx = MonstConvTbl[mtype];
-				mtidx = AddMonsterType(mtidx, FALSE);
-				mnum = PlaceMonster(mtidx, i, j);
+				mtype = MonstConvTbl[mid];
+				mnum = AddMonsterAt(mtype, i, j);
 				if (!posOk) {
 					dMonster[i][j] = 0;
 					monsters[mnum]._mmode = MM_RESERVED;

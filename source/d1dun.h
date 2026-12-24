@@ -353,7 +353,7 @@ private:
     void loadObject(int objectIndex);
     void loadMonster(const MapMonster &mapMon);
     void loadItem(int itemIndex);
-    void loadMissile(int itemIndex);
+    void loadMissile(int misIndex);
     void updateSubtiles(int tilePosX, int tilePosY, int tileRef);
     bool changeSubtileAt(int posx, int posy, int subtileRef);
     bool changeTileAt(int tilePosX, int tilePosY, int tileRef);

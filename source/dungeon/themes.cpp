@@ -872,12 +872,19 @@ static int NextLibraryObj(int8_t type, bool notzhar, unsigned ver, int dx)
 }
 static void Theme_Library(int themeId)
 {
-	int xx, yy, dx, dy, type, t0, t1, t2;
+	int mx ,my, xx, yy, dx, dy, type, t0, t1, t2;
 	const BYTE librnds[4] = { 1, 2, 0, 0 };
 	BYTE librnd;
 	const ThemeStruct &theme = themes[themeId];
 	const bool placemonsters = /*QuestStatus(Q_ZHAR) &&*/ themeId != zharlib;
 	const int8_t* ptrn;
+
+	mx = 0;
+	if (!placemonsters && nummonsters < MAXMONSTERS) {
+		mx = theme._tsx1 + 3;
+		my = theme._tsy1 + 3;
+		AddMonsterAt(MT_ZHAR, mx, my);
+	}
 
 	xx = theme._tsObjX;
 	yy = theme._tsObjY;
@@ -906,8 +913,12 @@ static void Theme_Library(int themeId)
 		AddObject(t0, xx - dx, yy - dy);
 	t1 = NextLibraryObj(ptrn[1], placemonsters, ver, dx);
 	ver >>= 3;
-	if (t1 >= 0)
-		AddObject(t1, xx, yy);
+	if (t1 >= 0) {
+		int oi = AddObject(t1, xx, yy);
+		static_assert(MAXOBJECTS < UINT8_MAX, "Theme_Library can not store the object-id of zharlib in the theme-var1");
+		if (!placemonsters) // themeId == zharlib
+			theme._tsObjVar1 = oi + 1; // ZHAR_SHELF_OI
+	}
 	t2 = NextLibraryObj(ptrn[2], placemonsters, ver, dx);
 	// ver >>= 3;
 	if (t2 >= 0)
@@ -927,6 +938,13 @@ static void Theme_Library(int themeId)
 	static_assert(OBJ_BOOK2R - 1 == OBJ_BOOK2RN, "Theme_Library depends on the order of OBJ_BOOK2R(N)");
 	for (xx = theme._tsx1 + 1; xx < theme._tsx2 - 1; xx++) {
 		for (yy = theme._tsy1 + 1; yy < theme._tsy2 - 1; yy++) {
+            if (xx == mx && yy == my) continue;
+            if (dMonster[xx][yy] != 0) {
+                dProgressErr() << QString("Theme_Library failed to check monsters at %1:%2. Room: %3:%4;%5:%6.").arg(xx).arg(yy).arg(theme._tsx1).arg(theme._tsy1).arg(theme._tsx2).arg(theme._tsy2);
+            }
+            if (dObject[xx][yy] != 0) {
+                dProgressErr() << QString("Theme_Library failed to check object at %1:%2. Room: %3:%4;%5:%6.").arg(xx).arg(yy).arg(theme._tsx1).arg(theme._tsy1).arg(theme._tsx2).arg(theme._tsy2);
+            }
 			if (CheckThemeObj3(xx, yy) && dMonster[xx][yy] == 0 && random_low(0, librnd) == 0) {
 				AddObject(type - (random_low(0, 2 * librnd) != 0 ? 1 : 0), xx, yy);
 			}

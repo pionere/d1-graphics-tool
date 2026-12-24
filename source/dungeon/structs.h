@@ -271,12 +271,10 @@ typedef struct PlayerStruct {
 	POS32 _ppos;  // Precise dungeon position of the player
 	int _pdir;    // Direction faced by player (direction enum)
 	const BYTE* _pAnimData;
-	int _pAnimFrameLen; // Tick length of each frame in the current animation
-	int _pAnimCnt;        // Increases by one each game tick, counting how close we are to _pAnimFrameLen
-	unsigned _pAnimLen;   // Number of frames in current animation
-	unsigned _pAnimFrame; // Current frame of animation.
+	unsigned _pAnimLen;      // Number of frames in current animation
+	int _pAnimAdd;           // unused
+	unsigned _pAnimFrameNum; // Current (shifted) frame of the animation
 	int _pAnimWidth;
-	int _pAnimXOffset; // unused
 	unsigned _plid; // light id of the player
 	unsigned _pvid; // vision id of the player
 	PlrSkillStruct _pMainSkill; // the selected attack/movement skill for the primary action
@@ -350,7 +348,7 @@ typedef struct PlayerStruct {
 	BYTE _pICritChance; // 200 == 100%
 	uint16_t _pIBlockChance;
 	unsigned _pIFlags; // item_special_effect
-	BYTE _pIWalkSpeed;
+	BYTE _pIWalkSpeed; // unused
 	BYTE _pIRecoverySpeed;
 	BYTE _pIBaseCastSpeed;
 	BYTE _pAlign_B1;
@@ -369,7 +367,7 @@ typedef struct PlayerStruct {
 	int _pIAMinDam; // min acid damage (item's added acid damage)
 	int _pIAMaxDam; // max acid damage (item's added acid damage)
 	BYTE* _pAnimFileData[NUM_PGXS]; // file-pointers of the animations
-	ALIGNMENT(195, 112)
+	ALIGNMENT(197, 114)
 } PlayerStruct;
 
 //////////////////////////////////////////////////

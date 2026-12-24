@@ -81,10 +81,14 @@ bool D1Sla::load(const QString &filePath, const OpenAsParam &params)
     // }
     if (!filePath.isEmpty()) {
         file.setFileName(filePath);
-        if (!file.open(QIODevice::ReadOnly) && params.solFilePath.isEmpty()) {
-            return false;
+        if (!file.open(QIODevice::ReadOnly)) {
+            if (!params.slaFilePath.isEmpty()) {
+                return false; // report read-error only if the file was explicitly requested
+            }
+            if (!params.solFilePath.isEmpty()) {
+                return D1Sla::loadFromSol(params.solFilePath);
+            }
         }
-        return D1Sla::loadFromSol(params.solFilePath);
     }
 
     this->clear();
