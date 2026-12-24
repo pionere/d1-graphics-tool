@@ -1662,7 +1662,7 @@ static void L1AddWall()
 {
 	int i, j;
     BYTE bv;
-
+extern int border;
 	for (i = GEN_BORDER + 1; i < DMAXX - (GEN_BORDER + 1 + std::min(ROOM_MIN, BLOCK_MIN)); i++) {
 		for (j = GEN_BORDER + 1; j < DMAXY - (GEN_BORDER + 1 + std::min(ROOM_MIN, BLOCK_MIN)); j++) {
 			if (drlgFlags[i][j] != 0)
