@@ -25,6 +25,8 @@ DEVILUTION_BEGIN_NAMESPACE
 /** Size of the additional rooms in the dungeon. */
 #define ROOM_MIN 2
 #define ROOM_MAX 6
+#define BLOCK_MIN 6
+#define BLOCK_MAX 9
 /** Shadow type of the base floor(13). */
 #define SF 4
 
@@ -1661,8 +1663,8 @@ static void L1AddWall()
 	int i, j;
     BYTE bv;
 
-	for (i = DMAXX - 1; i >= 0; i--) {
-		for (j = DMAXY - 1; j >= 0; j--) {
+	for (i = GEN_BORDER + 1; i < DMAXX - (GEN_BORDER + 1 + std::min(ROOM_MIN, BLOCK_MIN)); i++) {
+		for (j = GEN_BORDER + 1; j < DMAXY - (GEN_BORDER + 1 + std::min(ROOM_MIN, BLOCK_MIN)); j++) {
 			if (drlgFlags[i][j] != 0)
 				continue;
             bv = dungeon[i][j];
@@ -2993,8 +2995,8 @@ static void L1_dumpDunF()
 
 static void DRLG_L1CreateRooms(int x, int y, int lastType, int dir)
 {
-	int w = RandRange(6, 9) & ~1;
-	int h = RandRange(6, 9) & ~1;
+	int w = RandRange(BLOCK_MIN, BLOCK_MAX) & ~1;
+	int h = RandRange(BLOCK_MIN, BLOCK_MAX) & ~1;
 #if 0
 	int type = random_(0, 8);
 	if (type > 3 || (type == 3 && lastType == 3))
