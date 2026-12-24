@@ -430,7 +430,7 @@ static void PlaceThemeMonsts(const ThemeStruct &theme)
 			// assert(dTransVal[xx][yy] == theme._tsTransVal);
 			if (/*dTransVal[xx][yy] == tv &&*/ (nSolidTable[dPiece[xx][yy]] | dObject[xx][yy]) == 0) {
 				if (random_low(0, rndfrq) == 0) {
-					AddMonster(mtidx, xx, yy);
+					PlaceMonsterAt(mtidx, xx, yy);
 				}
 			}
 		}
@@ -523,7 +523,7 @@ static void AddSkelMonOrBanner(BYTE rnd, int x, int y)
 {
 	// assert(PosOkActor(x, y));
 	if (rnd == 0 || random_low(0, rnd) == 0) {
-		AddMonster(mapSkelTypes[random_low(136, numSkelTypes)], x, y);
+		PlaceMonsterAt(mapSkelTypes[random_low(136, numSkelTypes)], x, y);
 	} else {
 		AddObject(OBJ_BANNER, x, y);
 	}
@@ -645,12 +645,19 @@ static int NextLibraryObj(int8_t type, bool notzhar, unsigned ver, int dx)
 }
 static void Theme_Library(int themeId)
 {
-	int xx, yy, dx, dy, type, t0, t1, t2;
+	int mx ,my, xx, yy, dx, dy, type, t0, t1, t2;
 	const BYTE librnds[4] = { 1, 2, 2, 5 };
 	BYTE librnd;
-	const ThemeStruct &theme = themes[themeId];
+	ThemeStruct &theme = themes[themeId];
 	const bool placemonsters = /*QuestStatus(Q_ZHAR) &&*/ themeId != zharlib;
 	const int8_t* ptrn;
+
+	mx = 0;
+	if (!placemonsters && nummonsters < MAXMONSTERS) {
+		mx = theme._tsx1 + 3;
+		my = theme._tsy1 + 3;
+		AddMonsterAt(MT_ZHAR, mx, my);
+	}
 
 	xx = theme._tsObjX;
 	yy = theme._tsObjY;
@@ -679,8 +686,12 @@ static void Theme_Library(int themeId)
 		AddObject(t0, xx - dx, yy - dy);
 	t1 = NextLibraryObj(ptrn[1], placemonsters, ver, dx);
 	ver >>= 3;
-	if (t1 >= 0)
-		AddObject(t1, xx, yy);
+	if (t1 >= 0) {
+		int oi = AddObject(t1, xx, yy);
+		static_assert(MAXOBJECTS < UINT8_MAX, "Theme_Library can not store the object-id of zharlib in the theme-var1");
+		if (!placemonsters) // themeId == zharlib
+			theme._tsObjVar1 = oi + 1; // ZHAR_SHELF_OI
+	}
 	t2 = NextLibraryObj(ptrn[2], placemonsters, ver, dx);
 	// ver >>= 3;
 	if (t2 >= 0)
@@ -695,6 +706,7 @@ static void Theme_Library(int themeId)
 	static_assert(OBJ_BOOK2R - 1 == OBJ_BOOK2RN, "Theme_Library depends on the order of OBJ_BOOK2R(N)");
 	for (xx = theme._tsx1 + 1; xx < theme._tsx2 - 1; xx++) {
 		for (yy = theme._tsy1 + 1; yy < theme._tsy2 - 1; yy++) {
+			if (xx == mx && yy == my) continue;
 			if (CheckThemeObj3(xx, yy) && dMonster[xx][yy] == 0 && random_low(0, librnd) == 0) {
 				AddObject(type - (random_low(0, 2 * librnd) != 0 ? 1 : 0), xx, yy);
 			}
@@ -809,7 +821,7 @@ static void Theme_GoatShrine(int themeId)
 		y = yy + offset_y[i];
 		// assert(dTransVal[x][y] == theme._tsTransVal && !nSolidTable[dPiece[x][y]]);
 		if (random_low(0, monstrnd) == 0)
-			AddMonster(mtidx, x, y); // OPPOSITE(i)
+			PlaceMonsterAt(mtidx, x, y); // OPPOSITE(i)
 	}
 }
 

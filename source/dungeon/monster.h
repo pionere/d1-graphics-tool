@@ -34,7 +34,8 @@ void InitLvlMonsters();
 void GetLevelMTypes();
 void InitMonsters();
 void SetMonsterPos(int mnum, POS32 pos);
-void AddMonster(int mtidx, int x, int y);
+void PlaceMonsterAt(int mtidx, int x, int y);
+int AddMonsterAt(int mtype, int x, int y);
 bool LineClear(int x1, int y1, int x2, int y2);
 int PreSpawnSkeleton();
 
