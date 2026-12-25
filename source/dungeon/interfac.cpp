@@ -336,7 +336,6 @@ static void EnterLevel(int lvl, int seed)
 	} else if (gnDifficulty == DIFF_HELL) {
 		lvlBonus += HELL_LEVEL_BONUS;
 	}
-	currLvl._dLevelBonus = lvlBonus;
 	currLvl._dLevel += lvlBonus;
 }
 

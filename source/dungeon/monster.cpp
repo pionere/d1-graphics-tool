@@ -204,7 +204,7 @@ static void InitMonsterStats(int midx)
 {
 	MapMonData* cmon;
 	const MonsterData* mdata;
-	unsigned baseLvl, lvlBonus, monLvl;
+	unsigned baseLvl, monLvl;
 
 	cmon = &mapMonTypes[midx];
 
@@ -230,17 +230,16 @@ static void InitMonsterStats(int midx)
 	cmon->cmMinHP = mdata->mMinHP;
 	cmon->cmMaxHP = mdata->mMaxHP;
 
-	lvlBonus = currLvl._dLevelBonus;
-	cmon->cmAI.aiInt += lvlBonus / 16;
+	monLvl = currLvl._dLevel;
+	cmon->cmAI.aiInt += monLvl / 16;
 
-	cmon->cmHit += lvlBonus * 5 / 2;
-	cmon->cmHit2 += lvlBonus * 5 / 2;
-	cmon->cmMagic += lvlBonus * 5 / 2;
-	cmon->cmEvasion += lvlBonus * 5 / 2;
-	cmon->cmArmorClass += lvlBonus * 5 / 2;
+	cmon->cmHit += monLvl * 5 / 2;
+	cmon->cmHit2 += monLvl * 5 / 2;
+	cmon->cmMagic += monLvl * 5 / 2;
+	cmon->cmEvasion += monLvl * 5 / 2;
+	cmon->cmArmorClass += monLvl * 5 / 2;
 
-	baseLvl = cmon->cmLevel;
-	monLvl = baseLvl + lvlBonus;
+	baseLvl = MON_BASE_LEVEL;
 	cmon->cmLevel = monLvl;
 	cmon->cmMinHP = monLvl * cmon->cmMinHP / baseLvl;
 	cmon->cmMaxHP = monLvl * cmon->cmMaxHP / baseLvl;
