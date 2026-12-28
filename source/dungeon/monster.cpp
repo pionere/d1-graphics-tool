@@ -212,7 +212,6 @@ static void InitMonsterStats(int midx)
 
 	cmon->cmName = mdata->mName;
 	cmon->cmFileNum = mdata->moFileNum;
-	cmon->cmLevel = mdata->mLevel;
 	cmon->cmSelFlag = mdata->mSelFlag;
 	cmon->cmAI = mdata->mAI;
 	cmon->cmFlags = mdata->mFlags;
