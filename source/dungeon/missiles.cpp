@@ -278,8 +278,8 @@ void GetSkillDetails(int sn, int sl, SkillDetails* skd)
 		static_assert((int)MMT_SKELAX == (int)SPL_SKELAX - (int)SPL_GOLEM, "GetSkillDetails expects ordered SPL/MMT enums III.");
 		static_assert((int)MMT_SKELBW == (int)SPL_SKELBW - (int)SPL_GOLEM, "GetSkillDetails expects ordered SPL/MMT enums IV.");
 		const MonsterData &monData = monsterdata[minionMonData[sn - SPL_GOLEM].mtype];
-		k = monData.mLevel; // baseLvl
-		sl = k + sl;        // monLvl
+		k = MINION_BASE_LEVEL; // baseLvl
+		sl = k + sl;           // monLvl
 		// calculate damage
 		skd->v0 = sl * monData.mMinDamage / k;
 		skd->v1 = sl * monData.mMaxDamage / k;
@@ -618,7 +618,6 @@ static void DoTeleport(int pnum, int dx, int dy)
 	UpdateScrollInfo(pnum);
 }
 #endif
-
 /**
  * @brief Returns the direction a vector from p1(x1, y1) to p2(x2, y2) is pointing to.
  *
