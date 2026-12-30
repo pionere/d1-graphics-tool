@@ -3523,8 +3523,8 @@ void D1Tileset::cleanupTown(std::set<unsigned> &deletedFrames, bool silent)
 
         Blk2Mcr(812, 1); // 551[1]
 
-        MoveMcr(810, 6, 810, 1); // 549[1]
-        MoveMcr(810, 8, 810, 3); // 549[3]
+        MoveMcr(810, 6, 810, 1); // 549
+        MoveMcr(810, 8, 810, 3);
         MoveMcr(810, 10, 810, 5);
         MoveMcr(810, 12, 810, 7);
         MoveMcr(810, 14, 810, 9);
@@ -3543,8 +3543,8 @@ void D1Tileset::cleanupTown(std::set<unsigned> &deletedFrames, bool silent)
         MoveMcr(818, 11, 836, 3); // 575[3] -> 557[15]
 
         Blk2Mcr(817, 0);
-        MoveMcr(817, 2, 817, 1); // 556[1]
-        MoveMcr(817, 4, 817, 3); // 556[3]
+        MoveMcr(817, 2, 817, 1); // 556
+        MoveMcr(817, 4, 817, 3);
         MoveMcr(817, 6, 817, 5);
         MoveMcr(817, 8, 817, 7);
         MoveMcr(817, 10, 817, 9);
@@ -3610,8 +3610,8 @@ void D1Tileset::cleanupTown(std::set<unsigned> &deletedFrames, bool silent)
         MoveMcr(843, 7, 843, 5);
         MoveMcr(843, 5, 843, 3);
         MoveMcr(843, 3, 843, 1);
-        MoveMcr(843, 0, 846, 0); // 585[0] -> 582[14]
-        MoveMcr(843, 1, 846, 1); // 585[1] -> 582[15]
+        MoveMcr(843, 0, 846, 0); // 585[0] -> 582[0]
+        MoveMcr(843, 1, 846, 1); // 585[1] -> 582[1]
 
         MoveMcr(839, 13, 839, 5); // 578[13]
         MoveMcr(839, 12, 839, 4); // 578[12]
@@ -3633,26 +3633,26 @@ void D1Tileset::cleanupTown(std::set<unsigned> &deletedFrames, bool silent)
 
         Blk2Mcr(845, 1); // 584
         Blk2Mcr(845, 8); // 584
-        MoveMcr(836, 13, 845, 6); // 584[6] -> 575
-        MoveMcr(836, 11, 845, 4); // 584[4] -> 575
-        MoveMcr(836, 9, 845, 2); // 584[2] -> 575
-        MoveMcr(836, 7, 845, 0); // 584[0] -> 
+        MoveMcr(836, 13, 845, 6); // 584 -> 575
+        MoveMcr(836, 11, 845, 4);
+        MoveMcr(836, 9, 845, 2);
+        MoveMcr(836, 7, 845, 0);
 
-        MoveMcr(847, 13, 847, 7); // 586[15]
-        MoveMcr(847, 12, 847, 6); // 586[14]
-        MoveMcr(847, 11, 847, 5); // 586[13]
-        MoveMcr(847, 10, 847, 4); // 586[12]
-        // MoveMcr(847, 9, 847, 3); // 586[11]
-        MoveMcr(847, 8, 847, 2); // 586[10]
+        MoveMcr(847, 13, 847, 7); // 586
+        MoveMcr(847, 12, 847, 6);
+        MoveMcr(847, 11, 847, 5);
+        MoveMcr(847, 10, 847, 4);
+        // MoveMcr(847, 9, 847, 3);
+        MoveMcr(847, 8, 847, 2);
         HideMcr(847, 1); // 586[1]
-        MoveMcr(847, 6, 847, 0); // 586[8]
-        MoveMcr(847, 4, 849, 0); // 588[0] -> 586[6]
+        MoveMcr(847, 6, 847, 0); // 586[6]
+        MoveMcr(847, 4, 849, 0); // 588[0] -> 586[4]
 
-        MoveMcr(844, 3, 848, 0); // 587[0] -> 578[15]
-        MoveMcr(844, 5, 848, 2); // 587[2] -> 583
-        MoveMcr(844, 7, 848, 4); // 587[4] -> 583
-        MoveMcr(844, 9, 848, 6); // 587[6] -> 583
-        MoveMcr(844, 11, 848, 8); // 587[8] -> 583
+        MoveMcr(844, 3, 848, 0); // 587 -> 583
+        MoveMcr(844, 5, 848, 2);
+        MoveMcr(844, 7, 848, 4);
+        MoveMcr(844, 9, 848, 6);
+        MoveMcr(844, 11, 848, 8);
         Blk2Mcr(848, 10); // 587[10]
         Blk2Mcr(848, 1); // 587[1]
 
@@ -3773,8 +3773,8 @@ void D1Tileset::cleanupTown(std::set<unsigned> &deletedFrames, bool silent)
         MoveMcr(833, 6, 833, 3);
         MoveMcr(833, 4, 833, 1);
 
-        MoveMcr(832, 12, 832, 10); // 571 + 1
-        ReplaceMcr(832, 10, 832, 8);
+        ReplaceMcr(832, 12, 832, 10); // 571 + 1
+        MoveMcr(832, 10, 832, 8);
         MoveMcr(832, 8, 832, 6);
         MoveMcr(832, 6, 832, 4);
         MoveMcr(832, 4, 832, 2);
@@ -3995,11 +3995,11 @@ void D1Tileset::cleanupTown(std::set<unsigned> &deletedFrames, bool silent)
     // ReplaceMcr(871, 11, 358, 12);
     // ReplaceMcr(947, 15, 946, 15);
     // ReplaceMcr(1175, 4, 1171, 4);
-    MoveMcr(1175, 4, 1171, 4);
     Blk2Mcr(1171, 0);
     Blk2Mcr(1171, 1);
     Blk2Mcr(1171, 2);
     Blk2Mcr(1171, 3);
+    Blk2Mcr(1171, 4);
     HideMcr(1171, 6);
     Blk2Mcr(1172, 0);
     // ReplaceMcr(1218, 3, 1211, 3);
