@@ -3409,16 +3409,16 @@ void D1Tileset::cleanupTown(std::set<unsigned> &deletedFrames, bool silent)
         MoveMcr(430, 12, 430, 6); // 288
         MoveMcr(430, 10, 430, 4);
 
-        MoveMcr(422, 10, 431, 1); // 289 ->
+        MoveMcr(422, 10, 431, 1); // 289 -> 280, 289
         MoveMcr(422, 12, 431, 3);
-        MoveMcr(430, 8, 431, 5);
+        MoveMcr(431, 8, 431, 5);
 
         MoveMcr(431, 10, 431, 7); // 289
         MoveMcr(431, 12, 431, 9);
 
         MoveMcr(422, 11, 436, 0);
         MoveMcr(422, 13, 436, 2);
-        MoveMcr(430, 9, 436, 4);
+        MoveMcr(431, 9, 436, 4);
 
         MoveMcr(423, 11, 436, 1);
         MoveMcr(423, 13, 434, 0);
