@@ -3408,18 +3408,17 @@ void D1Tileset::cleanupTown(std::set<unsigned> &deletedFrames, bool silent)
 
         MoveMcr(430, 12, 430, 6); // 288
         MoveMcr(430, 10, 430, 4);
-        MoveMcr(430, 8, 430, 2);
 
         MoveMcr(422, 10, 431, 1); // 289 ->
         MoveMcr(422, 12, 431, 3);
-        MoveMcr(430, 10, 431, 5);
+        MoveMcr(430, 8, 431, 5);
 
         MoveMcr(431, 10, 431, 7); // 289
         MoveMcr(431, 12, 431, 9);
 
         MoveMcr(422, 11, 436, 0);
         MoveMcr(422, 13, 436, 2);
-        MoveMcr(430, 11, 431, 5);
+        MoveMcr(430, 9, 436, 4);
 
         MoveMcr(423, 11, 436, 1);
         MoveMcr(423, 13, 434, 0);
@@ -3477,8 +3476,7 @@ void D1Tileset::cleanupTown(std::set<unsigned> &deletedFrames, bool silent)
         MoveMcr(724, 13, 954, 15);
         MoveMcr(773, 13, 955, 15);
         // TODO: eliminate unused subtiles 1171 (745), 1172 (746), 848 (587), 846 (585), 845 (584), 842 (581), 841 (580), 835 (574), 834 (573), 831 (570), 830 (569), 829 (568), 827 (566), 826 (565), 825 (564), 823 (562), 822 (561), 821 (560),
-        //                                 816 (555), 812 (551), 805 (545), 803 (544), 799 (543), 779 (526), 775 (522), *773 (520), *724 (489), *552 (375), *551 (374), 539 (366), *537 (365), 524 (354), 523 (353), 477 (316), 441 (299), *437 (295),
-        //                                 *429 (287), *428 (286), *426 (284), *237 (158)
+        //                                 816 (555), 812 (551), 805 (545), 803 (544), 799 (543), 779 (526), 775 (522), 838 (577)
         // empty subtiles 494 (330), 427 (285)
     }
     // patch subtiles to reduce minor protrusions
@@ -3654,7 +3652,7 @@ void D1Tileset::cleanupTown(std::set<unsigned> &deletedFrames, bool silent)
         MoveMcr(844, 5, 848, 2); // 587[2] -> 583
         MoveMcr(844, 7, 848, 4); // 587[4] -> 583
         MoveMcr(844, 9, 848, 6); // 587[6] -> 583
-        MoveMcr(844, 111, 848, 8); // 587[8] -> 583
+        MoveMcr(844, 11, 848, 8); // 587[8] -> 583
         Blk2Mcr(848, 10); // 587[10]
         Blk2Mcr(848, 1); // 587[1]
 
@@ -3805,6 +3803,8 @@ void D1Tileset::cleanupTown(std::set<unsigned> &deletedFrames, bool silent)
         // add floor micros
         SetMcr(847, 0, 1026, 0); // 695[0] -> 586[0]
         SetMcr(847, 1, 1026, 1); // 695[1] -> 586[1]
+        SetMcr(847, 2, 1026, 2); // 695[2] -> 586[2]
+        SetMcr(847, 3, 1026, 3); // 695[3] -> 586[3]
 
         SetMcr(838, 0, 1027, 0); // 696[0] -> 577[0]
         SetMcr(838, 1, 1027, 1); // 696[1] -> 577[1]
