@@ -3255,6 +3255,18 @@ void D1Tileset::cleanupTown(std::set<unsigned> &deletedFrames, bool silent)
         MoveMcr(554, 2, 553, 3); // 376[3] -> 377[2]
         MoveMcr(554, 4, 553, 5);
     }
+    // patch subtiles to reduce minor protrusions
+    this->patchTownChop(silent);
+    // eliminate micros after patchTownChop
+    {
+        Blk2Mcr(362, 11);
+        Blk2Mcr(926, 14);
+        Blk2Mcr(926, 15);
+        Blk2Mcr(946, 15);
+        Blk2Mcr(947, 15);
+        Blk2Mcr(950, 15);
+        Blk2Mcr(951, 15);
+    }
     // patch subtiles to reduce its memory footprint
     if (this->patchTownFloor(silent)) {
         // use the micros created by patchTownFloor
@@ -3478,18 +3490,6 @@ void D1Tileset::cleanupTown(std::set<unsigned> &deletedFrames, bool silent)
         // TODO: eliminate unused subtiles 1171 (745), 1172 (746), 848 (587), 846 (585), 845 (584), 842 (581), 841 (580), 835 (574), 834 (573), 831 (570), 830 (569), 829 (568), 827 (566), 826 (565), 825 (564), 823 (562), 822 (561), 821 (560),
         //                                 816 (555), 812 (551), 805 (545), 803 (544), 799 (543), 779 (526), 775 (522), 838 (577)
         // empty subtiles 494 (330), 427 (285)
-    }
-    // patch subtiles to reduce minor protrusions
-    this->patchTownChop(silent);
-    // eliminate micros after patchTownChop
-    {
-        Blk2Mcr(362, 11);
-        Blk2Mcr(926, 14);
-        Blk2Mcr(926, 15);
-        Blk2Mcr(946, 15);
-        Blk2Mcr(947, 15);
-        Blk2Mcr(950, 15);
-        Blk2Mcr(951, 15);
     }
     // patch subtiles of the cathedral to fix graphical glitch
     if (this->patchTownCathedral(silent)) {
