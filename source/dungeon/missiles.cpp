@@ -284,7 +284,7 @@ void GetSkillDetails(int sn, int sl, SkillDetails* skd)
 		skd->v0 = sl * monData.mMinDamage / k;
 		skd->v1 = sl * monData.mMaxDamage / k;
 		// calculate hp
-		skd->v2 = sl * monData.mMinHP / k;
+		skd->v2 = sl * monData.mMaxHP / k;
 	} break;
 	case SPL_ELEMENTAL:
 		mind = (power >> 3) + 2 * sl + 4;
@@ -387,7 +387,7 @@ static bool PosOkMis2(POS32 dp, POS32 sp)
 			return false;
 	}*/
 
-    return LineClearPos(sp, dp);
+	return LineClearPos(sp, dp);
 }
 
 /*
@@ -4651,7 +4651,7 @@ void MI_LightningC(int mi)
 			// SetRndSeed(mis->_miRndSeed);
 			AddMissile(
 			    mis->_mipos,
-				{ 0, 0 },
+			    { 0, 0 },
 			    0,
 			    mis->_miType == MIS_LIGHTNINGC ? MIS_LIGHTNING : MIS_LIGHTNING2,
 			    mis->_miCaster,
@@ -5580,7 +5580,7 @@ void SyncMissilesAnim()
 		} else if (mis->_miType == MIS_CHARGE) {
 			SyncChargeAnim(mis);
 		} else if (mis->_miType == MIS_FIREWALL || mis->_miType == MIS_FIREWAVE) {
-            PutMissileH(mis);
+			PutMissileH(mis);
 		}
 	}
 }
