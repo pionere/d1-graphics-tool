@@ -537,6 +537,116 @@ bool D1GfxFrame::flipVertical()
     return result;
 }
 
+int D1GfxFrame::leftFoliagePixels()
+{
+    int result = 0;
+    for (int y = 0; y < MICRO_HEIGHT / 2; y++) {
+        for (int x = 0; x < MICRO_WIDTH; x++) {
+            D1GfxPixel pixel = this->pixels[y][x]; // this->getPixel(x, y);
+            if (!pixel.isTransparent()) {
+                if (x < (MICRO_WIDTH - y * 2)) {
+                    result++;
+                }
+            }
+        }
+    }
+    for (int y = MICRO_HEIGHT / 2; y < MICRO_HEIGHT; y++) {
+        for (int x = 0; x < MICRO_WIDTH; x++) {
+            D1GfxPixel pixel = this->pixels[y][x]; // this->getPixel(x, y);
+            if (!pixel.isTransparent()) {
+                if (x < (y * 2 - MICRO_WIDTH)) {
+                    result++;
+                }
+            }
+        }
+    }
+    return result;
+}
+
+int D1GfxFrame::rightFoliagePixels()
+{
+    int result = 0;
+    for (int y = 0; y < MICRO_HEIGHT / 2; y++) {
+        for (int x = 0; x < MICRO_WIDTH; x++) {
+            D1GfxPixel pixel = this->pixels[y][x]; // this->getPixel(x, y);
+            if (!pixel.isTransparent()) {
+                if (x >= y * 2) {
+                    result++;
+                }
+            }
+        }
+    }
+    for (int y = MICRO_HEIGHT / 2; y < MICRO_HEIGHT; y++) {
+        for (int x = 0; x < MICRO_WIDTH; x++) {
+            D1GfxPixel pixel = this->pixels[y][x]; // this->getPixel(x, y);
+            if (!pixel.isTransparent()) {
+                if (x >= (2 * MICRO_WIDTH - y * 2)) {
+                    result++;
+                }
+            }
+        }
+    }
+    return result;
+}
+
+int D1GfxFrame::foliagePixels(bool right)
+{
+    return right ? this->rightFoliagePixels() : this->leftFoliagePixels();
+}
+
+bool D1GfxFrame::maskFoliagePixels(bool keep, bool right)
+{
+    bool result = false;
+    if (right) {
+        for (int y = 0; y < MICRO_HEIGHT / 2; y++) {
+            for (int x = 0; x < MICRO_WIDTH; x++) {
+                D1GfxPixel pixel = this->pixels[y][x]; // this->getPixel(x, y);
+                if (!pixel.isTransparent()) {
+                    if ((x >= y * 2) != keep) {
+                        this->pixels[y][x] = D1GfxPixel::transparentPixel(); // this->setPixel(x, y, D1GfxPixel::transparentPixel());
+                        result = true;
+                    }
+                }
+            }
+        }
+        for (int y = MICRO_HEIGHT / 2; y < MICRO_HEIGHT; y++) {
+            for (int x = 0; x < MICRO_WIDTH; x++) {
+                D1GfxPixel pixel = this->pixels[y][x]; // this->getPixel(x, y);
+                if (!pixel.isTransparent()) {
+                    if ((x >= (2 * MICRO_WIDTH - y * 2)) != keep) {
+                        this->pixels[y][x] = D1GfxPixel::transparentPixel(); // this->setPixel(x, y, D1GfxPixel::transparentPixel());
+                        result = true;
+                    }
+                }
+            }
+        }
+    } else {
+        for (int y = 0; y < MICRO_HEIGHT / 2; y++) {
+            for (int x = 0; x < MICRO_WIDTH; x++) {
+                D1GfxPixel pixel = this->pixels[y][x]; // this->getPixel(x, y);
+                if (!pixel.isTransparent()) {
+                    if ((x < (MICRO_WIDTH - y * 2)) != keep) {
+                        this->pixels[y][x] = D1GfxPixel::transparentPixel(); // this->setPixel(x, y, D1GfxPixel::transparentPixel());
+                        result = true;
+                    }
+                }
+            }
+        }
+        for (int y = MICRO_HEIGHT / 2; y < MICRO_HEIGHT; y++) {
+            for (int x = 0; x < MICRO_WIDTH; x++) {
+                D1GfxPixel pixel = this->pixels[y][x]; // this->getPixel(x, y);
+                if (!pixel.isTransparent()) {
+                    if ((x < (y * 2 - MICRO_WIDTH)) != keep) {
+                        this->pixels[y][x] = D1GfxPixel::transparentPixel(); // this->setPixel(x, y, D1GfxPixel::transparentPixel());
+                        result = true;
+                    }
+                }
+            }
+        }
+    }
+    return result;
+}
+
 bool D1GfxFrame::mask(const D1GfxFrame *frame, unsigned flags)
 {
     bool result = false;

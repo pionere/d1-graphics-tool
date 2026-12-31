@@ -111,6 +111,16 @@
     <addaction name="actionReportInefficientFrames"/>
     <addaction name="actionReportCheckGraphics"/>
    </widget>
+   <widget class="QMenu" name="menuTilesetMicros">
+    <property name="title">
+     <string>Check Flags</string>
+    </property>
+    <property name="toolTipsVisible">
+     <bool>true</bool>
+    </property>
+    <addaction name="actionSplitMicros_Tileset"/>
+    <addaction name="actionMergeMicros_Tileset"/>
+   </widget>
    <widget class="QMenu" name="menuTilesetCheckFlags">
     <property name="title">
      <string>Check Flags</string>
@@ -166,6 +176,7 @@
     <addaction name="actionPatchTileset_Tileset"/>
     <addaction name="actionLightSubtiles_Tileset"/>
     <addaction name="separator"/>
+    <addaction name="menuTilesetMicros"/>
     <addaction name="menuTilesetCheckFlags"/>
     <addaction name="menuTilesetCleanup"/>
     <addaction name="menuTilesetCompress"/>
@@ -999,6 +1010,22 @@
    </property>
    <property name="toolTip">
     <string>Adjust the light radius of the subtiles</string>
+   </property>
+  </action>
+  <action name="actionSplitMicros_Tileset">
+   <property name="text">
+    <string>Subtile</string>
+   </property>
+   <property name="toolTip">
+    <string>Split the floor micros of the subtiles</string>
+   </property>
+  </action>
+  <action name="actionMergeMicros_Tileset">
+   <property name="text">
+    <string>Subtile</string>
+   </property>
+   <property name="toolTip">
+    <string>Merge the lower micros of the subtiles</string>
    </property>
   </action>
   <action name="actionCheckSubtileFlags_Tileset">

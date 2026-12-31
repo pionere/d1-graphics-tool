@@ -149,7 +149,7 @@ void D1Til::compareTo(const D1Til *til) const
     }
 }
 
-QImage D1Til::getTileImage(int tileIndex) const
+QImage D1Til::getTileImage(int tileIndex, bool withSpec) const
 {
     if (tileIndex < 0 || (unsigned)tileIndex >= this->subtileIndices.size()) {
 #ifdef QT_DEBUG
@@ -170,16 +170,21 @@ QImage D1Til::getTileImage(int tileIndex) const
     //      0
     //    2   1
     //      3
-    tilePainter.drawImage(subtileWidth / 2, 0, this->min->getSubtileImage(subtiles[0]));
+    tilePainter.drawImage(subtileWidth / 2, 0, this->min->getSubtileImage(subtiles[0], withSpec, false));
 
-    tilePainter.drawImage(subtileWidth, subtileShiftY, this->min->getSubtileImage(subtiles[1]));
+    tilePainter.drawImage(subtileWidth, subtileShiftY, this->min->getSubtileImage(subtiles[1], withSpec, false));
 
-    tilePainter.drawImage(0, subtileShiftY, this->min->getSubtileImage(subtiles[2]));
+    tilePainter.drawImage(0, subtileShiftY, this->min->getSubtileImage(subtiles[2], withSpec, false));
 
-    tilePainter.drawImage(subtileWidth / 2, 2 * subtileShiftY, this->min->getSubtileImage(subtiles[3]));
+    tilePainter.drawImage(subtileWidth / 2, 2 * subtileShiftY, this->min->getSubtileImage(subtiles[3], withSpec, false));
 
     tilePainter.end();
     return tile;
+}
+
+QImage D1Til::getTileImage(int tileIndex) const
+{
+    return this->getTileImage(tileIndex, false);
 }
 
 QImage D1Til::getFlatTileImage(int tileIndex) const
@@ -201,32 +206,6 @@ QImage D1Til::getFlatTileImage(int tileIndex) const
     for (int i = 0; i < TILE_SIZE; i++) {
         tilePainter.drawImage(subtileWidth * i, 0, this->min->getSubtileImage(subtiles[i]));
     }
-
-    tilePainter.end();
-    return tile;
-}
-
-QImage D1Til::getSpecTileImage(int tileIndex) const
-{
-    unsigned subtileWidth = this->min->getSubtileWidth() * MICRO_WIDTH;
-    unsigned subtileHeight = this->min->getSubtileHeight() * MICRO_HEIGHT;
-    // assert(TILE_WIDTH == 2 &&  TILE_HEIGHT == 2);
-    unsigned subtileShiftY = subtileWidth / 4;
-    const std::vector<int> &subtiles = this->subtileIndices[tileIndex];
-    QImage tile = QImage(subtileWidth * 2,
-        subtileHeight + 2 * subtileShiftY, QImage::Format_ARGB32);
-    tile.fill(Qt::transparent);
-    QPainter tilePainter(&tile);
-    //      0
-    //    2   1
-    //      3
-    tilePainter.drawImage(subtileWidth / 2, 0, this->min->getSpecSubtileImage(subtiles[0]));
-
-    tilePainter.drawImage(subtileWidth, subtileShiftY, this->min->getSpecSubtileImage(subtiles[1]));
-
-    tilePainter.drawImage(0, subtileShiftY, this->min->getSpecSubtileImage(subtiles[2]));
-
-    tilePainter.drawImage(subtileWidth / 2, 2 * subtileShiftY, this->min->getSpecSubtileImage(subtiles[3]));
 
     tilePainter.end();
     return tile;

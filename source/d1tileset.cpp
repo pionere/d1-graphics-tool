@@ -326,6 +326,327 @@ void D1Tileset::removeSubtile(int subtileIndex, int replacement)
     }
 }
 
+bool D1Tileset::splitMicros()
+{
+    unsigned sw = this->min->getSubtileWidth();
+    unsigned sh = this->min->getSubtileHeight();
+    unsigned oneLevel = sw * sw / 2;
+    unsigned endLevel = sw * sh;
+    { // test if split is possible
+        unsigned topLevel = endLevel - oneLevel;
+        for (int i = 0; i < this->min->getSubtileCount(); i++) {
+            std::vector<unsigned> &frameRefs = this->min->getFrameReferences(i);
+            for (unsigned n = 0; n < oneLevel; n++) {
+                unsigned frameRef = frameRefs[n];
+                if (frameRef == 0) continue;
+                for (int r = 0; r < this->min->getSubtileCount(); r++) {
+                    std::vector<unsigned> &refs = this->min->getFrameReferences(r);
+                    for (unsigned rn = 0; rn < endLevel; rn++) {
+                        if (refs[rn] != frameRef) continue;
+                        // test if the affected micros are on the same level
+                        if (n / sw != rn / sw) {
+                            QMessageBox::critical(nullptr, QApplication::tr("Error"), QApplication::tr("Micro %1 of subtile %2 is not on the same level as the same micro in subtile %3.").arg(frameRef).arg(i + 1).arg(r + 1));
+                            return false;
+                        }
+                        // test if the affected micros have the same render properties
+                        unsigned xn = n % sw;
+                        unsigned xr = rn % sw;
+                        quint8 p = this->sla->getRenderProperties(i);
+                        quint8 rp = this->sla->getRenderProperties(r);
+                        quint8 mask = ~(TMIF_LEFT_REDRAW | TMIF_LEFT_FOLIAGE | TMIF_LEFT_WALL_TRANS | TMIF_WALL_TRANS);
+                        if (xn == xr) {
+                            if (xn < sw / 2) {
+                                mask = ~(TMIF_RIGHT_REDRAW | TMIF_RIGHT_FOLIAGE | TMIF_RIGHT_WALL_TRANS | TMIF_WALL_TRANS);
+                            }
+                        } else if (xn == xr + sw / 2) {
+                            if (rp & TMIF_LEFT_REDRAW)
+                                rp |= TMIF_RIGHT_REDRAW;
+                            if (rp & TMIF_LEFT_FOLIAGE)
+                                rp |= TMIF_RIGHT_FOLIAGE;
+                            if (rp & TMIF_LEFT_WALL_TRANS)
+                                rp |= TMIF_RIGHT_WALL_TRANS;
+                        } else if (xn + sw / 2 == xr) {
+                            if (p & TMIF_LEFT_REDRAW)
+                                p |= TMIF_RIGHT_REDRAW;
+                            if (p & TMIF_LEFT_FOLIAGE)
+                                p |= TMIF_RIGHT_FOLIAGE;
+                            if (p & TMIF_LEFT_WALL_TRANS)
+                                p |= TMIF_RIGHT_WALL_TRANS;
+                        } else {
+                            QMessageBox::critical(nullptr, QApplication::tr("Error"), QApplication::tr("Micro %1 of subtile %2 is not in the same column as the same micro in subtile %3.").arg(frameRef).arg(i + 1).arg(r + 1));
+                            return false;
+                        }
+                        if ((p & mask) != (rp & mask)) {
+                            QMessageBox::critical(nullptr, QApplication::tr("Error"), QApplication::tr("Micro %1 of subtile %2 and the same micro in subtile %3 have different render properties.").arg(frameRef).arg(i + 1).arg(r + 1));
+                            return false;
+                        }
+                    }
+                }
+            }
+            // test if the highest level is empty
+            if (sh >= 8 * sw / 2) {
+                for (unsigned n = topLevel; n < endLevel; n++) {
+                    if (frameRefs[n] != 0) {
+                        QMessageBox::critical(nullptr, QApplication::tr("Error"), QApplication::tr("The top level of subtile %1 contains active micros.").arg(i + 1));
+                        return false;
+                    }
+                }
+            }
+        }
+    }
+    // shift the upper micros to the top
+    for (int i = 0; i < this->min->getSubtileCount(); i++) {
+        std::vector<unsigned> &frameRefs = this->min->getFrameReferences(i);
+        for (unsigned n = endLevel - oneLevel - 1; n >= oneLevel; n--) {
+            this->min->setFrameReference(i, n + oneLevel, frameRefs[n]);
+            this->min->setFrameReference(i, n, 0);
+        }
+    }
+    // adjust the floor micros
+    for (int i = 0; i < this->min->getSubtileCount(); i++) {
+        std::vector<unsigned> &frameRefs = this->min->getFrameReferences(i);
+        quint8 p = this->sla->getRenderProperties(i);
+        for (unsigned n = 0; n < oneLevel; n++) {
+            unsigned frameRef = frameRefs[n];
+            if (frameRef == 0) continue;
+            quint8 pp;
+            if ((n % w) < (w / 2)) {
+                pp = p & (TMIF_LEFT_REDRAW | TMIF_LEFT_FOLIAGE | TMIF_LEFT_WALL_TRANS);
+            } else {
+                pp = p & (TMIF_RIGHT_REDRAW | TMIF_RIGHT_FOLIAGE | TMIF_RIGHT_WALL_TRANS);
+            }
+            // FIXME: handle micros of upscaled subtiles
+            if (pp & TMIF_LEFT_WALL_TRANS) {
+                // split to wall and floor micros, use redraw (and wall transparency) flags
+                D1GfxFrame* floorFrame = this->gfx->getFrame(frameRef - 1);
+                int idx = -1;
+                if (floorFrame->foliagePixels(false) != 0) {
+                    idx = this->gfx->duplicateFrame(false);
+                    D1GfxFrame* wallFrame = this->gfx->getFrame(idx);
+                    wallFrame->maskFoliagPixels(true, false);
+                    D1CelTilesetFrame::selectFrameType(wallFrame);
+                }
+
+                floorFrame->maskFoliagePixels(false, false);
+                D1CelTilesetFrame::selectFrameType(floorFrame);
+
+                for (int r = 0; r < this->min->getSubtileCount(); r++) {
+                    std::vector<unsigned> &refs = this->min->getFrameReferences(r);
+                    bool match = false;
+                    for (unsigned rn = 0; rn < endLevel; rn++) {
+                        if (refs[rn] == frameRef) {
+                            this->min->setFrameReference(r, rn + oneLevel, idx + 1);
+                            match = true;
+                        }
+                    }
+                    if (match) {
+                        pp = this->sla->getRenderProperties(r);
+                        pp &= ~(TMIF_LEFT_WALL_TRANS);
+                        this->sla->setRenderProperties(r, pp);
+
+                        if (pp & TMIF_LEFT_REDRAW)
+                            dProgressWarn() << tr("Left floor 'second pass' of subtile %1 might not be necessary any more.").arg(r + 1);
+                    }
+                }
+            } else if (pp & TMIF_LEFT_FOLIAGE) {
+                // split to foliage (wall) and floor micros, clear the flags
+                D1GfxFrame* floorFrame = this->gfx->getFrame(frameRef - 1);
+                int idx = -1;
+                if (floorFrame->foliagePixels(false) != 0) {
+                    idx = this->gfx->duplicateFrame(false);
+                    D1GfxFrame* wallFrame = this->gfx->getFrame(idx);
+                    wallFrame->maskFoliagPixels(true, false);
+                    D1CelTilesetFrame::selectFrameType(wallFrame);
+                }
+
+                floorFrame->maskFoliagePixels(false, false);
+                D1CelTilesetFrame::selectFrameType(floorFrame);
+
+                for (int r = 0; r < this->min->getSubtileCount(); r++) {
+                    std::vector<unsigned> &refs = this->min->getFrameReferences(r);
+                    bool match = false;
+                    for (unsigned rn = 0; rn < endLevel; rn++) {
+                        if (refs[rn] == frameRef) {
+                            this->min->setFrameReference(r, rn + oneLevel, idx + 1);
+                            match = true;
+                        }
+                    }
+                    if (match) {
+                        pp = this->sla->getRenderProperties(r);
+                        pp &= ~(TMIF_LEFT_FOLIAGE);
+                        this->sla->setRenderProperties(r, pp);
+                        if (pp & TMIF_LEFT_REDRAW)
+                            dProgressWarn() << tr("Left floor 'second pass' of subtile %1 should not be necessary.").arg(r + 1);
+                    }
+                }
+
+            } else if (pp & TMIF_LEFT_REDRAW) {
+                // move the micro up, clear the flags
+                for (int r = 0; r < this->min->getSubtileCount(); r++) {
+                    std::vector<unsigned> &refs = this->min->getFrameReferences(r);
+                    bool match = false;
+                    for (unsigned rn = 0; rn < endLevel; rn++) {
+                        if (refs[rn] == frameRef) {
+                            this->min->setFrameReference(r, rn, 0);
+                            this->min->setFrameReference(r, rn + oneLevel, frameRef);
+                            match = true;
+                        }
+                    }
+                    if (match) {
+                        pp = this->sla->getRenderProperties(r);
+                        pp &= ~(TMIF_LEFT_REDRAW);
+                        this->sla->setRenderProperties(r, pp);
+                    }
+                }
+            }
+        }
+    }
+    return true;
+}
+
+bool D1Tileset::mergeMicros()
+{
+    unsigned sw = this->min->getSubtileWidth();
+    unsigned sh = this->min->getSubtileHeight();
+    unsigned oneLevel = sw * sw / 2;
+    unsigned endLevel = sw * sh;
+    { // test if merge is possible
+        unsigned topLevel = endLevel - oneLevel;
+        for (int i = 0; i < this->min->getSubtileCount(); i++) {
+            std::vector<unsigned> &frameRefs = this->min->getFrameReferences(i);
+            for (unsigned n = oneLevel; n < 2 * oneLevel; n++) {
+                unsigned frameRef = frameRefs[n];
+                if (frameRef == 0) continue;
+                unsigned ref = frameRefs[n - oneLevel];
+                for (int r = 0; r < this->min->getSubtileCount(); r++) {
+                    std::vector<unsigned> &refs = this->min->getFrameReferences(r);
+                    for (unsigned rn = 0; rn < endLevel; rn++) {
+                        if (refs[rn] != frameRef) continue;
+                        if (rn < oneLevel || rn >= 2 * oneLevel || refs[rn - oneLevel] != ref) {
+                            QMessageBox::critical(nullptr, QApplication::tr("Error"), QApplication::tr("Micro %1 of subtile %2 is not in the same configuration as the same micro in subtile %3.").arg(frameRef).arg(i + 1).arg(r + 1));
+                            return false;
+                        }
+                        quint8 p = this->sla->getRenderProperties(i);
+                        if (p & ~(TMIF_RIGHT_REDRAW | TMIF_LEFT_REDRAW | TMIF_WALL_TRANS)) {
+                            QMessageBox::critical(nullptr, QApplication::tr("Error"), QApplication::tr("Micro %1 of subtile %2 has conflicting render settings.").arg(frameRef).arg(i + 1));
+                            return false;
+                        }
+                        // test if the affected micros have the same render properties
+                        quint8 rp = this->sla->getRenderProperties(r);
+                        quint8 mask = ~(TMIF_LEFT_REDRAW | TMIF_WALL_TRANS);
+                        if (xn == xr) {
+                            if (xn < sw / 2) {
+                                mask = ~(TMIF_RIGHT_REDRAW | TMIF_WALL_TRANS);
+                            }
+                        } else if (xn == xr + sw / 2) {
+                            if (rp & TMIF_LEFT_REDRAW)
+                                rp |= TMIF_RIGHT_REDRAW;
+                        } else if (xn + sw / 2 == xr) {
+                            if (p & TMIF_LEFT_REDRAW)
+                                p |= TMIF_RIGHT_REDRAW;
+                        } else {
+                            QMessageBox::critical(nullptr, QApplication::tr("Error"), QApplication::tr("Micro %1 of subtile %2 is not in the same column as the same micro in subtile %3.").arg(frameRef).arg(i + 1).arg(r + 1));
+                            return false;
+                        }
+                        if ((p & mask) != (rp & mask)) {
+                            QMessageBox::critical(nullptr, QApplication::tr("Error"), QApplication::tr("Micro %1 of subtile %2 and the same micro in subtile %3 have different render properties.").arg(frameRef).arg(i + 1).arg(r + 1));
+                            return false;
+                        }
+
+
+                    }
+                }
+            }
+        }
+    }
+    // adjust the floor micros
+    std::set<unsigned> obsoleteFrames;
+    for (int i = 0; i < this->min->getSubtileCount(); i++) {
+        std::vector<unsigned> &frameRefs = this->min->getFrameReferences(i);
+        quint8 p = this->sla->getRenderProperties(i);
+        for (unsigned n = oneLevel; n < 2 * oneLevel; n++) {
+            unsigned frameRef = frameRefs[n];
+            if (frameRef == 0) continue;
+            unsigned ref = frameRefs[n - oneLevel];
+            if (ref == 0) {
+                // move the micro down, add redraw flag
+                for (int r = 0; r < this->min->getSubtileCount(); r++) {
+                    std::vector<unsigned> &refs = this->min->getFrameReferences(r);
+                    quint8 newFlags = 0;
+                    for (unsigned rn = 0; rn < endLevel; rn++) {
+                        if (refs[rn] == frameRef) {
+                            this->min->setFrameReference(r, n - oneLevel, frameRef);
+                            this->min->setFrameReference(r, n, 0);
+                            newFlags |= (rn < sw / 2) ? TMIF_LEFT_REDRAW : TMIF_RIGHT_REDRAW;
+                        }
+                    }
+                    if (newFlags != 0) {
+                        pp = this->sla->getRenderProperties(r);
+                        pp |= newFlags;
+                        this->sla->setRenderProperties(r, pp);
+
+                        if (pp & TMIF_WALL_TRANS)
+                            dProgressWarn() << tr("Subtile %1 might need floor transparency.").arg(r + 1);
+                    }
+                }
+            } else {
+                // merge the micros, add redraw, floor transparency flags
+                obsoleteFrames.insert(frameRef - 1);
+
+                D1GfxFrame* wallFrame = this->gfx->getFrame(frameRef - 1);
+                D1GfxFrame* floorFrame = this->gfx->getFrame(ref - 1);
+
+                D1CEL_FRAME_TYPE origFrameType = floorFrame->getFrameType();
+
+                floorFrame->addTo(wallFrame);
+                D1CelTilesetFrame::selectFrameType(floorFrame);
+
+                for (int r = 0; r < this->min->getSubtileCount(); r++) {
+                    std::vector<unsigned> &refs = this->min->getFrameReferences(r);
+                    quint8 newFlags = 0;
+                    for (unsigned rn = 0; rn < endLevel; rn++) {
+                        if (refs[rn] == frameRef) {
+                            this->min->setFrameReference(r, n - oneLevel, frameRef);
+                            this->min->setFrameReference(r, n, 0);
+                            newFlags |= (rn < sw / 2) ? TMIF_LEFT_REDRAW : TMIF_RIGHT_REDRAW;
+                        }
+                    }
+                    if (newFlags != 0) {
+                        if (origFrameType != D1CEL_FRAME_TYPE::TransparentSquare && origFrameType != (newFlags == TMIF_LEFT_REDRAW ? D1CEL_FRAME_TYPE::LeftTriangle : D1CEL_FRAME_TYPE::RightTriangle))
+                            dProgressWarn() << tr("Floor micro of Subtile %1 might need further adjustments to its render settings.").arg(r + 1);
+
+                        pp = this->sla->getRenderProperties(r);
+                        if (pp & TMIF_WALL_TRANS) {
+                            newFlags |= newFlags == TMIF_LEFT_REDRAW ? TMIF_LEFT_WALL_TRANS : TMIF_RIGHT_WALL_TRANS;
+                        } else {
+                            newFlags |= newFlags == TMIF_LEFT_REDRAW ? TMIF_LEFT_FOLIAGE : TMIF_RIGHT_FOLIAGE;
+                        }
+                        pp |= newFlags;
+                        this->sla->setRenderProperties(r, pp);
+
+                        if (pp & TMIF_WALL_TRANS)
+                            dProgressWarn() << tr("Subtile %1 might need floor transparency.").arg(r + 1);
+                    }
+                }
+            }
+        }
+    }
+    // shift the upper micros down
+    for (int i = 0; i < this->min->getSubtileCount(); i++) {
+        std::vector<unsigned> &frameRefs = this->min->getFrameReferences(i);
+        for (unsigned n = 2 * oneLevel; n < endLevel; n++) {
+            this->min->setFrameReference(i, n - oneLevel, frameRefs[n]);
+            this->min->setFrameReference(i, n, 0);
+        }
+    }
+    // eliminate obsolete frames
+    for (auto it = obsoleteFrames.rbegin(); it != obsoleteFrames.rend(); it++) {
+        this->removeFrame(*it, 0);
+    }
+
+    return true;
+}
+
 void D1Tileset::resetSubtileFlags(int subtileIndex)
 {
     this->sla->resetSubtileFlags(subtileIndex);

@@ -273,7 +273,7 @@ void D1Min::compareTo(const D1Min *min, const std::map<unsigned, D1CEL_FRAME_TYP
     }
 }
 
-QImage D1Min::getSubtileImage(int subtileIndex) const
+QImage D1Min::getSubtileImage(int subtileIndex, bool withSpec, bool rawMicros) const
 {
     if (subtileIndex < 0 || (unsigned)subtileIndex >= this->frameReferences.size()) {
 #ifdef QT_DEBUG
@@ -284,6 +284,7 @@ QImage D1Min::getSubtileImage(int subtileIndex) const
 
     unsigned subtileWidthPx = this->subtileWidth * MICRO_WIDTH;
     unsigned subtileHeightPx = this->subtileHeight * MICRO_HEIGHT;
+    unsigned floorHeightPx = rawMicros ? 0 : (this->subtileWidth / 2) * MICRO_HEIGHT;
     QImage subtile = QImage(subtileWidthPx, subtileHeightPx, QImage::Format_ARGB32_Premultiplied); // QImage::Format_ARGB32
     subtile.fill(Qt::transparent);
     QPainter subtilePainter(&subtile);
@@ -300,24 +301,28 @@ QImage D1Min::getSubtileImage(int subtileIndex) const
         if (dx == subtileWidthPx) {
             dx = 0;
             dy += MICRO_HEIGHT;
+            if (dy == floorHeightPx) {
+                dy -= floorHeightPx;
+                floorHeightPx = 0;
+            }
+        }
+    }
+
+    if (withSpec) {
+        unsigned specRef = this->tileset->sla->getSpecProperty(subtileIndex);
+        if (specRef != 0 && (unsigned)this->tileset->cls->getFrameCount() >= specRef) {
+            QImage specImage = this->tileset->cls->getFrameImage(specRef - 1);
+            QPainter subtilePainter(&subtile);
+            subtilePainter.drawImage(0, subtile.height() - specImage.height(), specImage);
         }
     }
 
     return subtile;
 }
 
-QImage D1Min::getSpecSubtileImage(int subtileIndex) const
+QImage D1Min::getSubtileImage(int subtileIndex) const
 {
-    QImage subtile = this->getSubtileImage(subtileIndex);
-
-    unsigned specRef = this->tileset->sla->getSpecProperty(subtileIndex);
-    if (specRef != 0 && (unsigned)this->tileset->cls->getFrameCount() >= specRef) {
-        QImage specImage = this->tileset->cls->getFrameImage(specRef - 1);
-        QPainter subtilePainter(&subtile);
-        subtilePainter.drawImage(0, subtile.height() - specImage.height(), specImage);
-    }
-
-    return subtile;
+    return this->getSubtileImage(subtileIndex, false, false);
 }
 
 QImage D1Min::getFloorImage(int subtileIndex) const

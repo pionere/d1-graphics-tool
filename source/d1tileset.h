@@ -33,6 +33,8 @@ public:
     void insertSubtile(int subtileIndex, const std::vector<unsigned> &frameReferencesList);
     int duplicateSubtile(int subtileIndex, bool deepCopy);
     void removeSubtile(int subtileIndex, int replacement);
+    bool splitMicros();
+    bool mergeMicros();
     void resetSubtileFlags(int subtileIndex);
     void remapSubtiles(const std::map<unsigned, unsigned> &remap);
     void swapFrames(unsigned frameIndex0, unsigned frameIndex1);

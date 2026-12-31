@@ -96,6 +96,8 @@ public:
     void reportUsage() const;
     void resetFrameTypes();
     void lightSubtiles();
+    void splitMicros();
+    void mergeMicros();
     void checkSubtileFlags() const;
     void checkTileFlags() const;
     void checkTilesetFlags() const;
@@ -220,6 +222,7 @@ public slots:
 private slots:
     void on_showSpecTileCheckBox_clicked();
     void on_showSpecSubtileCheckBox_clicked();
+    void on_showRawMicrosCheckBox_clicked();
 
     void on_firstFrameButton_clicked();
     void on_previousFrameButton_clicked();

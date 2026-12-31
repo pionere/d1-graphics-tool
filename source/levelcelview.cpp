@@ -2567,52 +2567,20 @@ void LevelCelView::lightSubtiles()
     this->tilesetLightDialog.show();
 }
 
-static int leftFoliagePixels(const D1GfxFrame *frame)
+void LevelCelView::splitMicros()
 {
-    int result = 0;
-    for (int y = 0; y < MICRO_HEIGHT / 2; y++) {
-        for (int x = 0; x < MICRO_WIDTH; x++) {
-            if (!frame->getPixel(x, y).isTransparent()) {
-                if (x < (MICRO_WIDTH - y * 2)) {
-                    result++;
-                }
-            }
-        }
+    if (this->tileset->splitMicros()) {
+        // update the view
+        this->displayFrame();
     }
-    for (int y = MICRO_HEIGHT / 2; y < MICRO_HEIGHT; y++) {
-        for (int x = 0; x < MICRO_WIDTH; x++) {
-            if (!frame->getPixel(x, y).isTransparent()) {
-                if (x < (y * 2 - MICRO_WIDTH)) {
-                    result++;
-                }
-            }
-        }
-    }
-    return result;
 }
 
-static int rightFoliagePixels(const D1GfxFrame *frame)
+void LevelCelView::mergeMicros()
 {
-    int result = 0;
-    for (int y = 0; y < MICRO_HEIGHT / 2; y++) {
-        for (int x = 0; x < MICRO_WIDTH; x++) {
-            if (!frame->getPixel(x, y).isTransparent()) {
-                if (x >= y * 2) {
-                    result++;
-                }
-            }
-        }
+    if (this->tileset->mergeMicros()) {
+        // update the view
+        this->displayFrame();
     }
-    for (int y = MICRO_HEIGHT / 2; y < MICRO_HEIGHT; y++) {
-        for (int x = 0; x < MICRO_WIDTH; x++) {
-            if (!frame->getPixel(x, y).isTransparent()) {
-                if (x >= (2 * MICRO_WIDTH - y * 2)) {
-                    result++;
-                }
-            }
-        }
-    }
-    return result;
 }
 
 void LevelCelView::warnOrReportSubtile(const QString &msg, int subtileIndex) const
@@ -2789,12 +2757,14 @@ void LevelCelView::checkSubtileFlags() const
             int leftPixels = 0;
             int rightPixels = 0;
             if (frameRefLeft != 0) {
-                leftPixels = leftFoliagePixels(this->gfx->getFrame(frameRefLeft - 1));
-                leftType = this->gfx->getFrame(frameRefLeft - 1)->getFrameType();
+                D1GfxFrame* leftFrame = this->gfx->getFrame(frameRefLeft - 1);
+                leftPixels = leftFrame->foliagePixels(false);
+                leftType = leftFrame->getFrameType();
             }
             if (frameRefRight != 0) {
-                rightPixels = rightFoliagePixels(this->gfx->getFrame(frameRefRight - 1));
-                rightType = this->gfx->getFrame(frameRefRight - 1)->getFrameType();
+                D1GfxFrame* rightFrame = this->gfx->getFrame(frameRefRight - 1);
+                rightPixels = rightFrame->foliagePixels(true);
+                rightType = rightFrame->getFrameType();
             }
             bool leftAbove = false;
             bool rightAbove = false;
@@ -2851,6 +2821,11 @@ void LevelCelView::checkSubtileFlags() const
                     this->warnOrReportSubtile(tr("Subtile %1 has foliage set on the left, but no foliage pixel on the (left-)floor.").arg(i + 1), i);
                     result = true;
                 }
+                // foliage vs transparency
+                if (tmiFlags &TMIF_LEFT_WALL_TRANS) {
+                    dProgressErr() << tr("Subtile %1 has both foliage and floor transparency set on the left.").arg(i + 1);
+                    result = true;
+                }
             }
             if (tmiFlags & TMIF_LEFT_WALL_TRANS) {
                 // left floor transparency
@@ -2875,6 +2850,11 @@ void LevelCelView::checkSubtileFlags() const
                 // - right floor has a foliage pixel
                 if (rightPixels == 0) {
                     this->warnOrReportSubtile(tr("Subtile %1 has foliage set on the right, but no foliage pixel on the (right-)floor.").arg(i + 1), i);
+                    result = true;
+                }
+                // foliage vs transparency
+                if (tmiFlags &TMIF_RIGHT_WALL_TRANS) {
+                    dProgressErr() << tr("Subtile %1 has both foliage and floor transparency set on the right.").arg(i + 1);
                     result = true;
                 }
             }
@@ -3750,8 +3730,8 @@ void LevelCelView::displayFrame()
 
     // Getting the current frame/sub-tile/tile to display
     QImage celFrame = this->gfx->getFrameCount() != 0 ? this->gfx->getFrameImage(this->currentFrameIndex) : QImage();
-    QImage subtile = this->min->getSubtileCount() != 0 ? (this->ui->showSpecSubtileCheckBox->isChecked() ? this->min->getSpecSubtileImage(this->currentSubtileIndex) : this->min->getSubtileImage(this->currentSubtileIndex)) : QImage();
-    QImage tile = this->til->getTileCount() != 0 ? (this->ui->showSpecTileCheckBox->isChecked() ? this->til->getSpecTileImage(this->currentTileIndex) : this->til->getTileImage(this->currentTileIndex)) : QImage();
+    QImage subtile = this->min->getSubtileImage(this->currentSubtileIndex, this->ui->showSpecSubtileCheckBox->isChecked(), this->ui->showRawMicrosCheckBox->isChecked());
+    QImage tile = this->til->getTileImage(this->currentTileIndex, this->ui->showSpecTileCheckBox->isChecked());
 
     QColor backColor = QColor(Config::getGraphicsTransparentColor());
     // Building a gray background of the width/height of the CEL frame
@@ -4063,6 +4043,12 @@ void LevelCelView::on_showSpecTileCheckBox_clicked()
 }
 
 void LevelCelView::on_showSpecSubtileCheckBox_clicked()
+{
+    // update the view
+    this->displayFrame();
+}
+
+void LevelCelView::on_showRawMicrosCheckBox_clicked()
 {
     // update the view
     this->displayFrame();

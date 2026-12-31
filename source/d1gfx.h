@@ -123,6 +123,10 @@ public:
     bool copy(int dx, int dy, const D1GfxFrame* srcFrame, int sx, int sy, int ex, int ey);
     bool flipHorizontal();
     bool flipVertical();
+    int foliagePixels(bool right);
+    int rightFoliagePixels();
+    int leftFoliagePixels();
+    bool maskFoliagePixels(bool keep, bool right);
     bool mask(const D1GfxFrame *frame, unsigned flags);
     bool subtract(const D1GfxFrame *frame, unsigned flags);
     bool optimize(D1CEL_TYPE type, const D1GfxFrame *maskFrame);

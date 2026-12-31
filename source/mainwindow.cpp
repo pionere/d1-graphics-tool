@@ -3366,6 +3366,16 @@ void MainWindow::on_actionLightSubtiles_Tileset_triggered()
     this->levelCelView->lightSubtiles();
 }
 
+void on_actionSplitMicros_Tileset_triggered()
+{
+    this->levelCelView->splitMicros();
+}
+
+void on_actionMergeMicros_Tileset_triggered()
+{
+    this->levelCelView->mergeMicros();
+}
+
 void MainWindow::on_actionCheckSubtileFlags_Tileset_triggered()
 {
     ProgressDialog::start(PROGRESS_DIALOG_STATE::BACKGROUND, tr("Processing..."), 1, PAF_OPEN_DIALOG);
