@@ -2790,6 +2790,9 @@ void LevelCelView::checkSubtileFlags() const
                     this->warnOrReportSubtile(tr("Subtile %1 has transparency on the wall while the frames above the right floor are not empty, but the right floor with many (%2) foliage pixels does not have transparency.").arg(i + 1).arg(rightPixels), i);
                     result = true;
                 }
+                if (!leftAbove && !rightAbove) {
+                    dProgressErr() << tr("Subtile %1 has transparency on the wall, but it is completely transparent above the floor.").arg(i + 1);
+                }
             }
             if (tmiFlags & TMIF_LEFT_REDRAW) {
                 if (leftType == D1CEL_FRAME_TYPE::Empty) {
@@ -2831,7 +2834,11 @@ void LevelCelView::checkSubtileFlags() const
                 // left floor transparency
                 // - must have non-transparent bits above the (left-)floor
                 if (!leftAbove) {
-                    this->warnOrReportSubtile(tr("Subtile %1 has left floor transparency set, but the left side is completely transparent above the floor.").arg(i + 1), i);
+                    QString msg = tr("Subtile %1 has left floor transparency set, but the left side is completely transparent above the floor.").arg(i + 1);
+                    if (tmiFlags & TMIF_WALL_TRANS)
+                        dProgress() << msg;
+                    else
+                        this->warnOrReportSubtile(msg, i);
                     result = true;
                 }
                 // - must have wall transparency set if there are non-transparent bits above the floor
@@ -2862,13 +2869,68 @@ void LevelCelView::checkSubtileFlags() const
                 // right floor transparency
                 // - must have non-transparent bits above the (right-)floor
                 if (!rightAbove) {
-                    this->warnOrReportSubtile(tr("Subtile %1 has right floor transparency set, but the right side is completely transparent above the floor.").arg(i + 1), i);
+                    QString msg = tr("Subtile %1 has right floor transparency set, but the right side is completely transparent above the floor.").arg(i + 1);
+                    if (tmiFlags & TMIF_WALL_TRANS)
+                        dProgress() << msg;
+                    else
+                        this->warnOrReportSubtile(msg, i);
                     result = true;
                 }
                 // - must have wall transparency set if there are non-transparent bits above the floor
                 if (rightAbove && !(tmiFlags & TMIF_WALL_TRANS)) {
                     this->warnOrReportSubtile(tr("Subtile %1 has right floor transparency set, but the parts above the floor are not going to be transparent (wall transparency not set).").arg(i + 1), i);
                     result = true;
+                }
+            }
+        }
+        // check the render properties of reused micros
+        unsigned sw = this->min->getSubtileWidth();
+        unsigned sh = this->min->getSubtileHeight();
+        unsigned oneLevel = sw * sw / 2;
+        unsigned endLevel = sw * sh;
+        std::vector<unsigned> &frameRefs = this->min->getFrameReferences(i);
+        for (unsigned n = endLevel - oneLevel; n < endLevel; n++) {
+            unsigned frameRef = frameRefs[n];
+            if (frameRef == 0) continue;
+            for (int r = i; r < this->min->getSubtileCount(); r++) {
+                std::vector<unsigned> &refs = this->min->getFrameReferences(r);
+                for (unsigned rn = 0; rn < endLevel; rn++) {
+                    if (refs[rn] != frameRef) continue;
+                    // test if the affected micros are on the same level
+                    if (n / sw != rn / sw) {
+                        continue;
+                    }
+                    // test if the affected micros have the same render properties
+                    unsigned xn = n % sw;
+                    unsigned xr = rn % sw;
+                    quint8 p = this->sla->getRenderProperties(i);
+                    quint8 rp = this->sla->getRenderProperties(r);
+                    quint8 mask = ~(TMIF_LEFT_REDRAW | TMIF_LEFT_FOLIAGE | TMIF_LEFT_WALL_TRANS | TMIF_WALL_TRANS);
+                    if (xn == xr) {
+                        if (xn < sw / 2) {
+                            mask = ~(TMIF_RIGHT_REDRAW | TMIF_RIGHT_FOLIAGE | TMIF_RIGHT_WALL_TRANS | TMIF_WALL_TRANS);
+                        }
+                    } else if (xn == xr + sw / 2) {
+                        if (rp & TMIF_LEFT_REDRAW)
+                            rp |= TMIF_RIGHT_REDRAW;
+                        if (rp & TMIF_LEFT_FOLIAGE)
+                            rp |= TMIF_RIGHT_FOLIAGE;
+                        if (rp & TMIF_LEFT_WALL_TRANS)
+                            rp |= TMIF_RIGHT_WALL_TRANS;
+                    } else if (xn + sw / 2 == xr) {
+                        if (p & TMIF_LEFT_REDRAW)
+                            p |= TMIF_RIGHT_REDRAW;
+                        if (p & TMIF_LEFT_FOLIAGE)
+                            p |= TMIF_RIGHT_FOLIAGE;
+                        if (p & TMIF_LEFT_WALL_TRANS)
+                            p |= TMIF_RIGHT_WALL_TRANS;
+                    } else {
+                        continue;
+                    }
+                    if ((p & mask) != (rp & mask)) {
+                        this->warnOrReportSubtile(tr("Micro %1 of subtile %2 and the same micro in subtile %3 have different render properties.").arg(frameRef).arg(i + 1).arg(r + 1), i);
+                        result = true;
+                    }
                 }
             }
         }
