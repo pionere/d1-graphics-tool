@@ -410,24 +410,25 @@ bool D1Tileset::splitMicros()
             unsigned frameRef = frameRefs[n];
             if (frameRef == 0) continue;
             quint8 pp;
-            if ((n % w) < (w / 2)) {
+            if ((n % sw) < (sw / 2)) {
                 pp = p & (TMIF_LEFT_REDRAW | TMIF_LEFT_FOLIAGE | TMIF_LEFT_WALL_TRANS);
             } else {
                 pp = p & (TMIF_RIGHT_REDRAW | TMIF_RIGHT_FOLIAGE | TMIF_RIGHT_WALL_TRANS);
             }
             // FIXME: handle micros of upscaled subtiles
-            if (pp & TMIF_LEFT_WALL_TRANS) {
+            D1GfxFrame* floorFrame = this->gfx->getFrame(frameRef - 1);
+            if (pp & (TMIF_LEFT_WALL_TRANS | TMIF_RIGHT_WALL_TRANS)) {
                 // split to wall and floor micros, use redraw (and wall transparency) flags
-                D1GfxFrame* floorFrame = this->gfx->getFrame(frameRef - 1);
+                bool right = pp & TMIF_RIGHT_WALL_TRANS;
                 int idx = -1;
-                if (floorFrame->foliagePixels(false) != 0) {
-                    idx = this->gfx->duplicateFrame(false);
+                if (floorFrame->foliagePixels(right) != 0) {
+                    idx = this->gfx->duplicateFrame(frameRef - 1, false);
                     D1GfxFrame* wallFrame = this->gfx->getFrame(idx);
-                    wallFrame->maskFoliagPixels(true, false);
+                    wallFrame->maskFoliagePixels(true, right);
                     D1CelTilesetFrame::selectFrameType(wallFrame);
                 }
 
-                floorFrame->maskFoliagePixels(false, false);
+                floorFrame->maskFoliagePixels(false, right);
                 D1CelTilesetFrame::selectFrameType(floorFrame);
 
                 for (int r = 0; r < this->min->getSubtileCount(); r++) {
@@ -441,25 +442,25 @@ bool D1Tileset::splitMicros()
                     }
                     if (match) {
                         pp = this->sla->getRenderProperties(r);
-                        pp &= ~(TMIF_LEFT_WALL_TRANS);
+                        pp &= ~(right ? TMIF_RIGHT_WALL_TRANS : TMIF_LEFT_WALL_TRANS);
                         this->sla->setRenderProperties(r, pp);
 
-                        if (pp & TMIF_LEFT_REDRAW)
-                            dProgressWarn() << tr("Left floor 'second pass' of subtile %1 might not be necessary any more.").arg(r + 1);
+                        if (pp & (right ? TMIF_RIGHT_REDRAW : TMIF_LEFT_REDRAW))
+                            dProgressWarn() << QApplication::tr("%1 floor 'second pass' of subtile %2 might not be necessary any more.").arg(right ? QApplication::tr("Right") : QApplication::tr("Left")).arg(r + 1);
                     }
                 }
-            } else if (pp & TMIF_LEFT_FOLIAGE) {
+            } else if (pp & (TMIF_LEFT_FOLIAGE | TMIF_RIGHT_FOLIAGE)) {
                 // split to foliage (wall) and floor micros, clear the flags
-                D1GfxFrame* floorFrame = this->gfx->getFrame(frameRef - 1);
+                bool right = pp & TMIF_RIGHT_FOLIAGE;
                 int idx = -1;
-                if (floorFrame->foliagePixels(false) != 0) {
-                    idx = this->gfx->duplicateFrame(false);
+                if (floorFrame->foliagePixels(right) != 0) {
+                    idx = this->gfx->duplicateFrame(frameRef - 1, false);
                     D1GfxFrame* wallFrame = this->gfx->getFrame(idx);
-                    wallFrame->maskFoliagPixels(true, false);
+                    wallFrame->maskFoliagePixels(true, right);
                     D1CelTilesetFrame::selectFrameType(wallFrame);
                 }
 
-                floorFrame->maskFoliagePixels(false, false);
+                floorFrame->maskFoliagePixels(false, right);
                 D1CelTilesetFrame::selectFrameType(floorFrame);
 
                 for (int r = 0; r < this->min->getSubtileCount(); r++) {
@@ -473,15 +474,16 @@ bool D1Tileset::splitMicros()
                     }
                     if (match) {
                         pp = this->sla->getRenderProperties(r);
-                        pp &= ~(TMIF_LEFT_FOLIAGE);
+                        pp &= ~(right ? TMIF_RIGHT_FOLIAGE : TMIF_LEFT_FOLIAGE);
                         this->sla->setRenderProperties(r, pp);
-                        if (pp & TMIF_LEFT_REDRAW)
-                            dProgressWarn() << tr("Left floor 'second pass' of subtile %1 should not be necessary.").arg(r + 1);
+                        if (pp & (right ? TMIF_RIGHT_REDRAW : TMIF_LEFT_REDRAW))
+                            dProgressWarn() << QApplication::tr("%1 floor 'second pass' of subtile %2 should not be necessary.").arg(right ? QApplication::tr("Right") : QApplication::tr("Left")).arg(r + 1);
                     }
                 }
 
-            } else if (pp & TMIF_LEFT_REDRAW) {
+            } else if (pp & (TMIF_LEFT_REDRAW | TMIF_RIGHT_REDRAW)) {
                 // move the micro up, clear the flags
+                bool right = pp & TMIF_RIGHT_REDRAW;
                 for (int r = 0; r < this->min->getSubtileCount(); r++) {
                     std::vector<unsigned> &refs = this->min->getFrameReferences(r);
                     bool match = false;
@@ -494,7 +496,7 @@ bool D1Tileset::splitMicros()
                     }
                     if (match) {
                         pp = this->sla->getRenderProperties(r);
-                        pp &= ~(TMIF_LEFT_REDRAW);
+                        pp &= ~(right ? TMIF_RIGHT_REDRAW : TMIF_LEFT_REDRAW);
                         this->sla->setRenderProperties(r, pp);
                     }
                 }
@@ -532,6 +534,8 @@ bool D1Tileset::mergeMicros()
                             return false;
                         }
                         // test if the affected micros have the same render properties
+                        unsigned xn = n % sw;
+                        unsigned xr = rn % sw;
                         quint8 rp = this->sla->getRenderProperties(r);
                         quint8 mask = ~(TMIF_LEFT_REDRAW | TMIF_WALL_TRANS);
                         if (xn == xr) {
@@ -581,12 +585,12 @@ bool D1Tileset::mergeMicros()
                         }
                     }
                     if (newFlags != 0) {
-                        pp = this->sla->getRenderProperties(r);
+                        quint8 pp = this->sla->getRenderProperties(r);
                         pp |= newFlags;
                         this->sla->setRenderProperties(r, pp);
 
                         if (pp & TMIF_WALL_TRANS)
-                            dProgressWarn() << tr("Subtile %1 might need floor transparency.").arg(r + 1);
+                            dProgressWarn() << QApplication::tr("Subtile %1 might need floor transparency.").arg(r + 1);
                     }
                 }
             } else {
@@ -598,7 +602,7 @@ bool D1Tileset::mergeMicros()
 
                 D1CEL_FRAME_TYPE origFrameType = floorFrame->getFrameType();
 
-                floorFrame->addTo(wallFrame);
+                floorFrame->addTo(*wallFrame);
                 D1CelTilesetFrame::selectFrameType(floorFrame);
 
                 for (int r = 0; r < this->min->getSubtileCount(); r++) {
@@ -613,9 +617,9 @@ bool D1Tileset::mergeMicros()
                     }
                     if (newFlags != 0) {
                         if (origFrameType != D1CEL_FRAME_TYPE::TransparentSquare && origFrameType != (newFlags == TMIF_LEFT_REDRAW ? D1CEL_FRAME_TYPE::LeftTriangle : D1CEL_FRAME_TYPE::RightTriangle))
-                            dProgressWarn() << tr("Floor micro of Subtile %1 might need further adjustments to its render settings.").arg(r + 1);
+                            dProgressWarn() << QApplication::tr("Floor micro of Subtile %1 might need further adjustments to its render settings.").arg(r + 1);
 
-                        pp = this->sla->getRenderProperties(r);
+                        quint8 pp = this->sla->getRenderProperties(r);
                         if (pp & TMIF_WALL_TRANS) {
                             newFlags |= newFlags == TMIF_LEFT_REDRAW ? TMIF_LEFT_WALL_TRANS : TMIF_RIGHT_WALL_TRANS;
                         } else {
@@ -625,7 +629,7 @@ bool D1Tileset::mergeMicros()
                         this->sla->setRenderProperties(r, pp);
 
                         if (pp & TMIF_WALL_TRANS)
-                            dProgressWarn() << tr("Subtile %1 might need floor transparency.").arg(r + 1);
+                            dProgressWarn() << QApplication::tr("Subtile %1 might need floor transparency.").arg(r + 1);
                     }
                 }
             }
