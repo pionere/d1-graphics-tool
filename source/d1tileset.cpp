@@ -409,16 +409,19 @@ bool D1Tileset::splitMicros()
             unsigned frameRef = frameRefs[n];
             if (frameRef == 0) continue;
             quint8 pp;
-            if ((n % sw) < (sw / 2)) {
+            unsigned xn = n % sw;
+            if (xn < (sw / 2)) {
                 pp = p & (TMIF_LEFT_REDRAW | TMIF_LEFT_FOLIAGE | TMIF_LEFT_WALL_TRANS);
             } else {
                 pp = p & (TMIF_RIGHT_REDRAW | TMIF_RIGHT_FOLIAGE | TMIF_RIGHT_WALL_TRANS);
             }
             // FIXME: handle micros of upscaled subtiles
             D1GfxFrame* floorFrame = this->gfx->getFrame(frameRef - 1);
-            if (pp & (TMIF_LEFT_WALL_TRANS | TMIF_RIGHT_WALL_TRANS)) {
-                // split to wall and floor micros, use redraw (and wall transparency) flags
-                bool right = pp & TMIF_RIGHT_WALL_TRANS;
+            if (pp & (TMIF_LEFT_WALL_TRANS | TMIF_RIGHT_WALL_TRANS | TMIF_LEFT_FOLIAGE | TMIF_RIGHT_FOLIAGE)) {
+                // split walltrans floor to wall and floor micros, use redraw (and wall transparency) flags
+                //       foliage floor   to foliage (wall) and floor micros, clear the flags
+                bool right = (pp & TMIF_RIGHT_WALL_TRANS) != 0;
+                bool walltrans = (pp & (TMIF_LEFT_WALL_TRANS | TMIF_RIGHT_WALL_TRANS)) != 0;
                 int idx = -1;
                 if (floorFrame->foliagePixels(right) != 0) {
                     idx = this->gfx->duplicateFrame(frameRef - 1, false);
@@ -441,45 +444,16 @@ bool D1Tileset::splitMicros()
                     }
                     if (match) {
                         pp = this->sla->getRenderProperties(r);
-                        pp &= ~(right ? TMIF_RIGHT_WALL_TRANS : TMIF_LEFT_WALL_TRANS);
+                        if (walltrans)
+                            pp &= ~(right ? (TMIF_RIGHT_FOLIAGE | TMIF_RIGHT_REDRAW) : (TMIF_LEFT_FOLIAGE | TMIF_LEFT_REDRAW));
+                        else
+                            pp &= ~(right ? TMIF_RIGHT_WALL_TRANS : TMIF_LEFT_WALL_TRANS);
                         this->sla->setRenderProperties(r, pp);
 
                         if (pp & (right ? TMIF_RIGHT_REDRAW : TMIF_LEFT_REDRAW))
                             dProgressWarn() << QApplication::tr("%1 floor 'second pass' of subtile %2 might not be necessary any more.").arg(right ? QApplication::tr("Right") : QApplication::tr("Left")).arg(r + 1);
                     }
                 }
-            } else if (pp & (TMIF_LEFT_FOLIAGE | TMIF_RIGHT_FOLIAGE)) {
-                // split to foliage (wall) and floor micros, clear the flags
-                bool right = pp & TMIF_RIGHT_FOLIAGE;
-                int idx = -1;
-                if (floorFrame->foliagePixels(right) != 0) {
-                    idx = this->gfx->duplicateFrame(frameRef - 1, false);
-                    D1GfxFrame* wallFrame = this->gfx->getFrame(idx);
-                    wallFrame->maskFoliagePixels(true, right);
-                    D1CelTilesetFrame::selectFrameType(wallFrame);
-                }
-
-                floorFrame->maskFoliagePixels(false, right);
-                D1CelTilesetFrame::selectFrameType(floorFrame);
-
-                for (int r = 0; r < this->min->getSubtileCount(); r++) {
-                    std::vector<unsigned> &refs = this->min->getFrameReferences(r);
-                    bool match = false;
-                    for (unsigned rn = 0; rn < endLevel; rn++) {
-                        if (refs[rn] == frameRef) {
-                            this->min->setFrameReference(r, rn - oneLevel, idx + 1);
-                            match = true;
-                        }
-                    }
-                    if (match) {
-                        pp = this->sla->getRenderProperties(r);
-                        pp &= ~(right ? TMIF_RIGHT_FOLIAGE : TMIF_LEFT_FOLIAGE);
-                        this->sla->setRenderProperties(r, pp);
-                        if (pp & (right ? TMIF_RIGHT_REDRAW : TMIF_LEFT_REDRAW))
-                            dProgressWarn() << QApplication::tr("%1 floor 'second pass' of subtile %2 should not be necessary.").arg(right ? QApplication::tr("Right") : QApplication::tr("Left")).arg(r + 1);
-                    }
-                }
-
             } else if (pp & (TMIF_LEFT_REDRAW | TMIF_RIGHT_REDRAW)) {
                 // move the micro up, clear the flags
                 bool right = pp & TMIF_RIGHT_REDRAW;
