@@ -333,10 +333,9 @@ bool D1Tileset::splitMicros()
     unsigned oneLevel = sw * sw / 2;
     unsigned endLevel = sw * sh;
     { // test if split is possible
-        unsigned topLevel = endLevel - oneLevel;
         for (int i = 0; i < this->min->getSubtileCount(); i++) {
             std::vector<unsigned> &frameRefs = this->min->getFrameReferences(i);
-            for (unsigned n = 0; n < oneLevel; n++) {
+            for (unsigned n = endLevel - oneLevel; n < endLevel; n++) {
                 unsigned frameRef = frameRefs[n];
                 if (frameRef == 0) continue;
                 for (int r = 0; r < this->min->getSubtileCount(); r++) {
@@ -385,7 +384,7 @@ bool D1Tileset::splitMicros()
             }
             // test if the highest level is empty
             if (sh >= 8 * sw / 2) {
-                for (unsigned n = topLevel; n < endLevel; n++) {
+                for (unsigned n = 0; n < oneLevel; n++) {
                     if (frameRefs[n] != 0) {
                         QMessageBox::critical(nullptr, QApplication::tr("Error"), QApplication::tr("The top level of subtile %1 contains active micros.").arg(i + 1));
                         return false;
@@ -397,8 +396,8 @@ bool D1Tileset::splitMicros()
     // shift the upper micros to the top
     for (int i = 0; i < this->min->getSubtileCount(); i++) {
         std::vector<unsigned> &frameRefs = this->min->getFrameReferences(i);
-        for (unsigned n = endLevel - oneLevel - 1; n >= oneLevel; n--) {
-            this->min->setFrameReference(i, n + oneLevel, frameRefs[n]);
+        for (unsigned n = oneLevel; n < endLevel - oneLevel; n++) {
+            this->min->setFrameReference(i, n - oneLevel, frameRefs[n]);
             this->min->setFrameReference(i, n, 0);
         }
     }
@@ -406,7 +405,7 @@ bool D1Tileset::splitMicros()
     for (int i = 0; i < this->min->getSubtileCount(); i++) {
         std::vector<unsigned> &frameRefs = this->min->getFrameReferences(i);
         quint8 p = this->sla->getRenderProperties(i);
-        for (unsigned n = 0; n < oneLevel; n++) {
+        for (unsigned n = endLevel - oneLevel; n < endLevel; n++) {
             unsigned frameRef = frameRefs[n];
             if (frameRef == 0) continue;
             quint8 pp;
@@ -436,7 +435,7 @@ bool D1Tileset::splitMicros()
                     bool match = false;
                     for (unsigned rn = 0; rn < endLevel; rn++) {
                         if (refs[rn] == frameRef) {
-                            this->min->setFrameReference(r, rn + oneLevel, idx + 1);
+                            this->min->setFrameReference(r, rn - oneLevel, idx + 1);
                             match = true;
                         }
                     }
@@ -468,7 +467,7 @@ bool D1Tileset::splitMicros()
                     bool match = false;
                     for (unsigned rn = 0; rn < endLevel; rn++) {
                         if (refs[rn] == frameRef) {
-                            this->min->setFrameReference(r, rn + oneLevel, idx + 1);
+                            this->min->setFrameReference(r, rn - oneLevel, idx + 1);
                             match = true;
                         }
                     }
@@ -490,7 +489,7 @@ bool D1Tileset::splitMicros()
                     for (unsigned rn = 0; rn < endLevel; rn++) {
                         if (refs[rn] == frameRef) {
                             this->min->setFrameReference(r, rn, 0);
-                            this->min->setFrameReference(r, rn + oneLevel, frameRef);
+                            this->min->setFrameReference(r, rn - oneLevel, frameRef);
                             match = true;
                         }
                     }
@@ -513,18 +512,17 @@ bool D1Tileset::mergeMicros()
     unsigned oneLevel = sw * sw / 2;
     unsigned endLevel = sw * sh;
     { // test if merge is possible
-        unsigned topLevel = endLevel - oneLevel;
         for (int i = 0; i < this->min->getSubtileCount(); i++) {
             std::vector<unsigned> &frameRefs = this->min->getFrameReferences(i);
-            for (unsigned n = oneLevel; n < 2 * oneLevel; n++) {
+            for (unsigned n = endLevel - 2 * oneLevel; n < endLevel - oneLevel; n++) {
                 unsigned frameRef = frameRefs[n];
                 if (frameRef == 0) continue;
-                unsigned ref = frameRefs[n - oneLevel];
+                unsigned ref = frameRefs[n + oneLevel];
                 for (int r = 0; r < this->min->getSubtileCount(); r++) {
                     std::vector<unsigned> &refs = this->min->getFrameReferences(r);
                     for (unsigned rn = 0; rn < endLevel; rn++) {
                         if (refs[rn] != frameRef) continue;
-                        if (rn < oneLevel || rn >= 2 * oneLevel || refs[rn - oneLevel] != ref) {
+                        if (rn < endLevel - 2 * oneLevel || rn >= endLevel - oneLevel || refs[rn + oneLevel] != ref) {
                             QMessageBox::critical(nullptr, QApplication::tr("Error"), QApplication::tr("Micro %1 of subtile %2 is not in the same configuration as the same micro in subtile %3.").arg(frameRef).arg(i + 1).arg(r + 1));
                             return false;
                         }
@@ -568,10 +566,10 @@ bool D1Tileset::mergeMicros()
     for (int i = 0; i < this->min->getSubtileCount(); i++) {
         std::vector<unsigned> &frameRefs = this->min->getFrameReferences(i);
         quint8 p = this->sla->getRenderProperties(i);
-        for (unsigned n = oneLevel; n < 2 * oneLevel; n++) {
+        for (unsigned n = endLevel - 2 * oneLevel; n < endLevel - oneLevel; n++) {
             unsigned frameRef = frameRefs[n];
             if (frameRef == 0) continue;
-            unsigned ref = frameRefs[n - oneLevel];
+            unsigned ref = frameRefs[n + oneLevel];
             if (ref == 0) {
                 // move the micro down, add redraw flag
                 for (int r = 0; r < this->min->getSubtileCount(); r++) {
@@ -579,9 +577,10 @@ bool D1Tileset::mergeMicros()
                     quint8 newFlags = 0;
                     for (unsigned rn = 0; rn < endLevel; rn++) {
                         if (refs[rn] == frameRef) {
-                            this->min->setFrameReference(r, n - oneLevel, frameRef);
+                            this->min->setFrameReference(r, n + oneLevel, frameRef);
                             this->min->setFrameReference(r, n, 0);
-                            newFlags |= (rn < sw / 2) ? TMIF_LEFT_REDRAW : TMIF_RIGHT_REDRAW;
+                            unsigned xn = n % sw;
+                            newFlags |= (xn < sw / 2) ? TMIF_LEFT_REDRAW : TMIF_RIGHT_REDRAW;
                         }
                     }
                     if (newFlags != 0) {
@@ -610,9 +609,10 @@ bool D1Tileset::mergeMicros()
                     quint8 newFlags = 0;
                     for (unsigned rn = 0; rn < endLevel; rn++) {
                         if (refs[rn] == frameRef) {
-                            this->min->setFrameReference(r, n - oneLevel, frameRef);
+                            this->min->setFrameReference(r, n + oneLevel, frameRef);
                             this->min->setFrameReference(r, n, 0);
-                            newFlags |= (rn < sw / 2) ? TMIF_LEFT_REDRAW : TMIF_RIGHT_REDRAW;
+                            unsigned xn = n % sw;
+                            newFlags |= (xn < sw / 2) ? TMIF_LEFT_REDRAW : TMIF_RIGHT_REDRAW;
                         }
                     }
                     if (newFlags != 0) {
@@ -638,8 +638,8 @@ bool D1Tileset::mergeMicros()
     // shift the upper micros down
     for (int i = 0; i < this->min->getSubtileCount(); i++) {
         std::vector<unsigned> &frameRefs = this->min->getFrameReferences(i);
-        for (unsigned n = 2 * oneLevel; n < endLevel; n++) {
-            this->min->setFrameReference(i, n - oneLevel, frameRefs[n]);
+        for (int n = endLevel - 2 * oneLevel - 1; n >= 0; n--) {
+            this->min->setFrameReference(i, n + oneLevel, frameRefs[n]);
             this->min->setFrameReference(i, n, 0);
         }
     }

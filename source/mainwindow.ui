@@ -113,7 +113,7 @@
    </widget>
    <widget class="QMenu" name="menuTilesetMicros">
     <property name="title">
-     <string>Check Flags</string>
+     <string>Floor Micros</string>
     </property>
     <property name="toolTipsVisible">
      <bool>true</bool>
@@ -1014,7 +1014,7 @@
   </action>
   <action name="actionSplitMicros_Tileset">
    <property name="text">
-    <string>Subtile</string>
+    <string>Split</string>
    </property>
    <property name="toolTip">
     <string>Split the floor micros of the subtiles</string>
@@ -1022,7 +1022,7 @@
   </action>
   <action name="actionMergeMicros_Tileset">
    <property name="text">
-    <string>Subtile</string>
+    <string>Merge</string>
    </property>
    <property name="toolTip">
     <string>Merge the lower micros of the subtiles</string>

@@ -289,7 +289,7 @@ QImage D1Min::getSubtileImage(int subtileIndex, bool withSpec, bool rawMicros) c
     subtile.fill(Qt::transparent);
     QPainter subtilePainter(&subtile);
 
-    unsigned dx = 0, dy = 0;
+    unsigned dx = 0, dy = floorHeightPx;
     const std::vector<unsigned> &frameRefs = this->frameReferences[subtileIndex];
     const D1Gfx *gfx = this->tileset->gfx;
     for (unsigned frameRef : frameRefs) {
@@ -301,9 +301,8 @@ QImage D1Min::getSubtileImage(int subtileIndex, bool withSpec, bool rawMicros) c
         if (dx == subtileWidthPx) {
             dx = 0;
             dy += MICRO_HEIGHT;
-            if (dy == floorHeightPx) {
+            if (dy == subtileHeightPx) {
                 dy -= floorHeightPx;
-                floorHeightPx = 0;
             }
         }
     }
