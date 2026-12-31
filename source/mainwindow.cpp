@@ -3366,12 +3366,12 @@ void MainWindow::on_actionLightSubtiles_Tileset_triggered()
     this->levelCelView->lightSubtiles();
 }
 
-void on_actionSplitMicros_Tileset_triggered()
+void MainWindow::on_actionSplitMicros_Tileset_triggered()
 {
     this->levelCelView->splitMicros();
 }
 
-void on_actionMergeMicros_Tileset_triggered()
+void MainWindow::on_actionMergeMicros_Tileset_triggered()
 {
     this->levelCelView->mergeMicros();
 }
