@@ -2599,7 +2599,8 @@ void LevelCelView::checkSubtileFlags() const
 {
     ProgressDialog::incBar(tr("Checking Collision settings..."), 1);
     bool result = false;
-    unsigned floorMicros = this->min->getSubtileWidth() * this->min->getSubtileWidth() / 2;
+    const unsigned subtileWidth = this->min->getSubtileWidth();
+    const unsigned floorMicros = subtileWidth * subtileWidth / 2;
 
     // SOL:
     QPair<int, QString> progress;
@@ -2670,7 +2671,7 @@ void LevelCelView::checkSubtileFlags() const
             const std::vector<unsigned> &frameRefs = this->min->getFrameReferences(i);
             if (trapFlags == PST_LEFT && this->min->getSubtileHeight() > 1) {
                 // - one above the floor is square (left or right)
-                unsigned frameRefLeft = frameRefs[frameRefs.size() - 2 * floorMicros];
+                unsigned frameRefLeft = frameRefs[frameRefs.size() - 1 - (3 * floorMicros) / 2 + (subtileWidth + 3) / 4];
                 bool trapLeft = frameRefLeft != 0 && this->gfx->getFrame(frameRefLeft - 1)->getFrameType() == D1CEL_FRAME_TYPE::Square;
                 if (!trapLeft) {
                     this->warnOrReportSubtile(tr("Subtile %1 is for traps, but the frames above the floor is not square on the left side.").arg(i + 1), i);
@@ -2678,9 +2679,18 @@ void LevelCelView::checkSubtileFlags() const
                 }
             } else if (trapFlags == PST_RIGHT && this->min->getSubtileHeight() > 1) {
                 // - one above the floor is square (left or right)
-                unsigned frameRefRight = frameRefs[frameRefs.size() - (floorMicros + 1)];
+                unsigned frameRefRight = frameRefs[frameRefs.size() - 1 - (3 * floorMicros) / 2 - subtileWidth / 4];
                 bool trapRight = frameRefRight != 0 && this->gfx->getFrame(frameRefRight - 1)->getFrameType() == D1CEL_FRAME_TYPE::Square;
                 if (!trapRight) {
+                    this->warnOrReportSubtile(tr("Subtile %1 is for traps, but the frames above the floor is not square on the right side.").arg(i + 1), i);
+                    result = true;
+                }
+            } else if (trapFlags == PST_TOP && this->min->getSubtileHeight() > 1) {
+                // - one above the floor is something
+                unsigned frameRefLeft = frameRefs[frameRefs.size() - 1 - (3 * floorMicros) / 2 + (subtileWidth + 3) / 4];
+                unsigned frameRefRight = frameRefs[frameRefs.size() - 1 - (3 * floorMicros) / 2 - subtileWidth / 4];
+                bool trapTop = frameRefLeft != 0 && frameRefRight != 0;
+                if (!trapTop) {
                     this->warnOrReportSubtile(tr("Subtile %1 is for traps, but the frames above the floor is not square on the right side.").arg(i + 1), i);
                     result = true;
                 }
@@ -2892,9 +2902,9 @@ void LevelCelView::checkSubtileFlags() const
             }
         }
         // check the render properties of reused micros
-        unsigned sw = this->min->getSubtileWidth();
+        unsigned sw = subtileWidth;
         unsigned sh = this->min->getSubtileHeight();
-        unsigned oneLevel = sw * sw / 2;
+        unsigned oneLevel = floorMicros;
         unsigned endLevel = sw * sh;
         for (unsigned n = endLevel - oneLevel; n < endLevel; n++) {
             unsigned frameRef = frameRefs[n];

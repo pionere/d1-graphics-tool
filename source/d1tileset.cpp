@@ -1147,7 +1147,7 @@ std::pair<unsigned, D1GfxFrame *> D1Tileset::getFrame(int subtileIndex, int bloc
 
     unsigned frameRef = frameReferences[microIndex];
     if (frameRef == 0) {
-        dProgressErr() << QApplication::tr("Subtile (%1) has invalid (missing) frames.").arg(subtileIndex + 1);
+        dProgressErr() << QApplication::tr("Subtile (%1) has invalid (missing) frame (@%2).").arg(subtileIndex + 1).arg(microIndex);
         return std::pair<unsigned, D1GfxFrame *>(0, nullptr);
     }
     D1GfxFrame *frame = this->gfx->getFrame(frameRef - 1);
