@@ -537,112 +537,668 @@ bool D1GfxFrame::flipVertical()
     return result;
 }
 
-int D1GfxFrame::leftFoliagePixels()
+int D1GfxFrame::foliagePixels(_draw_mask_type type)
 {
     int result = 0;
-    for (int y = 0; y < MICRO_HEIGHT / 2; y++) {
-        for (int x = 0; x < MICRO_WIDTH; x++) {
-            D1GfxPixel pixel = this->pixels[y][x]; // this->getPixel(x, y);
-            if (!pixel.isTransparent()) {
-                if (x < (MICRO_WIDTH - y * 2)) {
+    switch (type) {
+    case DMT_LFLOOR:
+/*	0xFFFFFFFF, 0xFFFFFFFC,  LeftFoliageMask
+	0xFFFFFFF0, 0xFFFFFFC0,
+	0xFFFFFF00, 0xFFFFFC00,
+	0xFFFFF000, 0xFFFFC000,
+	0xFFFF0000, 0xFFFC0000,
+	0xFFF00000, 0xFFC00000,
+	0xFF000000, 0xFC000000,
+	0xF0000000, 0xC0000000,
+	0x00000000, 0xC0000000,
+	0xF0000000, 0xFC000000,
+	0xFF000000, 0xFFC00000,
+	0xFFF00000, 0xFFFC0000,
+	0xFFFF0000, 0xFFFFC000,
+	0xFFFFF000, 0xFFFFFC00,
+	0xFFFFFF00, 0xFFFFFFC0,
+	0xFFFFFFF0, 0xFFFFFFFC, */
+        for (int y = 0; y < MICRO_HEIGHT / 2; y++) {
+            for (int x = 0; x < MICRO_WIDTH; x++) {
+                D1GfxPixel pixel = this->pixels[y][x]; // this->getPixel(x, y);
+                if (!pixel.isTransparent()) {
+                    if (x < (MICRO_WIDTH - y * 2)) {
+                        result++;
+                    }
+                }
+            }
+        }
+        for (int y = MICRO_HEIGHT / 2; y < MICRO_HEIGHT; y++) {
+            for (int x = 0; x < MICRO_WIDTH; x++) {
+                D1GfxPixel pixel = this->pixels[y][x]; // this->getPixel(x, y);
+                if (!pixel.isTransparent()) {
+                    if (x < (y * 2 - MICRO_WIDTH)) {
+                        result++;
+                    }
+                }
+            }
+        }
+        break;
+    case DMT_RFLOOR:
+/*	0xFFFFFFFF, 0x3FFFFFFF,  RightFoliageMask
+	0x0FFFFFFF, 0x03FFFFFF,
+	0x00FFFFFF, 0x003FFFFF,
+	0x000FFFFF, 0x0003FFFF,
+	0x0000FFFF, 0x00003FFF,
+	0x00000FFF, 0x000003FF,
+	0x000000FF, 0x0000003F,
+	0x0000000F, 0x00000003,
+	0x00000000, 0x00000003,
+	0x0000000F, 0x0000003F,
+	0x000000FF, 0x000003FF,
+	0x00000FFF, 0x00003FFF,
+	0x0000FFFF, 0x0003FFFF,
+	0x000FFFFF, 0x003FFFFF,
+	0x00FFFFFF, 0x03FFFFFF,
+	0x0FFFFFFF, 0x3FFFFFFF, */
+        for (int y = 0; y < MICRO_HEIGHT / 2; y++) {
+            for (int x = 0; x < MICRO_WIDTH; x++) {
+                D1GfxPixel pixel = this->pixels[y][x]; // this->getPixel(x, y);
+                if (!pixel.isTransparent()) {
+                    if (x >= y * 2) {
+                        result++;
+                    }
+                }
+            }
+        }
+        for (int y = MICRO_HEIGHT / 2; y < MICRO_HEIGHT; y++) {
+            for (int x = 0; x < MICRO_WIDTH; x++) {
+                D1GfxPixel pixel = this->pixels[y][x]; // this->getPixel(x, y);
+                if (!pixel.isTransparent()) {
+                    if (x >= (2 * MICRO_WIDTH - y * 2)) {
+                        result++;
+                    }
+                }
+            }
+        }
+        break;
+    case DMT_NONE:
+        // SolidMask
+        for (int y = 0; y < MICRO_HEIGHT; y++) {
+            for (int x = 0; x < MICRO_WIDTH; x++) {
+                D1GfxPixel pixel = this->pixels[y][x]; // this->getPixel(x, y);
+                if (!pixel.isTransparent()) {
                     result++;
                 }
             }
         }
-    }
-    for (int y = MICRO_HEIGHT / 2; y < MICRO_HEIGHT; y++) {
-        for (int x = 0; x < MICRO_WIDTH; x++) {
-            D1GfxPixel pixel = this->pixels[y][x]; // this->getPixel(x, y);
-            if (!pixel.isTransparent()) {
-                if (x < (y * 2 - MICRO_WIDTH)) {
+        break;
+    case DMT_FLOOR_TOP_RIGHT:
+/*	0xFFFFFFFF, 0x3FFFFFFF,  TopRightFoliageMask == !LowerBottomLeftFoliageMask
+	0x0FFFFFFF, 0x03FFFFFF,
+	0x00FFFFFF, 0x003FFFFF,
+	0x000FFFFF, 0x0003FFFF,
+	0x0000FFFF, 0x00003FFF,
+	0x00000FFF, 0x000003FF,
+	0x000000FF, 0x0000003F,
+	0x0000000F, 0x00000003,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000, */
+        for (int y = 0; y < MICRO_HEIGHT / 2; y++) {
+            for (int x = 0; x < MICRO_WIDTH; x++) {
+                D1GfxPixel pixel = this->pixels[y][x]; // this->getPixel(x, y);
+                if (!pixel.isTransparent()) {
+                    if (x >= y * 2) {
+                        result++;
+                    }
+                }
+            }
+        }
+        break;
+    case DMT_FLOOR_LOW_BOTTOM_LEFT:
+/*	0x00000000, 0xC0000000,  LowerBottomLeftFoliageMask == !TopRightFoliageMask
+	0xF0000000, 0xFC000000,
+	0xFF000000, 0xFFC00000,
+	0xFFF00000, 0xFFFC0000,
+	0xFFFF0000, 0xFFFFC000,
+	0xFFFFF000, 0xFFFFFC00,
+	0xFFFFFF00, 0xFFFFFFC0,
+	0xFFFFFFF0, 0xFFFFFFFC,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF, */
+        for (int y = 0; y < MICRO_HEIGHT / 2; y++) {
+            for (int x = 0; x < MICRO_WIDTH; x++) {
+                D1GfxPixel pixel = this->pixels[y][x]; // this->getPixel(x, y);
+                if (!pixel.isTransparent()) {
+                    if (x < y * 2) {
+                        result++;
+                    }
+                }
+            }
+        }
+        for (int y = MICRO_HEIGHT / 2; y < MICRO_HEIGHT; y++) {
+            for (int x = 0; x < MICRO_WIDTH; x++) {
+                D1GfxPixel pixel = this->pixels[y][x]; // this->getPixel(x, y);
+                if (!pixel.isTransparent()) {
                     result++;
                 }
             }
         }
+        break;
+    case DMT_FLOOR_UP_TOP_RIGHT:
+/*	0xFFFFFFFF, 0xFFFFFFFF,  UpperTopRightFoliageMask == !BottomLeftFoliageMask
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0x3FFFFFFF,
+	0x0FFFFFFF, 0x03FFFFFF,
+	0x00FFFFFF, 0x003FFFFF,
+	0x000FFFFF, 0x0003FFFF,
+	0x0000FFFF, 0x00003FFF,
+	0x00000FFF, 0x000003FF,
+	0x000000FF, 0x0000003F,
+	0x0000000F, 0x00000003, */
+        for (int y = 0; y < MICRO_HEIGHT / 2; y++) {
+            for (int x = 0; x < MICRO_WIDTH; x++) {
+                D1GfxPixel pixel = this->pixels[y][x]; // this->getPixel(x, y);
+                if (!pixel.isTransparent()) {
+                    result++;
+                }
+            }
+        }
+        for (int y = MICRO_HEIGHT / 2; y < MICRO_HEIGHT; y++) {
+            for (int x = 0; x < MICRO_WIDTH; x++) {
+                D1GfxPixel pixel = this->pixels[y][x]; // this->getPixel(x, y);
+                if (!pixel.isTransparent()) {
+                    if (x >= (y * 2 - MICRO_WIDTH)) {
+                        result++;
+                    }
+                }
+            }
+        }
+        break;
+    case DMT_FLOOR_BOTTOM_RIGHT:
+/*	0x00000000, 0x00000000,  BottomRightFoliageMask == !UpperTopLeftFoliageMask
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000003,
+	0x0000000F, 0x0000003F,
+	0x000000FF, 0x000003FF,
+	0x00000FFF, 0x00003FFF,
+	0x0000FFFF, 0x0003FFFF,
+	0x000FFFFF, 0x003FFFFF,
+	0x00FFFFFF, 0x03FFFFFF,
+	0x0FFFFFFF, 0x3FFFFFFF, */
+        for (int y = MICRO_HEIGHT / 2; y < MICRO_HEIGHT; y++) {
+            for (int x = 0; x < MICRO_WIDTH; x++) {
+                D1GfxPixel pixel = this->pixels[y][x]; // this->getPixel(x, y);
+                if (!pixel.isTransparent()) {
+                    if (x >= (2 * MICRO_WIDTH - y * 2)) {
+                        result++;
+                    }
+                }
+            }
+        }
+        break;
+    case DMT_FLOOR_LOW_BOTTOM_RIGHT:
+/*	0x00000000, 0x00000003,  LowerBottomRightFoliageMask == !TopLeftFoliageMask
+	0x0000000F, 0x0000003F,
+	0x000000FF, 0x000003FF,
+	0x00000FFF, 0x00003FFF,
+	0x0000FFFF, 0x0003FFFF,
+	0x000FFFFF, 0x003FFFFF,
+	0x00FFFFFF, 0x03FFFFFF,
+	0x0FFFFFFF, 0x3FFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF, */
+        for (int y = 0; y < MICRO_HEIGHT / 2; y++) {
+            for (int x = 0; x < MICRO_WIDTH; x++) {
+                D1GfxPixel pixel = this->pixels[y][x]; // this->getPixel(x, y);
+                if (!pixel.isTransparent()) {
+                    if (x >= (MICRO_WIDTH - y * 2)) {
+                        result++;
+                    }
+                }
+            }
+        }
+        for (int y = MICRO_HEIGHT / 2; y < MICRO_HEIGHT; y++) {
+            for (int x = 0; x < MICRO_WIDTH; x++) {
+                D1GfxPixel pixel = this->pixels[y][x]; // this->getPixel(x, y);
+                if (!pixel.isTransparent()) {
+                    result++;
+                }
+            }
+        }
+        break;
+    case DMT_FLOOR_UP_TOP_LEFT:
+/*	0xFFFFFFFF, 0xFFFFFFFF,  UpperTopLeftFoliageMask == !BottomRightFoliageMask
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFC,
+	0xFFFFFFF0, 0xFFFFFFC0,
+	0xFFFFFF00, 0xFFFFFC00,
+	0xFFFFF000, 0xFFFFC000,
+	0xFFFF0000, 0xFFFC0000,
+	0xFFF00000, 0xFFC00000,
+	0xFF000000, 0xFC000000,
+	0xF0000000, 0xC0000000, */
+        for (int y = 0; y < MICRO_HEIGHT / 2; y++) {
+            for (int x = 0; x < MICRO_WIDTH; x++) {
+                D1GfxPixel pixel = this->pixels[y][x]; // this->getPixel(x, y);
+                if (!pixel.isTransparent()) {
+                    result++;
+                }
+            }
+        }
+        for (int y = MICRO_HEIGHT / 2; y < MICRO_HEIGHT; y++) {
+            for (int x = 0; x < MICRO_WIDTH; x++) {
+                D1GfxPixel pixel = this->pixels[y][x]; // this->getPixel(x, y);
+                if (!pixel.isTransparent()) {
+                    if (x < (2 * MICRO_WIDTH - y * 2)) {
+                        result++;
+                    }
+                }
+            }
+        }
+        break;
+    case DMT_FLOOR_TOP_LEFT:
+/*	0xFFFFFFFF, 0xFFFFFFFC,  TopLeftFoliageMask -- !LowerBottomRightFoliageMask
+	0xFFFFFFF0, 0xFFFFFFC0,
+	0xFFFFFF00, 0xFFFFFC00,
+	0xFFFFF000, 0xFFFFC000,
+	0xFFFF0000, 0xFFFC0000,
+	0xFFF00000, 0xFFC00000,
+	0xFF000000, 0xFC000000,
+	0xF0000000, 0xC0000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000, */
+        for (int y = 0; y < MICRO_HEIGHT / 2; y++) {
+            for (int x = 0; x < MICRO_WIDTH; x++) {
+                D1GfxPixel pixel = this->pixels[y][x]; // this->getPixel(x, y);
+                if (!pixel.isTransparent()) {
+                    if (x < (MICRO_WIDTH - y * 2)) {
+                        result++;
+                    }
+                }
+            }
+        }
+        break;
+    case DMT_FLOOR_BOTTOM_LEFT:
+/*	0x00000000, 0x00000000,  BottomLeftFoliageMask == !UpperTopRightFoliageMask
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0xC0000000,
+	0xF0000000, 0xFC000000,
+	0xFF000000, 0xFFC00000,
+	0xFFF00000, 0xFFFC0000,
+	0xFFFF0000, 0xFFFFC000,
+	0xFFFFF000, 0xFFFFFC00,
+	0xFFFFFF00, 0xFFFFFFC0,
+	0xFFFFFFF0, 0xFFFFFFFC, */
+        for (int y = MICRO_HEIGHT / 2; y < MICRO_HEIGHT; y++) {
+            for (int x = 0; x < MICRO_WIDTH; x++) {
+                D1GfxPixel pixel = this->pixels[y][x]; // this->getPixel(x, y);
+                if (!pixel.isTransparent()) {
+                    if (x < (y * 2 - MICRO_WIDTH)) {
+                        result++;
+                    }
+                }
+            }
+        }
+        break;
+	// DMT_TWALL,				// WallMask
+	// DMT_LTFLOOR,				// LeftMask
+	// DMT_RTFLOOR,				// RightMask
+	// DMT_FLOOR_TRN_UP_LEFT,	// UpperLeftMask
+	// DMT_FLOOR_TRN_UP_RIGHT,	// UpperRightMask
     }
     return result;
 }
 
-int D1GfxFrame::rightFoliagePixels()
-{
-    int result = 0;
-    for (int y = 0; y < MICRO_HEIGHT / 2; y++) {
-        for (int x = 0; x < MICRO_WIDTH; x++) {
-            D1GfxPixel pixel = this->pixels[y][x]; // this->getPixel(x, y);
-            if (!pixel.isTransparent()) {
-                if (x >= y * 2) {
-                    result++;
-                }
-            }
-        }
-    }
-    for (int y = MICRO_HEIGHT / 2; y < MICRO_HEIGHT; y++) {
-        for (int x = 0; x < MICRO_WIDTH; x++) {
-            D1GfxPixel pixel = this->pixels[y][x]; // this->getPixel(x, y);
-            if (!pixel.isTransparent()) {
-                if (x >= (2 * MICRO_WIDTH - y * 2)) {
-                    result++;
-                }
-            }
-        }
-    }
-    return result;
-}
-
-int D1GfxFrame::foliagePixels(bool right)
-{
-    return right ? this->rightFoliagePixels() : this->leftFoliagePixels();
-}
-
-bool D1GfxFrame::maskFoliagePixels(bool keep, bool right)
+bool D1GfxFrame::maskFoliagePixels(bool keep, _draw_mask_type type)
 {
     bool result = false;
-    if (right) {
+    switch (type) {
+    case DMT_LFLOOR:
+/*	0xFFFFFFFF, 0xFFFFFFFC,  LeftFoliageMask
+	0xFFFFFFF0, 0xFFFFFFC0,
+	0xFFFFFF00, 0xFFFFFC00,
+	0xFFFFF000, 0xFFFFC000,
+	0xFFFF0000, 0xFFFC0000,
+	0xFFF00000, 0xFFC00000,
+	0xFF000000, 0xFC000000,
+	0xF0000000, 0xC0000000,
+	0x00000000, 0xC0000000,
+	0xF0000000, 0xFC000000,
+	0xFF000000, 0xFFC00000,
+	0xFFF00000, 0xFFFC0000,
+	0xFFFF0000, 0xFFFFC000,
+	0xFFFFF000, 0xFFFFFC00,
+	0xFFFFFF00, 0xFFFFFFC0,
+	0xFFFFFFF0, 0xFFFFFFFC, */
         for (int y = 0; y < MICRO_HEIGHT / 2; y++) {
             for (int x = 0; x < MICRO_WIDTH; x++) {
-                D1GfxPixel pixel = this->pixels[y][x]; // this->getPixel(x, y);
-                if (!pixel.isTransparent()) {
-                    if ((x >= y * 2) != keep) {
-                        this->pixels[y][x] = D1GfxPixel::transparentPixel(); // this->setPixel(x, y, D1GfxPixel::transparentPixel());
-                        result = true;
-                    }
+                if ((x < (MICRO_WIDTH - y * 2)) != keep) {
+                    result |= this->setPixel(x, y, D1GfxPixel::transparentPixel());
                 }
             }
         }
         for (int y = MICRO_HEIGHT / 2; y < MICRO_HEIGHT; y++) {
             for (int x = 0; x < MICRO_WIDTH; x++) {
-                D1GfxPixel pixel = this->pixels[y][x]; // this->getPixel(x, y);
-                if (!pixel.isTransparent()) {
-                    if ((x >= (2 * MICRO_WIDTH - y * 2)) != keep) {
-                        this->pixels[y][x] = D1GfxPixel::transparentPixel(); // this->setPixel(x, y, D1GfxPixel::transparentPixel());
-                        result = true;
-                    }
+                if ((x < (y * 2 - MICRO_WIDTH)) != keep) {
+                    result |= this->setPixel(x, y, D1GfxPixel::transparentPixel());
                 }
             }
         }
-    } else {
+        break;
+    case DMT_RFLOOR:
+/*	0xFFFFFFFF, 0x3FFFFFFF,  RightFoliageMask
+	0x0FFFFFFF, 0x03FFFFFF,
+	0x00FFFFFF, 0x003FFFFF,
+	0x000FFFFF, 0x0003FFFF,
+	0x0000FFFF, 0x00003FFF,
+	0x00000FFF, 0x000003FF,
+	0x000000FF, 0x0000003F,
+	0x0000000F, 0x00000003,
+	0x00000000, 0x00000003,
+	0x0000000F, 0x0000003F,
+	0x000000FF, 0x000003FF,
+	0x00000FFF, 0x00003FFF,
+	0x0000FFFF, 0x0003FFFF,
+	0x000FFFFF, 0x003FFFFF,
+	0x00FFFFFF, 0x03FFFFFF,
+	0x0FFFFFFF, 0x3FFFFFFF, */
         for (int y = 0; y < MICRO_HEIGHT / 2; y++) {
             for (int x = 0; x < MICRO_WIDTH; x++) {
-                D1GfxPixel pixel = this->pixels[y][x]; // this->getPixel(x, y);
-                if (!pixel.isTransparent()) {
-                    if ((x < (MICRO_WIDTH - y * 2)) != keep) {
-                        this->pixels[y][x] = D1GfxPixel::transparentPixel(); // this->setPixel(x, y, D1GfxPixel::transparentPixel());
-                        result = true;
-                    }
+                if ((x >= y * 2) != keep) {
+                    result |= this->setPixel(x, y, D1GfxPixel::transparentPixel());
                 }
             }
         }
         for (int y = MICRO_HEIGHT / 2; y < MICRO_HEIGHT; y++) {
             for (int x = 0; x < MICRO_WIDTH; x++) {
-                D1GfxPixel pixel = this->pixels[y][x]; // this->getPixel(x, y);
-                if (!pixel.isTransparent()) {
-                    if ((x < (y * 2 - MICRO_WIDTH)) != keep) {
-                        this->pixels[y][x] = D1GfxPixel::transparentPixel(); // this->setPixel(x, y, D1GfxPixel::transparentPixel());
-                        result = true;
-                    }
+                if ((x >= (2 * MICRO_WIDTH - y * 2)) != keep) {
+                    result |= this->setPixel(x, y, D1GfxPixel::transparentPixel());
                 }
             }
         }
+        break;
+    case DMT_NONE:
+        // SolidMask
+        for (int y = 0; y < MICRO_HEIGHT; y++) {
+            for (int x = 0; x < MICRO_WIDTH; x++) {
+                if (!keep)
+                    result |= this->setPixel(x, y, D1GfxPixel::transparentPixel());
+            }
+        }
+        break;
+    case DMT_FLOOR_TOP_RIGHT:
+/*	0xFFFFFFFF, 0x3FFFFFFF,  TopRightFoliageMask == !LowerBottomLeftFoliageMask
+	0x0FFFFFFF, 0x03FFFFFF,
+	0x00FFFFFF, 0x003FFFFF,
+	0x000FFFFF, 0x0003FFFF,
+	0x0000FFFF, 0x00003FFF,
+	0x00000FFF, 0x000003FF,
+	0x000000FF, 0x0000003F,
+	0x0000000F, 0x00000003,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000, */
+        for (int y = 0; y < MICRO_HEIGHT / 2; y++) {
+            for (int x = 0; x < MICRO_WIDTH; x++) {
+                if ((x >= y * 2) != keep) {
+                    result |= this->setPixel(x, y, D1GfxPixel::transparentPixel());
+                }
+            }
+        }
+        break;
+    case DMT_FLOOR_LOW_BOTTOM_LEFT:
+/*	0x00000000, 0xC0000000,  LowerBottomLeftFoliageMask == !TopRightFoliageMask
+	0xF0000000, 0xFC000000,
+	0xFF000000, 0xFFC00000,
+	0xFFF00000, 0xFFFC0000,
+	0xFFFF0000, 0xFFFFC000,
+	0xFFFFF000, 0xFFFFFC00,
+	0xFFFFFF00, 0xFFFFFFC0,
+	0xFFFFFFF0, 0xFFFFFFFC,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF, */
+        for (int y = 0; y < MICRO_HEIGHT / 2; y++) {
+            for (int x = 0; x < MICRO_WIDTH; x++) {
+                if ((x < y * 2) != keep) {
+                    result |= this->setPixel(x, y, D1GfxPixel::transparentPixel());
+                }
+            }
+        }
+        for (int y = MICRO_HEIGHT / 2; y < MICRO_HEIGHT; y++) {
+            for (int x = 0; x < MICRO_WIDTH; x++) {
+                if (!keep)
+                    result |= this->setPixel(x, y, D1GfxPixel::transparentPixel());
+            }
+        }
+        break;
+    case DMT_FLOOR_UP_TOP_RIGHT:
+/*	0xFFFFFFFF, 0xFFFFFFFF,  UpperTopRightFoliageMask == !BottomLeftFoliageMask
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0x3FFFFFFF,
+	0x0FFFFFFF, 0x03FFFFFF,
+	0x00FFFFFF, 0x003FFFFF,
+	0x000FFFFF, 0x0003FFFF,
+	0x0000FFFF, 0x00003FFF,
+	0x00000FFF, 0x000003FF,
+	0x000000FF, 0x0000003F,
+	0x0000000F, 0x00000003, */
+        for (int y = 0; y < MICRO_HEIGHT / 2; y++) {
+            for (int x = 0; x < MICRO_WIDTH; x++) {
+                if (!keep)
+                    result |= this->setPixel(x, y, D1GfxPixel::transparentPixel());
+            }
+        }
+        for (int y = MICRO_HEIGHT / 2; y < MICRO_HEIGHT; y++) {
+            for (int x = 0; x < MICRO_WIDTH; x++) {
+                if ((x >= (y * 2 - MICRO_WIDTH)) != keep) {
+                    result |= this->setPixel(x, y, D1GfxPixel::transparentPixel());
+                }
+            }
+        }
+        break;
+    case DMT_FLOOR_BOTTOM_RIGHT:
+/*	0x00000000, 0x00000000,  BottomRightFoliageMask == !UpperTopLeftFoliageMask
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000003,
+	0x0000000F, 0x0000003F,
+	0x000000FF, 0x000003FF,
+	0x00000FFF, 0x00003FFF,
+	0x0000FFFF, 0x0003FFFF,
+	0x000FFFFF, 0x003FFFFF,
+	0x00FFFFFF, 0x03FFFFFF,
+	0x0FFFFFFF, 0x3FFFFFFF, */
+        for (int y = MICRO_HEIGHT / 2; y < MICRO_HEIGHT; y++) {
+            for (int x = 0; x < MICRO_WIDTH; x++) {
+                if ((x >= (2 * MICRO_WIDTH - y * 2)) != keep) {
+                    result |= this->setPixel(x, y, D1GfxPixel::transparentPixel());
+                }
+            }
+        }
+        break;
+    case DMT_FLOOR_LOW_BOTTOM_RIGHT:
+/*	0x00000000, 0x00000003,  LowerBottomRightFoliageMask == !TopLeftFoliageMask
+	0x0000000F, 0x0000003F,
+	0x000000FF, 0x000003FF,
+	0x00000FFF, 0x00003FFF,
+	0x0000FFFF, 0x0003FFFF,
+	0x000FFFFF, 0x003FFFFF,
+	0x00FFFFFF, 0x03FFFFFF,
+	0x0FFFFFFF, 0x3FFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF, */
+        for (int y = 0; y < MICRO_HEIGHT / 2; y++) {
+            for (int x = 0; x < MICRO_WIDTH; x++) {
+                if ((x >= (MICRO_WIDTH - y * 2)) != keep) {
+                    result |= this->setPixel(x, y, D1GfxPixel::transparentPixel());
+                }
+            }
+        }
+        for (int y = MICRO_HEIGHT / 2; y < MICRO_HEIGHT; y++) {
+            for (int x = 0; x < MICRO_WIDTH; x++) {
+                if (!keep)
+                    result |= this->setPixel(x, y, D1GfxPixel::transparentPixel());
+            }
+        }
+        break;
+    case DMT_FLOOR_UP_TOP_LEFT:
+/*	0xFFFFFFFF, 0xFFFFFFFF,  UpperTopLeftFoliageMask == !BottomRightFoliageMask
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFF,
+	0xFFFFFFFF, 0xFFFFFFFC,
+	0xFFFFFFF0, 0xFFFFFFC0,
+	0xFFFFFF00, 0xFFFFFC00,
+	0xFFFFF000, 0xFFFFC000,
+	0xFFFF0000, 0xFFFC0000,
+	0xFFF00000, 0xFFC00000,
+	0xFF000000, 0xFC000000,
+	0xF0000000, 0xC0000000, */
+        for (int y = 0; y < MICRO_HEIGHT / 2; y++) {
+            for (int x = 0; x < MICRO_WIDTH; x++) {
+                if (!keep)
+                    result |= this->setPixel(x, y, D1GfxPixel::transparentPixel());
+            }
+        }
+        for (int y = MICRO_HEIGHT / 2; y < MICRO_HEIGHT; y++) {
+            for (int x = 0; x < MICRO_WIDTH; x++) {
+                if ((x < (2 * MICRO_WIDTH - y * 2)) != keep) {
+                    result |= this->setPixel(x, y, D1GfxPixel::transparentPixel());
+                }
+            }
+        }
+        break;
+    case DMT_FLOOR_TOP_LEFT:
+/*	0xFFFFFFFF, 0xFFFFFFFC,  TopLeftFoliageMask -- !LowerBottomRightFoliageMask
+	0xFFFFFFF0, 0xFFFFFFC0,
+	0xFFFFFF00, 0xFFFFFC00,
+	0xFFFFF000, 0xFFFFC000,
+	0xFFFF0000, 0xFFFC0000,
+	0xFFF00000, 0xFFC00000,
+	0xFF000000, 0xFC000000,
+	0xF0000000, 0xC0000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000, */
+        for (int y = 0; y < MICRO_HEIGHT / 2; y++) {
+            for (int x = 0; x < MICRO_WIDTH; x++) {
+                if ((x < (MICRO_WIDTH - y * 2)) != keep) {
+                    result |= this->setPixel(x, y, D1GfxPixel::transparentPixel());
+                }
+            }
+        }
+        break;
+    case DMT_FLOOR_BOTTOM_LEFT:
+/*	0x00000000, 0x00000000,  BottomLeftFoliageMask == !UpperTopRightFoliageMask
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0x00000000,
+	0x00000000, 0xC0000000,
+	0xF0000000, 0xFC000000,
+	0xFF000000, 0xFFC00000,
+	0xFFF00000, 0xFFFC0000,
+	0xFFFF0000, 0xFFFFC000,
+	0xFFFFF000, 0xFFFFFC00,
+	0xFFFFFF00, 0xFFFFFFC0,
+	0xFFFFFFF0, 0xFFFFFFFC, */
+        for (int y = MICRO_HEIGHT / 2; y < MICRO_HEIGHT; y++) {
+            for (int x = 0; x < MICRO_WIDTH; x++) {
+                if ((x < (y * 2 - MICRO_WIDTH)) != keep) {
+                    result |= this->setPixel(x, y, D1GfxPixel::transparentPixel());
+                }
+            }
+        }
+        break;
+	// DMT_TWALL,				// WallMask
+	// DMT_LTFLOOR,				// LeftMask
+	// DMT_RTFLOOR,				// RightMask
+	// DMT_FLOOR_TRN_UP_LEFT,	// UpperLeftMask
+	// DMT_FLOOR_TRN_UP_RIGHT,	// UpperRightMask
     }
     return result;
 }

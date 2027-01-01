@@ -2758,12 +2758,12 @@ void LevelCelView::checkSubtileFlags() const
             int rightPixels = 0;
             if (frameRefLeft != 0) {
                 D1GfxFrame* leftFrame = this->gfx->getFrame(frameRefLeft - 1);
-                leftPixels = leftFrame->foliagePixels(false);
+                leftPixels = leftFrame->foliagePixels(DMT_LFLOOR);
                 leftType = leftFrame->getFrameType();
             }
             if (frameRefRight != 0) {
                 D1GfxFrame* rightFrame = this->gfx->getFrame(frameRefRight - 1);
-                rightPixels = rightFrame->foliagePixels(true);
+                rightPixels = rightFrame->foliagePixels(DMT_RFLOOR);
                 rightType = rightFrame->getFrameType();
             }
             bool leftAbove = false;
@@ -2825,7 +2825,11 @@ void LevelCelView::checkSubtileFlags() const
                     result = true;
                 }
                 // foliage vs transparency
-                if (tmiFlags &TMIF_LEFT_WALL_TRANS) {
+                if (tmiFlags & TMIF_WALL_TRANS) {
+                    this->warnOrReportSubtile(tr("Subtile %1 has foliage set on the left and wall transparency at the same time.").arg(i + 1), i);
+                    result = true;
+                }
+                if (tmiFlags & TMIF_LEFT_WALL_TRANS) {
                     dProgressErr() << tr("Subtile %1 has both foliage and floor transparency set on the left.").arg(i + 1);
                     result = true;
                 }
@@ -2860,7 +2864,11 @@ void LevelCelView::checkSubtileFlags() const
                     result = true;
                 }
                 // foliage vs transparency
-                if (tmiFlags &TMIF_RIGHT_WALL_TRANS) {
+                if (tmiFlags & TMIF_WALL_TRANS) {
+                    this->warnOrReportSubtile(tr("Subtile %1 has foliage set on the right and wall transparency at the same time.").arg(i + 1), i);
+                    result = true;
+                }
+                if (tmiFlags & TMIF_RIGHT_WALL_TRANS) {
                     dProgressErr() << tr("Subtile %1 has both foliage and floor transparency set on the right.").arg(i + 1);
                     result = true;
                 }
@@ -2888,7 +2896,6 @@ void LevelCelView::checkSubtileFlags() const
         unsigned sh = this->min->getSubtileHeight();
         unsigned oneLevel = sw * sw / 2;
         unsigned endLevel = sw * sh;
-        std::vector<unsigned> &frameRefs = this->min->getFrameReferences(i);
         for (unsigned n = endLevel - oneLevel; n < endLevel; n++) {
             unsigned frameRef = frameRefs[n];
             if (frameRef == 0) continue;

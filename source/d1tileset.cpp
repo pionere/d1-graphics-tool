@@ -423,14 +423,14 @@ bool D1Tileset::splitMicros()
                 bool right = (pp & TMIF_RIGHT_WALL_TRANS) != 0;
                 bool walltrans = (pp & (TMIF_LEFT_WALL_TRANS | TMIF_RIGHT_WALL_TRANS)) != 0;
                 int idx = -1;
-                if (floorFrame->foliagePixels(right) != 0) {
+                if (floorFrame->foliagePixels(right ? DMT_RFLOOR : DMT_LFLOOR) != 0) {
                     idx = this->gfx->duplicateFrame(frameRef - 1, false);
                     D1GfxFrame* wallFrame = this->gfx->getFrame(idx);
-                    wallFrame->maskFoliagePixels(true, right);
+                    wallFrame->maskFoliagePixels(true, right ? DMT_RFLOOR : DMT_LFLOOR);
                     D1CelTilesetFrame::selectFrameType(wallFrame);
                 }
 
-                floorFrame->maskFoliagePixels(false, right);
+                floorFrame->maskFoliagePixels(false, right ? DMT_RFLOOR : DMT_LFLOOR);
                 D1CelTilesetFrame::selectFrameType(floorFrame);
 
                 for (int r = 0; r < this->min->getSubtileCount(); r++) {
