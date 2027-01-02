@@ -1,5 +1,7 @@
 #include "d1tileset.h"
 
+#include <math.h>
+
 #include <QApplication>
 #include <QMessageBox>
 
@@ -1016,9 +1018,9 @@ bool D1Tileset::reuseTiles(std::map<unsigned, unsigned> &remap)
 }
 
 #define HideMcr(n, x) RemoveFrame(this->min, n, x, nullptr, silent);
-#define Blk2Mcr(n, x) RemoveFrame(this->min, n, x, &deletedFrames, silent);
+#define Blk2Mcr(n, x) RemoveFrame(this->min, n, x, &framesToDelete, silent);
 #define MICRO_IDX(blockSize, microIndex) ((blockSize) - (2 + ((microIndex) & ~1)) + ((microIndex)&1))
-static void RemoveFrame(D1Min *min, int subtileRef, int microIndex, std::set<unsigned> *deletedFrames, bool silent)
+static void RemoveFrame(D1Min *min, int subtileRef, int microIndex, std::set<unsigned> *framesToDelete, bool silent)
 {
     int subtileIndex = subtileRef - 1;
     std::vector<unsigned> &frameReferences = min->getFrameReferences(subtileIndex);
@@ -1030,8 +1032,8 @@ static void RemoveFrame(D1Min *min, int subtileRef, int microIndex, std::set<uns
     }
     unsigned frameReference = frameReferences[index];
     if (frameReference != 0) {
-        if (deletedFrames != nullptr) {
-            deletedFrames->insert(frameReference);
+        if (framesToDelete != nullptr) {
+            framesToDelete->insert(frameReference);
         }
         min->setFrameReference(subtileIndex, index, 0);
         if (!silent) {
@@ -1059,14 +1061,14 @@ static void ReplaceSubtile(D1Til *til, int tileIndex, unsigned index, int subtil
     }
 }
 
-#define ReplaceMcr(dn, dx, sn, sx) ReplaceFrame(this->min, dn, dx, sn, sx, &deletedFrames, silent);
+#define ReplaceMcr(dn, dx, sn, sx) ReplaceFrame(this->min, dn, dx, sn, sx, &framesToDelete, silent);
 #define SetMcr(dn, dx, sn, sx) ReplaceFrame(this->min, dn, dx, sn, sx, nullptr, silent);
 #define MoveMcr(dn, dx, sn, sx) \
 { \
     ReplaceFrame(this->min, dn, dx, sn, sx, nullptr, silent); \
     RemoveFrame(this->min, sn, sx, nullptr, silent); \
 }
-static void ReplaceFrame(D1Min *min, int dstSubtileRef, int dstMicroIndex, int srcSubtileRef, int srcMicroIndex, std::set<unsigned> *deletedFrames, bool silent)
+static void ReplaceFrame(D1Min *min, int dstSubtileRef, int dstMicroIndex, int srcSubtileRef, int srcMicroIndex, std::set<unsigned> *framesToDelete, bool silent)
 {
     int srcSubtileIndex = srcSubtileRef - 1;
     std::vector<unsigned> &srcFrameReferences = min->getFrameReferences(srcSubtileIndex);
@@ -1092,8 +1094,8 @@ static void ReplaceFrame(D1Min *min, int dstSubtileRef, int dstMicroIndex, int s
     }
     unsigned currFrameReference = dstFrameReferences[dstIndex];
     if (min->setFrameReference(dstSubtileIndex, dstIndex, srcFrameRef)) {
-        if (currFrameReference != 0 && deletedFrames != nullptr) {
-            deletedFrames->insert(currFrameReference);
+        if (currFrameReference != 0 && framesToDelete != nullptr) {
+            framesToDelete->insert(currFrameReference);
         }
         if (!silent) {
             dProgress() << QApplication::tr("Frame %1 of Subtile %2 is set to Frame %3.").arg(dstIndex + 1).arg(dstSubtileIndex + 1).arg(srcFrameRef);
@@ -3426,7 +3428,7 @@ void D1Tileset::patchTownChop(bool silent)
     }
 }
 
-void D1Tileset::cleanupTown(std::set<unsigned> &deletedFrames, bool silent)
+void D1Tileset::cleanupTown(std::set<unsigned> &framesToDelete, std::set<unsigned>& subtilesToDelete, bool silent)
 {
     // pointless tree micros (re-drawn by dSpecial)
     Blk2Mcr(117, 3);
@@ -4379,6 +4381,14 @@ void D1Tileset::cleanupTown(std::set<unsigned> &deletedFrames, bool silent)
         const int unusedPartialSubtilesHellfire[] = {
             1266, 1267, 1295, 1298, 1360, 1370, 1376
         };
+
+        for (int i = 0; i < lengthof(unusedSubtilesHellfire); i++) {
+            subtilesToDelete.insert(unusedSubtilesHellfire[i]);
+        }
+        for (int i = 0; i < lengthof(unusedPartialSubtilesHellfire); i++) {
+            subtilesToDelete.insert(unusedPartialSubtilesHellfire[i]);
+        }
+/*
         int n1 = lengthof(unusedSubtilesHellfire) - 1;
         int n2 = lengthof(unusedPartialSubtilesHellfire) - 1;
         while (n1 >= 0 || n2 >= 0) {
@@ -4396,11 +4406,18 @@ void D1Tileset::cleanupTown(std::set<unsigned> &deletedFrames, bool silent)
             if (!silent) {
                 dProgress() << QApplication::tr("Removed Subtile %1.").arg(subtileRef);
             }
-        }
+        }*/
     }
     const int unusedPartialSubtiles[] = {
         107, 108, 110, 113, 178, 235, 239, 240, 243, 244, 468, 538, 1023, 1132, 1133, 1134, 1139, 1152, 1160, 1162, 1164, 1168, 1196, 1214
     };
+    for (int i = 0; i < lengthof(unusedSubtiles); i++) {
+        subtilesToDelete.insert(unusedSubtiles[i]);
+    }
+    for (int i = 0; i < lengthof(unusedPartialSubtiles); i++) {
+        subtilesToDelete.insert(unusedPartialSubtiles[i]);
+    }
+    /*
     int n1 = lengthof(unusedSubtiles) - 1;
     int n2 = lengthof(unusedPartialSubtiles) - 1;
     while (n1 >= 0 || n2 >= 0) {
@@ -4418,7 +4435,7 @@ void D1Tileset::cleanupTown(std::set<unsigned> &deletedFrames, bool silent)
         if (!silent) {
             dProgress() << QApplication::tr("Removed Subtile %1.").arg(subtileRef);
         }
-    }
+    }*/
 }
 #if 1
 typedef struct POS {
@@ -10312,7 +10329,7 @@ bool D1Tileset::fixCathedralShadows(bool silent)
     return true;
 }
 
-void D1Tileset::cleanupCathedral(std::set<unsigned> &deletedFrames, bool silent)
+void D1Tileset::cleanupCathedral(std::set<unsigned> &framesToDelete, std::set<unsigned>& subtilesToDelete, bool silent)
 {
     constexpr int blockSize = BLOCK_SIZE_L1;
     // patch dMegaTiles - L1.TIL
@@ -12757,7 +12774,7 @@ bool D1Tileset::patchCatacombsFloor(bool silent)
     return true;
 }
 
-void D1Tileset::cleanupCatacombs(std::set<unsigned> &deletedFrames, bool silent)
+void D1Tileset::cleanupCatacombs(std::set<unsigned> &framesToDelete, std::set<unsigned>& subtilesToDelete, bool silent)
 {
     constexpr int blockSize = BLOCK_SIZE_L2;
 
@@ -17390,7 +17407,7 @@ bool D1Tileset::patchCavesWall2(bool silent)
     return true;
 }
 
-void D1Tileset::cleanupCaves(std::set<unsigned> &deletedFrames, bool silent)
+void D1Tileset::cleanupCaves(std::set<unsigned> &framesToDelete, std::set<unsigned>& subtilesToDelete, bool silent)
 {
     constexpr int blockSize = BLOCK_SIZE_L3;
 
@@ -20178,7 +20195,7 @@ bool D1Tileset::patchHellWall2(bool silent)
     return true;
 }
 
-void D1Tileset::cleanupHell(std::set<unsigned> &deletedFrames, bool silent)
+void D1Tileset::cleanupHell(std::set<unsigned> &framesToDelete, std::set<unsigned>& subtilesToDelete, bool silent)
 {
     constexpr int blockSize = BLOCK_SIZE_L4;
     // patch stairs III.
@@ -22964,7 +22981,7 @@ bool D1Tileset::patchNestWall2(bool silent)
     return true;
 }
 
-void D1Tileset::cleanupNest(std::set<unsigned> &deletedFrames, bool silent)
+void D1Tileset::cleanupNest(std::set<unsigned> &framesToDelete, std::set<unsigned>& subtilesToDelete, bool silent)
 {
     constexpr int blockSize = BLOCK_SIZE_L6;
 
@@ -24566,7 +24583,7 @@ void D1Tileset::fixCryptShadows(bool silent)
     }
 }
 
-void D1Tileset::cleanupCrypt(std::set<unsigned> &deletedFrames, bool silent)
+void D1Tileset::cleanupCrypt(std::set<unsigned> &framesToDelete, std::set<unsigned>& subtilesToDelete, bool silent)
 {
     constexpr int blockSize = BLOCK_SIZE_L5;
 
@@ -26639,7 +26656,8 @@ void D1Tileset::patch(int dunType, bool silent)
     if (result && !silent) {
         dProgress() << QApplication::tr("Special-Frames are using clipped-encoding.");
     }
-    std::set<unsigned> deletedFrames;
+    std::set<unsigned> framesToDelete;
+    std::set<unsigned> subtilesToDelete;
     switch (dunType) {
     case DTYPE_TOWN: {
         // patch dMiniTiles - Town.MIN
@@ -26649,7 +26667,7 @@ void D1Tileset::patch(int dunType, bool silent)
         }
         // patch pSpecialsCel - TownS.CEL must be done before Town.CEL
         this->patchTownSpec(silent);
-        this->cleanupTown(deletedFrames, silent);
+        this->cleanupTown(framesToDelete, subtilesToDelete, silent);
     } break;
     case DTYPE_CATHEDRAL:
         // patch dMiniTiles and dMegaTiles - L1.MIN and L1.TIL
@@ -26657,7 +26675,7 @@ void D1Tileset::patch(int dunType, bool silent)
             dProgressErr() << QApplication::tr("Invalid MIN file. Subtile-count is less than %1.").arg(453);
             break;
         }
-        this->cleanupCathedral(deletedFrames, silent);
+        this->cleanupCathedral(framesToDelete, subtilesToDelete, silent);
         // patch pSpecialsCel - L1S.CEL
         this->patchCathedralSpec(silent);
         break;
@@ -26667,7 +26685,7 @@ void D1Tileset::patch(int dunType, bool silent)
             dProgressErr() << QApplication::tr("Invalid MIN file. Subtile-count is less than %1.").arg(559);
             break;
         }
-        this->cleanupCatacombs(deletedFrames, silent);
+        this->cleanupCatacombs(framesToDelete, subtilesToDelete, silent);
         // patch pSpecialsCel - L2S.CEL
         this->patchCatacombsSpec(silent);
         break;
@@ -26677,7 +26695,7 @@ void D1Tileset::patch(int dunType, bool silent)
             dProgressErr() << QApplication::tr("Invalid MIN file. Subtile-count is less than %1.").arg(560);
             break;
         }
-        this->cleanupCaves(deletedFrames, silent);
+        this->cleanupCaves(framesToDelete, subtilesToDelete, silent);
         break;
     case DTYPE_HELL:
         // patch dMiniTiles and dMegaTiles - L3.MIN and L3.TIL
@@ -26685,7 +26703,7 @@ void D1Tileset::patch(int dunType, bool silent)
             dProgressErr() << QApplication::tr("Invalid MIN file. Subtile-count is less than %1.").arg(456);
             break;
         }
-        this->cleanupHell(deletedFrames, silent);
+        this->cleanupHell(framesToDelete, subtilesToDelete, silent);
         break;
     case DTYPE_NEST:
         // patch dMiniTiles and dMegaTiles - L6.MIN and L6.TIL
@@ -26693,7 +26711,7 @@ void D1Tileset::patch(int dunType, bool silent)
             dProgressErr() << QApplication::tr("Invalid MIN file. Subtile-count is less than %1.").arg(606);
             break;
         }
-        this->cleanupNest(deletedFrames, silent);
+        this->cleanupNest(framesToDelete, subtilesToDelete, silent);
         break;
     case DTYPE_CRYPT:
         // patch pSpecialsCel - L5S.CEL
@@ -26706,12 +26724,132 @@ void D1Tileset::patch(int dunType, bool silent)
         this->patchCryptFloor(silent);
         this->maskCryptBlacks(silent);
         this->fixCryptShadows(silent);
-        this->cleanupCrypt(deletedFrames, silent);
+        this->cleanupCrypt(framesToDelete, subtilesToDelete, silent);
         break;
     }
-    for (auto it = deletedFrames.crbegin(); it != deletedFrames.crend(); it++) {
-        unsigned refIndex = *it;
-        this->removeFrame(refIndex - 1, -1);
+    for (auto it = subtilesToDelete.crbegin(); it != subtilesToDelete.crend(); it++) {
+        unsigned subtileRef = *it;
+        this->removeSubtile(subtileRef - 1, 0);
+        if (!silent)
+            dProgress() << QApplication::tr("Removed Subtile %1.").arg(subtileRef);
+    }
+    for (auto it = framesToDelete.crbegin(); it != framesToDelete.crend(); it++) {
+        unsigned frameRef = *it;
+        this->removeFrame(frameRef - 1, -1);
+    }
+    if (!silent) {
+        if (!subtilesToDelete.empty()) {
+            dProgress() << QApplication::tr("Original subtiles to new subtiles:");
+            unsigned prevSubtiles = subtilesToDelete.size() + this->min->getSubtileCount();
+            const int vn = log10(prevSubtiles) + 1;
+            const int subtilesPerRow = 10;
+            std::vector<unsigned> newSubtiles;
+            QString row = "[";
+            for (unsigned i = 1, ci = 1; ; ) {
+                for (int n = 0; n < subtilesPerRow; i++, n++) {
+                    if (i > prevSubtiles)
+                        break;
+                    row += QString(" %1: ").arg(i);
+                    QString value;
+                    if (subtilesToDelete.count(i) != 0) {
+                        value = "-";
+                    } else {
+                        newSubtiles.push_back(i);
+                        value = QString::number(ci);
+                        ci++;
+                    }
+                    row += value.rightJustified(vn, ' ');
+                    row += ",";
+                }
+                if (i <= prevSubtiles) {
+                    dProgress() << row;
+                    row = " ";
+                    continue;
+                }
+                row.chop(1);
+                row += " ]";
+                dProgress() << row;
+                break;
+            }
+            dProgress() << QApplication::tr("New subtiles to original subtiles:");
+            QString row = "[";
+            for (unsigned i = 0; ; ) {
+                for (int n = 0; n < subtilesPerRow; i++, n++) {
+                    if (i >= newSubtiles.size())
+                        break;
+                    unsigned ci = newSubtiles[i];
+                    row += QString(" %1: ").arg(i);
+                    QString value = QString::number(ci);
+                    row += value.rightJustified(vn, ' ');
+                    row += ",";
+                }
+                if (it != newSubtiles.cend()) {
+                    dProgress() << row;
+                    row = " ";
+                    continue;
+                }
+                row.chop(1);
+                row += " ]";
+                dProgress() << row;
+                break;
+            }
+        }
+        if (!framesToDelete.empty()) {
+            dProgress() << QApplication::tr("Original frames to new frames:");
+            unsigned prevFrames = framesToDelete.size() + this->gfx->getFrameCount();
+            const int vn = log10(prevFrames) + 1;
+            const int framesPerRow = 10;
+            std::vector<unsigned> newFrames;
+            QString row = "[";
+            for (unsigned i = 1, ci = 1; ; ) {
+                for (int n = 0; n < framesPerRow; i++, n++) {
+                    if (i > prevFrames)
+                        break;
+                    row += QString(" %1: ").arg(i);
+                    QString value;
+                    if (framesToDelete.count(i) != 0) {
+                        value = "-";
+                    } else {
+                        newFrames.push_back(i);
+                        value = QString::number(ci);
+                        ci++;
+                    }
+                    row += value.rightJustified(vn, ' ');
+                    row += ",";
+                }
+                if (i <= prevFrames) {
+                    dProgress() << row;
+                    row = " ";
+                    continue;
+                }
+                row.chop(1);
+                row += " ]";
+                dProgress() << row;
+                break;
+            }
+            dProgress() << QApplication::tr("New frames to original frames:");
+            QString row = "[";
+            for (unsigned i = 0; ; ) {
+                for (int n = 0; n < framesPerRow; i++, n++) {
+                    if (i >= newFrames.size())
+                        break;
+                    unsigned ci = newFrames[i];
+                    row += QString(" %1: ").arg(i);
+                    QString value = QString::number(ci);
+                    row += value.rightJustified(vn, ' ');
+                    row += ",";
+                }
+                if (it != newFrames.cend()) {
+                    dProgress() << row;
+                    row = " ";
+                    continue;
+                }
+                row.chop(1);
+                row += " ]";
+                dProgress() << row;
+                break;
+            }
+        }
     }
     // this->gfx->setPatched(true);
 }

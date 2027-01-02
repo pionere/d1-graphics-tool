@@ -74,42 +74,42 @@ private:
     bool patchTownDoor(bool silent);
     bool patchTownLight(bool silent);
     void patchTownChop(bool silent);
-    void cleanupTown(std::set<unsigned> &deletedFrames, bool silent);
+    void cleanupTown(std::set<unsigned> &framesToDelete, std::set<unsigned>& subtilesToDelete, bool silent);
     void patchTownSpec(bool silent);
 
     bool patchCathedralFloor(bool silent);
     bool fixCathedralShadows(bool silent);
-    void cleanupCathedral(std::set<unsigned> &deletedFrames, bool silent);
+    void cleanupCathedral(std::set<unsigned> &framesToDelete, std::set<unsigned>& subtilesToDelete, bool silent);
     void patchCathedralSpec(bool silent);
 
     bool patchCatacombsStairs(int backTileIndex1, int backTileIndex2, int extTileIndex1, int extTileIndex2, int stairsSubtileRef1, int stairsSubtileRef2, bool silent);
     bool patchCatacombsFloor(bool silent);
     bool fixCatacombsShadows(bool silent);
-    void cleanupCatacombs(std::set<unsigned> &deletedFrames, bool silent);
+    void cleanupCatacombs(std::set<unsigned> &framesToDelete, std::set<unsigned>& subtilesToDelete, bool silent);
     void patchCatacombsSpec(bool silent);
 
     bool patchCavesFloor(bool silent);
     bool patchCavesStairs(bool silent);
     bool patchCavesWall1(bool silent);
     bool patchCavesWall2(bool silent);
-    void cleanupCaves(std::set<unsigned> &deletedFrames, bool silent);
+    void cleanupCaves(std::set<unsigned> &framesToDelete, std::set<unsigned>& subtilesToDelete, bool silent);
 
     bool patchHellChaos(bool silent);
     bool patchHellFloor(bool silent);
     bool patchHellStairs(bool silent);
     bool patchHellWall1(bool silent);
     bool patchHellWall2(bool silent);
-    void cleanupHell(std::set<unsigned> &deletedFrames, bool silent);
+    void cleanupHell(std::set<unsigned> &framesToDelete, std::set<unsigned>& subtilesToDelete, bool silent);
 
     bool patchNestFloor(bool silent);
     bool patchNestStairs(bool silent);
     bool patchNestWall1(bool silent);
     bool patchNestWall2(bool silent);
-    void cleanupNest(std::set<unsigned> &deletedFrames, bool silent);
+    void cleanupNest(std::set<unsigned> &framesToDelete, std::set<unsigned>& subtilesToDelete, bool silent);
 
     void patchCryptFloor(bool silent);
     void maskCryptBlacks(bool silent);
     void fixCryptShadows(bool silent);
-    void cleanupCrypt(std::set<unsigned> &deletedFrames, bool silent);
+    void cleanupCrypt(std::set<unsigned> &framesToDelete, std::set<unsigned>& subtilesToDelete, bool silent);
     void patchCryptSpec(bool silent);
 };
