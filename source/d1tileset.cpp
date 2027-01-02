@@ -70,18 +70,19 @@ bool D1Tileset::load(const OpenAsParam &params)
     if (!gfxFilePath.isEmpty()) {
         QFileInfo celFileInfo = QFileInfo(gfxFilePath);
 
+        QString baseDir = celFileInfo.absolutePath();
         QString baseName = celFileInfo.completeBaseName();
 
-        findFirstFile(baseDir, QStringLiteral("*.til"), tilFilePath, baseName);
-        findFirstFile(baseDir, QStringLiteral("*.min"), minFilePath, baseName);
-        findFirstFile(baseDir, QStringLiteral("*.sla"), slaFilePath, baseName);
-        findFirstFile(baseDir, QStringLiteral("*.tla"), tlaFilePath, baseName);
-        findFirstFile(baseDir, QStringLiteral("*s.cel"), clsFilePath, baseName);
+        MainWindow::findFirstFile(baseDir, QStringLiteral("*.til"), tilFilePath, baseName);
+        MainWindow::findFirstFile(baseDir, QStringLiteral("*.min"), minFilePath, baseName);
+        MainWindow::findFirstFile(baseDir, QStringLiteral("*.sla"), slaFilePath, baseName);
+        MainWindow::findFirstFile(baseDir, QStringLiteral("*.tla"), tlaFilePath, baseName);
+        MainWindow::findFirstFile(baseDir, QStringLiteral("*s.cel"), clsFilePath, baseName);
         if (slaFilePath.isEmpty()) {
-            findFirstFile(baseDir, QStringLiteral("*.sol"), solFilePath, baseName);
+            MainWindow::findFirstFile(baseDir, QStringLiteral("*.sol"), solFilePath, baseName);
         }
         if (tlaFilePath.isEmpty()) {
-            findFirstFile(baseDir, QStringLiteral("*.amp"), ampFilePath, baseName);
+            MainWindow::findFirstFile(baseDir, QStringLiteral("*.amp"), ampFilePath, baseName);
         }
     }
 
@@ -90,9 +91,9 @@ bool D1Tileset::load(const OpenAsParam &params)
         dProgressErr() << QApplication::tr("Failed loading SLA file: %1.").arg(QDir::toNativeSeparators(slaFilePath));
     } else if (!this->min->load(minFilePath, this, celFrameTypes, params)) {
         dProgressErr() << QApplication::tr("Failed loading MIN file: %1.").arg(QDir::toNativeSeparators(minFilePath));
-    } else if (!this->til->load(tilFilePath, ampFilePath, this->min)) {
+    } else if (!this->til->load(tilFilePath, this->min)) {
         dProgressErr() << QApplication::tr("Failed loading TIL file: %1.").arg(QDir::toNativeSeparators(tilFilePath));
-    } else if (!this->tla->load(tlaFilePath, this->til->getTileCount(), params)) {
+    } else if (!this->tla->load(tlaFilePath, ampFilePath, this->til->getTileCount(), params)) {
         dProgressErr() << QApplication::tr("Failed loading TLA file: %1.").arg(QDir::toNativeSeparators(tlaFilePath));
     } else if (!this->loadCls(clsFilePath, params)) {
         dProgressErr() << QApplication::tr("Failed loading Special-CEL file: %1.").arg(QDir::toNativeSeparators(clsFilePath));
