@@ -26013,7 +26013,7 @@ void D1Tileset::patch(int dunType, bool silent)
             const int subtilesPerRow = 10;
             std::vector<unsigned> newSubtiles;
             QString row = "[";
-            row += QString("***%1 from %2***").arg(vn).arg(prevFrames);
+            row += QString("***%1 from %2***").arg(vn).arg(prevSubtiles);
             for (unsigned i = 1, ci = 1; ; ) {
                 for (int n = 0; n < subtilesPerRow; i++, n++) {
                     if (i > prevSubtiles)
