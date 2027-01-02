@@ -620,7 +620,7 @@ void tilesetToSheet(Options &opts)
 
     D1Tileset ts = D1Tileset(&gfx);
     // Loading SLA
-    if (!ts.sla->load(slaPath, params)) {
+    if (!ts.sla->load(slaPath, "", params)) {
         fail("Failed to load " + slaPath);
     }
 
@@ -636,7 +636,7 @@ void tilesetToSheet(Options &opts)
     }
 
     // Loading TLA
-    if (!ts.tla->load(tlaPath, ts.til->getTileCount(), params)) {
+    if (!ts.tla->load(tlaPath, "", ts.til->getTileCount(), params)) {
         fail("Failed to load " + tlaPath);
     }
 
@@ -824,7 +824,7 @@ void sheetToTileset(Options &opts)
     QHash<QByteArray, int> subtileLookup;
     // properties of subtiles which were split off of an existing one
     QMap<int, int> splitSubtiles;
-    if (!slaPath.isEmpty() && !ts.sla->load(slaPath, params)) {
+    if (!slaPath.isEmpty() && !ts.sla->load(slaPath, "", params)) {
         fail("Failed to load " + slaPath);
     }
     if (keepNumbering) {
@@ -945,7 +945,7 @@ void sheetToTileset(Options &opts)
 
     OpenAsParam tlaParams;
     tlaParams.tlaFilePath = tlaPath; // report a missing file only if one was given
-    if (!ts.tla->load(tlaPath, tileCount, tlaParams)) {
+    if (!ts.tla->load(tlaPath, "", tileCount, tlaParams)) {
         fail("Failed to load " + tlaPath);
     }
 

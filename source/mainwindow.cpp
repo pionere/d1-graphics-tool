@@ -1315,7 +1315,7 @@ void MainWindow::failWithError(MainWindow *instance, LoadFileContent *result, co
     ProgressDialog::done();
 }
 
-static void findFirstFile(const QString &dir, const QString &filter, QString &filePath, QString &baseName)
+void MainWindow::findFirstFile(const QString &dir, const QString &filter, QString &filePath, QString &baseName)
 {
     if (filePath.isEmpty()) {
         if (!baseName.isEmpty()) {

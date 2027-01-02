@@ -7,6 +7,7 @@
 
 #include "d1cel.h"
 #include "d1celtileset.h"
+#include "mainwindow.h"
 #include "progressdialog.h"
 
 #include "dungeon/all.h"
@@ -60,38 +61,36 @@ bool D1Tileset::load(const OpenAsParam &params)
     QString gfxFilePath = params.celFilePath;
     QString clsFilePath = params.clsFilePath;
     QString tilFilePath = params.tilFilePath;
-    QString slaFilePath = params.slaFilePath;
     QString minFilePath = params.minFilePath;
+    QString slaFilePath = params.slaFilePath;
     QString tlaFilePath = params.tlaFilePath;
+    QString solFilePath = params.solFilePath;
+    QString ampFilePath = params.ampFilePath;
 
     if (!gfxFilePath.isEmpty()) {
         QFileInfo celFileInfo = QFileInfo(gfxFilePath);
 
-        QString basePath = celFileInfo.absolutePath() + "/" + celFileInfo.completeBaseName();
+        QString baseName = celFileInfo.completeBaseName();
 
-        if (clsFilePath.isEmpty()) {
-            clsFilePath = basePath + "s.cel";
-        }
-        if (tilFilePath.isEmpty()) {
-            tilFilePath = basePath + ".til";
-        }
-        if (minFilePath.isEmpty()) {
-            minFilePath = basePath + ".min";
-        }
+        findFirstFile(baseDir, QStringLiteral("*.til"), tilFilePath, baseName);
+        findFirstFile(baseDir, QStringLiteral("*.min"), minFilePath, baseName);
+        findFirstFile(baseDir, QStringLiteral("*.sla"), slaFilePath, baseName);
+        findFirstFile(baseDir, QStringLiteral("*.tla"), tlaFilePath, baseName);
+        findFirstFile(baseDir, QStringLiteral("*s.cel"), clsFilePath, baseName);
         if (slaFilePath.isEmpty()) {
-            slaFilePath = basePath + ".sla";
+            findFirstFile(baseDir, QStringLiteral("*.sol"), solFilePath, baseName);
         }
         if (tlaFilePath.isEmpty()) {
-            tlaFilePath = basePath + ".tla";
+            findFirstFile(baseDir, QStringLiteral("*.amp"), ampFilePath, baseName);
         }
     }
 
     std::map<unsigned, D1CEL_FRAME_TYPE> celFrameTypes;
-    if (!this->sla->load(slaFilePath, params)) {
+    if (!this->sla->load(slaFilePath, solFilePath, params)) {
         dProgressErr() << QApplication::tr("Failed loading SLA file: %1.").arg(QDir::toNativeSeparators(slaFilePath));
     } else if (!this->min->load(minFilePath, this, celFrameTypes, params)) {
         dProgressErr() << QApplication::tr("Failed loading MIN file: %1.").arg(QDir::toNativeSeparators(minFilePath));
-    } else if (!this->til->load(tilFilePath, this->min)) {
+    } else if (!this->til->load(tilFilePath, ampFilePath, this->min)) {
         dProgressErr() << QApplication::tr("Failed loading TIL file: %1.").arg(QDir::toNativeSeparators(tilFilePath));
     } else if (!this->tla->load(tlaFilePath, this->til->getTileCount(), params)) {
         dProgressErr() << QApplication::tr("Failed loading TLA file: %1.").arg(QDir::toNativeSeparators(tlaFilePath));
@@ -3477,6 +3476,7 @@ void D1Tileset::patchTownChop(bool silent)
 
 void D1Tileset::cleanupTown(std::set<unsigned> &framesToDelete, std::set<unsigned>& subtilesToDelete, bool silent)
 {
+    constexpr int blockSize = BLOCK_SIZE_TOWN;
     // pointless tree micros (re-drawn by dSpecial)
     Blk2Mcr(117, 3);
     Blk2Mcr(117, 5);
@@ -4392,10 +4392,10 @@ void D1Tileset::cleanupTown(std::set<unsigned> &framesToDelete, std::set<unsigne
     Blk2Mcr(1214, 9);
     // hide micros of unused subtiles
     const int dormantSubtiles[] = {
-        // 87, 161, 520, 522, 526, 535, 543, 545, 555, 560, 561, 562, 564, 565, 566, 568, 569, 570, 573, 574, 577, 580, 581, 584, 585, 587, 588, 745, 746, 751, 752, 769, 772, 774, 775, 781, 783, 784, 785, 786, 787, 788, 789, 790, 791, 792, 793, 794, 795, 796, 798
+        838 // 87, 161, 520, 522, 526, 535, 543, 545, 555, 560, 561, 562, 564, 565, 566, 568, 569, 570, 573, 574, 577, 580, 581, 584, 585, 587, 588, 745, 746, 751, 752, 769, 772, 774, 775, 781, 783, 784, 785, 786, 787, 788, 789, 790, 791, 792, 793, 794, 795, 796, 798
     };
     for (int n = 0; n < lengthof(dormantSubtiles); n++) {
-        for (int i = 0; i < BLOCK_SIZE_TOWN; i++) {
+        for (int i = 0; i < blockSize; i++) {
             HideMcr(dormantSubtiles[n], i);
         }
     }
@@ -4404,7 +4404,7 @@ void D1Tileset::cleanupTown(std::set<unsigned> &framesToDelete, std::set<unsigne
         40, 43, 49, 50, 51, 52, 66, 67, 69, 70, 71, 72, 73, 74, 75, 76, 77, 79, 80, 81, 83, 85, 86, 89, 90, 91, 93, 94, 95, 97, 99, 100, 101, 102, 103, 122, 123, 124, 136, 137, 140, 141, 142, 145, 147, 150, 151, 155, 161, 163, 164, 166, 167, 171, 176, 179, 183, 190, 191, 193, 194, 195, 196, 197, 199, 204, 205, 206, 208, 209, 228, 230, 236, 238, 241, 242, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 256, 278, 280, 291, 298, 299, 304, 305, 314, 316, 318, 320, 321, 328, 329, 335, 336, 337, 342, 350, 351, 352, 353, 354, 355, 356, 357, 366, 367, 368, 369, 370, 371, 372, 373, 374, 375, 376, 377, 378, 380, 392, 411, 413, 415, 417, 442, 444, 446, 447, 448, 449, 450, 451, 452, 453, 455, 456, 457, 460, 461, 462, 464, 467, 490, 491, 492, 497, 499, 500, 505, 506, 508, 534, 536, 544, 546, 548, 549, 558, 560, 565, 566, 567, 568, 570, 572, 573, 574, 575, 576, 577, 578, 579, 580, 581, 582, 583, 584, 585, 589, 591, 594, 595, 597, 598, 599, 600, 602, 609, 615, 622, 625, 648, 650, 654, 662, 664, 666, 667, 679, 680, 681, 682, 688, 690, 691, 693, 695, 696, 698, 699, 700, 701, 702, 703, 705, 730, 735, 737, 741, 742, 747, 748, 749, 750, 751, 752, 753, 756, 758, 760, 765, 766, 769, 790, 792, 796, 798, 800, 801, 802, 804, 851, 857, 859, 860, 861, 863, 865, 876, 877, 878, 879, 880, 881, 882, 883, 884, 885, 887, 888, 889, 890, 891, 893, 894, 895, 896, 897, 901, 903, 937, 960, 961, 964, 965, 967, 968, 969, 972, 973, 976, 977, 979, 980, 981, 984, 985, 988, 989, 991, 992, 993, 996, 997, 1000, 1001, 1003, 1004, 1005, 1008, 1009, 1012, 1013, 1016, 1017, 1019, 1020, 1021, 1022, 1024, 1029, 1032, 1033, 1035, 1036, 1037, 1039, 1040, 1041, 1044, 1045, 1047, 1048, 1049, 1050, 1051, 1064, 1066, 1067, 1068, 1069, 1070, 1071, 1072, 1073, 1075, 1076, 1077, 1078, 1079, 1080, 1081, 1084, 1085, 1088, 1092, 1093, 1100, 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108, 1109, 1110, 1111, 1112, 1113, 1114, 1115, 1116, 1117, 1118, 1121, 1123, 1135, 1136, 1137, 1138, 1140, 1141, 1142, 1143, 1144, 1145, 1146, 1147, 1148, 1149, 1150, 1151, 1153, 1154, 1155, 1156, 1157, 1158, 1159, 1161, 1163, 1165, 1169, 1170, 1184, 1186, 1189, 1190, 1193, 1194, 1198, 1199, 1200, 1201, 1202, 1218, 1221, 1222, 1223, 1224, 1225, 1226, 1227, 1228, 1229, 1230, 1231, 1232, 1233, 1234, 1235, 1236, 1237, 1256
     };
     for (int n = 0; n < lengthof(unusedSubtiles); n++) {
-        for (int i = 0; i < BLOCK_SIZE_TOWN; i++) {
+        for (int i = 0; i < blockSize; i++) {
             Blk2Mcr(unusedSubtiles[n], i);
         }
     }
@@ -4428,10 +4428,10 @@ void D1Tileset::cleanupTown(std::set<unsigned> &framesToDelete, std::set<unsigne
         Blk2Mcr(1376, 0);
         // hide micros of unused subtiles
         const int dormantSubtilesHellfire[] = {
-            // [826+
+            838 // [826+
         };
         for (int n = 0; n < lengthof(dormantSubtilesHellfire); n++) {
-            for (int i = 0; i < BLOCK_SIZE_TOWN; i++) {
+            for (int i = 0; i < blockSize; i++) {
                 HideMcr(dormantSubtilesHellfire[n], i);
             }
         }
@@ -4440,7 +4440,7 @@ void D1Tileset::cleanupTown(std::set<unsigned> &framesToDelete, std::set<unsigne
             1260, 1268, 1274, 1283, 1284, 1291, 1292, 1293, 1322, 1340, 1341, 1342, 1343, 1344, 1345, 1346, 1347, 1348, 1349, 1350, 1351, 1352, 1353, 1354, 1355, 1356, 1357, 1358, 1359, 1361, 1362, 1363, 1364, 1365, 1366, 1367, 1368, 1369, 1371, 1372, 1373, 1374, 1375, 1377, 1378, 1379
         };
         for (int n = 0; n < lengthof(unusedSubtilesHellfire); n++) {
-            for (int i = 0; i < BLOCK_SIZE_TOWN; i++) {
+            for (int i = 0; i < blockSize; i++) {
                 Blk2Mcr(unusedSubtilesHellfire[n], i);
             }
         }
@@ -25893,9 +25893,9 @@ void D1Tileset::cleanupCrypt(std::set<unsigned> &framesToDelete, std::set<unsign
     Blk2Mcr(649, 1);
     Blk2Mcr(650, 0);
     // hide micros of unused subtiles
-    const int dormantSubtiles[] = { 14, 32, 37, 41, 53, 54, 57, 58, 61, 85, 86, 93, 99, 111, 113, 115, 117, 118, 120, 122, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 194, 195, 196, 197, 198, 199, 200, 201, 203, 206, 209, 212, 213, 215, 216,
-        218, 220, 222, 224, 226, 228, 229, 230, 231, 232, 236, 236, 240, 241, 243, 244, 245, 246, 247, 304, 309, 340, 372, 388, 402, 402, 479, 543, 545, 554, 558, 590, 619, 620, 621, 622, 624, 625, 627, 630, 632, 633, 637, 641, 642, 644, 645, 646, 647, 649,
-        650 };
+    const int dormantSubtiles[] = { 14, 32, 37, 41, 53, 54, 57, 58, 61, 85, 86, 93, 99, 111, 113, 115, 117, 118, 120, 122, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 194, 195, 196, 197, 198, 199, 200, 201, 203, 206, 209, 212, 213, 215,
+        216, 218, 220, 222, 224, 226, 228, 229, 230, 231, 232, 236, 236, 240, 241, 243, 244, 245, 246, 247, 304, 309, 340, 372, 388, 402, 402, 479, 543, 545, 554, 558, 590, 619, 620, 621, 622, 624, 625, 627, 630, 632, 633, 637, 641, 642, 644, 645, 646, 647,
+        649, 650 };
     for (int n = 0; n < lengthof(dormantSubtiles); n++) {
         for (int i = 0; i < blockSize; i++) {
             HideMcr(dormantSubtiles[n], i);
