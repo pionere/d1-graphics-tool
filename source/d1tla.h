@@ -12,7 +12,7 @@ public:
     D1Tla() = default;
     ~D1Tla() = default;
 
-    bool load(const QString &tlaFilePath, int tileCount, const OpenAsParam &params);
+    bool load(const QString &tlaFilePath, const QString &ampFilePath, int tileCount, const OpenAsParam &params);
     bool save(const SaveAsParam &params);
     void clear();
 
@@ -26,7 +26,7 @@ public:
     void removeTile(int tileIndex);
 
 private:
-    bool loadFromAmp(const QString &filePath, int tileCount);
+    bool loadFromAmp(const QString &filePath, int tileCount, const OpenAsParam &params);
 
 private:
     QString tlaFilePath;

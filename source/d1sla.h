@@ -18,7 +18,7 @@ public:
     static QString mapTypeToStr(int mapType);
     static QString trapTypeToStr(int trapType);
 
-    bool load(const QString &slaFilePath, const OpenAsParam &params);
+    bool load(const QString &slaFilePath, const QString &solFilePath, const OpenAsParam &params);
     bool save(const SaveAsParam &params);
     void clear();
 
@@ -48,7 +48,7 @@ public:
     void resetSubtileFlags(int subtileIndex);
 
 private:
-    bool loadFromSol(const QString &filePath);
+    bool loadFromSol(const QString &filePath, const OpenAsParam &params);
 
 private:
     QString slaFilePath;

@@ -14,7 +14,7 @@
 
 #include "dungeon/all.h"
 
-bool D1Sla::loadFromSol(const QString &solFilePath)
+bool D1Sla::loadFromSol(const QString &filePath, const OpenAsParam &params)
 {
     // prepare file data source
     QFile file;
@@ -22,18 +22,22 @@ bool D1Sla::loadFromSol(const QString &solFilePath)
     // if (!params.solFilePath.isEmpty()) {
     //    filePath = params.solFilePath;
     // }
-    file.setFileName(solFilePath);
-    if (!file.open(QIODevice::ReadOnly)) {
-        return false;
-    }
+    // if (!filePath.isEmpty()) {
+        file.setFileName(filePath);
+        if (!file.open(QIODevice::ReadOnly)) {
+            if (!params.solFilePath.isEmpty()) {
+                return false; // report read-error only if the file was explicitly requested
+            }
+        }
+    // }
 
-    QFileInfo solFileInfo = QFileInfo(solFilePath);
+    QFileInfo solFileInfo = QFileInfo(filePath);
     QString baseDir = solFileInfo.absolutePath();
     QString basePath = baseDir + "/" + solFileInfo.completeBaseName();
-    QString filePath = basePath + ".sla";
+    QString slaFilePath = basePath + ".sla";
 
     this->clear();
-    this->slaFilePath = filePath;
+    this->slaFilePath = slaFilePath;
 
     bool changed = true; // !file.isOpen();
 
@@ -71,7 +75,7 @@ bool D1Sla::loadFromSol(const QString &solFilePath)
     return true;
 }
 
-bool D1Sla::load(const QString &filePath, const OpenAsParam &params)
+bool D1Sla::load(const QString &filePath, const QString &solFilePath, const OpenAsParam &params)
 {
     // prepare file data source
     QFile file;
@@ -85,8 +89,8 @@ bool D1Sla::load(const QString &filePath, const OpenAsParam &params)
             if (!params.slaFilePath.isEmpty()) {
                 return false; // report read-error only if the file was explicitly requested
             }
-            if (!params.solFilePath.isEmpty()) {
-                return D1Sla::loadFromSol(params.solFilePath);
+            if (!solFilePath.isEmpty()) {
+                return D1Sla::loadFromSol(solFilePath, params);
             }
         }
     }

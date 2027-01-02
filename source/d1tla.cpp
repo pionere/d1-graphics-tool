@@ -11,22 +11,26 @@
 #include "progressdialog.h"
 #include "dungeon/all.h"
 
-bool D1Tla::loadFromAmp(const QString &ampFilePath, int tileCount)
+bool D1Tla::loadFromAmp(const QString &filePath, int tileCount, const OpenAsParam &params)
 {
     QFile file;
 
-    file.setFileName(ampFilePath);
-    if (!file.open(QIODevice::ReadOnly)) {
-        return false;
-    }
+    // if (!filePath.isEmpty()) {
+        file.setFileName(filePath);
+        if (!file.open(QIODevice::ReadOnly)) {
+            if (!params.ampFilePath.isEmpty()) {
+                return false; // report read-error only if the file was explicitly requested
+            }
+        }
+    // }
 
-    QFileInfo ampFileInfo = QFileInfo(ampFilePath);
+    QFileInfo ampFileInfo = QFileInfo(filePath);
     QString baseDir = ampFileInfo.absolutePath();
     QString basePath = baseDir + "/" + ampFileInfo.completeBaseName();
-    QString filePath = basePath + ".tla";
+    QString tlaFilePath = basePath + ".tla";
 
     this->clear();
-    this->tlaFilePath = filePath;
+    this->tlaFilePath = tlaFilePath;
 
     bool changed = true; // !file.isOpen();
 
@@ -74,7 +78,7 @@ bool D1Tla::loadFromAmp(const QString &ampFilePath, int tileCount)
     return true;
 }
 
-bool D1Tla::load(const QString &filePath, int tileCount, const OpenAsParam &params)
+bool D1Tla::load(const QString &filePath, const QString &ampFilePath, int tileCount, const OpenAsParam &params)
 {
     // prepare file data source
     QFile file;
@@ -88,8 +92,8 @@ bool D1Tla::load(const QString &filePath, int tileCount, const OpenAsParam &para
             if (!params.tlaFilePath.isEmpty()) {
                 return false; // report read-error only if the file was explicitly requested
             }
-            if (!params.ampFilePath.isEmpty()) {
-                return loadFromAmp(params.ampFilePath, tileCount);
+            if (!ampFilePath.isEmpty()) {
+                return loadFromAmp(ampFilePath, tileCount, params);
             }
         }
     }

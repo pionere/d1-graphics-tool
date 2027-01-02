@@ -919,7 +919,7 @@ void MainWindow::importFile(const ImportParam &params)
         } else if (fileType == IMPORT_FILE_TYPE::SLA) {
             // Loading SLA
             D1Sla *sla = new D1Sla();
-            if (sla->load(openParams.celFilePath, openParams)) {
+            if (sla->load(openParams.celFilePath, "", openParams)) {
                 delete this->tileset->sla;
                 this->tileset->sla = sla;
                 if (this->dun != nullptr) {
@@ -934,7 +934,7 @@ void MainWindow::importFile(const ImportParam &params)
         } else if (fileType == IMPORT_FILE_TYPE::TLA) {
             // Loading TLA
             D1Tla *tla = new D1Tla();
-            if (tla->load(openParams.celFilePath, this->tileset->til->getTileCount(), openParams)) {
+            if (tla->load(openParams.celFilePath, "", this->tileset->til->getTileCount(), openParams)) {
                 delete this->tileset->tla;
                 this->tileset->tla = tla;
                 if (this->dun != nullptr) {
@@ -1411,6 +1411,8 @@ void MainWindow::loadFile(const OpenAsParam &params, MainWindow *instance, LoadF
     QString minFilePath = params.minFilePath;
     QString slaFilePath = params.slaFilePath;
     QString tlaFilePath = params.tlaFilePath;
+    QString solFilePath = params.solFilePath;
+    QString ampFilePath = params.ampFilePath;
     QString dunFilePath = params.dunFilePath;
     QString tblFilePath = params.tblFilePath;
 
@@ -1475,22 +1477,18 @@ void MainWindow::loadFile(const OpenAsParam &params, MainWindow *instance, LoadF
         QFileInfo celFileInfo = QFileInfo(gfxFilePath);
 
         baseDir = celFileInfo.absolutePath();
-        QString basePath = baseDir + "/" + celFileInfo.completeBaseName();
+        QString baseName = celFileInfo.completeBaseName();
 
-        if (clsFilePath.isEmpty()) {
-            clsFilePath = basePath + "s.cel";
-        }
-        if (tilFilePath.isEmpty()) {
-            tilFilePath = basePath + ".til";
-        }
-        if (minFilePath.isEmpty()) {
-            minFilePath = basePath + ".min";
-        }
+        findFirstFile(baseDir, QStringLiteral("*.til"), tilFilePath, baseName);
+        findFirstFile(baseDir, QStringLiteral("*.min"), minFilePath, baseName);
+        findFirstFile(baseDir, QStringLiteral("*.sla"), slaFilePath, baseName);
+        findFirstFile(baseDir, QStringLiteral("*.tla"), tlaFilePath, baseName);
+        findFirstFile(baseDir, QStringLiteral("*s.cel"), clsFilePath, baseName);
         if (slaFilePath.isEmpty()) {
-            slaFilePath = basePath + ".sla";
+            findFirstFile(baseDir, QStringLiteral("*.sol"), solFilePath, baseName);
         }
         if (tlaFilePath.isEmpty()) {
-            tlaFilePath = basePath + ".tla";
+            findFirstFile(baseDir, QStringLiteral("*.amp"), ampFilePath, baseName);
         }
     } else if (!dunFilePath.isEmpty()) {
         QFileInfo dunFileInfo = QFileInfo(dunFilePath);
@@ -1504,20 +1502,26 @@ void MainWindow::loadFile(const OpenAsParam &params, MainWindow *instance, LoadF
         findFirstFile(baseDir, QStringLiteral("*.tla"), tlaFilePath, baseName);
         findFirstFile(baseDir, QStringLiteral("*.cel"), gfxFilePath, baseName);
         findFirstFile(baseDir, QStringLiteral("*s.cel"), clsFilePath, baseName);
+        if (slaFilePath.isEmpty()) {
+            findFirstFile(baseDir, QStringLiteral("*.sol"), solFilePath, baseName);
+        }
+        if (tlaFilePath.isEmpty()) {
+            findFirstFile(baseDir, QStringLiteral("*.amp"), ampFilePath, baseName);
+        }
     }
 
     // If SLA, MIN and TIL files exist then build a LevelCelView
     bool isTileset = params.gfxType == OPEN_GFX_TYPE::TILESET;
     if (params.gfxType == OPEN_GFX_TYPE::AUTODETECT) {
-        if (!dunFilePath.isEmpty() && QFileInfo::exists(dunFilePath) && (fileType == FILE_CONTENT::CEL || fileType == FILE_CONTENT::EMPTY)) {
+        if (QFileInfo::exists(dunFilePath) && (fileType == FILE_CONTENT::CEL || fileType == FILE_CONTENT::EMPTY)) {
             fileType = FILE_CONTENT::DUN;
             result->fileType = fileType;
             isTileset = true;
-        } else if (!isTileset && QFileInfo::exists(tilFilePath) && QFileInfo::exists(minFilePath) && fileType == FILE_CONTENT::CEL) {
-            if (QFileInfo::exists(slaFilePath)) {
+        } else if (QFileInfo::exists(tilFilePath) && QFileInfo::exists(minFilePath) && fileType == FILE_CONTENT::CEL) {
+            if (QFileInfo::exists(slaFilePath) || QFileInfo::exists(solFilePath)) {
                 isTileset = true;
             } else {
-                dProgressWarn() << tr("Opening as standard CEL file because the SLA file (%1) is missing.").arg(QDir::toNativeSeparators(slaFilePath));
+                dProgressWarn() << tr("Opening as standard CEL file because the SLA/SOL file (%1) is missing.").arg(QDir::toNativeSeparators(slaFilePath));
             }
         }
     }
@@ -1538,7 +1542,7 @@ void MainWindow::loadFile(const OpenAsParam &params, MainWindow *instance, LoadF
     } else if (isTileset) {
         result->tileset = new D1Tileset(result->gfx);
         // Loading SLA
-        if (!result->tileset->sla->load(slaFilePath, params)) {
+        if (!result->tileset->sla->load(slaFilePath, solFilePath, params)) {
             MainWindow::failWithError(instance, result, tr("Failed loading SLA file: %1.").arg(QDir::toNativeSeparators(slaFilePath)));
             return;
         }
@@ -1557,7 +1561,7 @@ void MainWindow::loadFile(const OpenAsParam &params, MainWindow *instance, LoadF
         }
 
         // Loading TLA
-        if (!result->tileset->tla->load(tlaFilePath, result->tileset->til->getTileCount(), params)) {
+        if (!result->tileset->tla->load(tlaFilePath, ampFilePath, result->tileset->til->getTileCount(), params)) {
             MainWindow::failWithError(instance, result, tr("Failed loading TLA file: %1.").arg(QDir::toNativeSeparators(tlaFilePath)));
             return;
         }
