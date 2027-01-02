@@ -4393,7 +4393,10 @@ void D1Tileset::cleanupTown(std::set<unsigned> &framesToDelete, std::set<unsigne
     Blk2Mcr(1214, 9);
     // hide micros of unused subtiles
     const int dormantSubtiles[] = {
-        838 // 87, 161, 520, 522, 526, 535, 543, 545, 555, 560, 561, 562, 564, 565, 566, 568, 569, 570, 573, 574, 577, 580, 581, 584, 585, 587, 588, 745, 746, 751, 752, 769, 772, 774, 775, 781, 783, 784, 785, 786, 787, 788, 789, 790, 791, 792, 793, 794, 795, 796, 798
+        129, 258, 773, 775, 779, 788, 803, 806, 816, 821, 822, 823, 825, 826, 827, 829, 830, 831, 834, 835, 838, 841, 842, 845, 846, 848, 849, 1171, 1172, 1177, 1207, 1210, 1212, 1213, 1238, 1240, 1241, 1242, 1243, 1244, 1245, 1246, 1247, 1248, 1249, 1250,
+        1251, 1252, 1253, 1255
+        // 87, 161, 520, 522, 526, 535, 543, 545, 555, 560, 561, 562, 564, 565, 566, 568, 569, 570, 573, 574, 577, 580, 581, 584, 585, 587, 588, 745, 746, 751, 752, 769, 772, 774, 775, 781, 783, 784, 785, 786, 787, 788, 789, 790, 791, 792, 793,
+        // 794, 795, 796, 798
     };
     for (int n = 0; n < lengthof(dormantSubtiles); n++) {
         for (int i = 0; i < blockSize; i++) {
@@ -4428,9 +4431,8 @@ void D1Tileset::cleanupTown(std::set<unsigned> &framesToDelete, std::set<unsigne
         Blk2Mcr(1370, 0);
         Blk2Mcr(1376, 0);
         // hide micros of unused subtiles
-        const int dormantSubtilesHellfire[] = {
-            838 // [826+
-        };
+        const int dormantSubtilesHellfire[] = { 1294, 1296, 1297, 1299, 1300, 1301, 1302, 1303, 1304, 1305, 1306, 1307, 1308, 1309, 1310, 1311, 1312, 1313, 1314, 1315, 1316, 1317, 1318, 1319, 1320, 1321, 1323, 1324, 1325, 1326, 1327, 1328, 1329, 1330, 1331,
+            1332, 1333, 1334, 1335, 1336, 1337, 1338, 1339 };
         for (int n = 0; n < lengthof(dormantSubtilesHellfire); n++) {
             for (int i = 0; i < blockSize; i++) {
                 HideMcr(dormantSubtilesHellfire[n], i);
@@ -26011,6 +26013,7 @@ void D1Tileset::patch(int dunType, bool silent)
             const int subtilesPerRow = 10;
             std::vector<unsigned> newSubtiles;
             QString row = "[";
+            row += QString("***%1 from %2***").arg(vn).arg(prevFrames);
             for (unsigned i = 1, ci = 1; ; ) {
                 for (int n = 0; n < subtilesPerRow; i++, n++) {
                     if (i > prevSubtiles)
@@ -26044,7 +26047,7 @@ void D1Tileset::patch(int dunType, bool silent)
                     if (i >= newSubtiles.size())
                         break;
                     unsigned ci = newSubtiles[i];
-                    row += QString(" %1: ").arg(i);
+                    row += QString(" %1: ").arg(i + 1);
                     QString value = QString::number(ci);
                     row += value.rightJustified(vn, ' ');
                     row += ",";
@@ -26100,7 +26103,7 @@ void D1Tileset::patch(int dunType, bool silent)
                     if (i >= newFrames.size())
                         break;
                     unsigned ci = newFrames[i];
-                    row += QString(" %1: ").arg(i);
+                    row += QString(" %1: ").arg(i + 1);
                     QString value = QString::number(ci);
                     row += value.rightJustified(vn, ' ');
                     row += ",";
