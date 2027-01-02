@@ -396,14 +396,19 @@ bool D1Tileset::splitMicros()
         }
     }
     // shift the upper micros to the top
+    std::map<unsigned, std::vector<unsigned>> upshifts;
     for (int i = 0; i < this->min->getSubtileCount(); i++) {
         std::vector<unsigned> &frameRefs = this->min->getFrameReferences(i);
         for (unsigned n = oneLevel; n < endLevel - oneLevel; n++) {
+            if (frameRefs[n] != 0)
+                upshifts[i + 1].push_back(n);
             this->min->setFrameReference(i, n - oneLevel, frameRefs[n]);
             this->min->setFrameReference(i, n, 0);
         }
     }
     // adjust the floor micros
+    std::map<unsigned, std::vector<unsigned>> splits;
+    std::map<unsigned, std::vector<unsigned>> moves;
     for (int i = 0; i < this->min->getSubtileCount(); i++) {
         std::vector<unsigned> &frameRefs = this->min->getFrameReferences(i);
         quint8 p = this->sla->getRenderProperties(i);
@@ -441,6 +446,7 @@ bool D1Tileset::splitMicros()
                     for (unsigned rn = 0; rn < endLevel; rn++) {
                         if (refs[rn] == frameRef) {
                             this->min->setFrameReference(r, rn - oneLevel, idx + 1);
+                            splits[r].push_back(rn);
                             match = true;
                         }
                     }
@@ -466,6 +472,7 @@ bool D1Tileset::splitMicros()
                         if (refs[rn] == frameRef) {
                             this->min->setFrameReference(r, rn, 0);
                             this->min->setFrameReference(r, rn - oneLevel, frameRef);
+                            moves[r].push_back(rn);
                             match = true;
                         }
                     }
@@ -476,6 +483,46 @@ bool D1Tileset::splitMicros()
                     }
                 }
             }
+        }
+    }
+    if (!upshifts.empty()) {
+        dProgress() << QApplication::tr("The following micros are moved up:").arg();
+        for (auto it = upshifts.cbegin(); it != upshifts.cend(); it++) {
+            QString row = QString("%1.: ").arg(it->first);
+            for (auto mit = it->second.cbegin(); mit != it->second.cend(); mit++) {
+                row += QString::number(*mit);
+                row += ", ";
+            }
+            row.chop(2);
+            dProgress() << row;
+        }
+    }
+    if (!splits.empty()) {
+        dProgress() << QApplication::tr("The following micros are split:").arg();
+        for (auto it = splits.cbegin(); it != splits.cend(); it++) {
+            QString row = QString("%1.: ").arg(it->first);
+            std::vector<unsigned> &refs = this->min->getFrameReferences(it->first);
+            for (auto mit = it->second.cbegin(); mit != it->second.cend(); mit++) {
+                unsigned rn = *mit;
+                row += QString("%1 (%2) -> %3 (%4)").arg(refs[rn]).arg(rn).arg(refs[rn - oneLevel]).arg(rn - oneLevel);
+                row += ", ";
+            }
+            row.chop(2);
+            dProgress() << row;
+        }
+    }
+    if (!moves.empty()) {
+        dProgress() << QApplication::tr("The following micros are moved:").arg();
+        for (auto it = moves.cbegin(); it != moves.cend(); it++) {
+            QString row = QString("%1.: ").arg(it->first);
+            std::vector<unsigned> &refs = this->min->getFrameReferences(it->first);
+            for (auto mit = it->second.cbegin(); mit != it->second.cend(); mit++) {
+                unsigned rn = *mit;
+                row += QString("%1 (%2) -> %3 (%4)").arg(refs[rn - oneLevel]).arg(rn).arg(refs[rn - oneLevel]).arg(rn - oneLevel);
+                row += ", ";
+            }
+            row.chop(2);
+            dProgress() << row;
         }
     }
     return true;
@@ -26772,7 +26819,7 @@ void D1Tileset::patch(int dunType, bool silent)
                 break;
             }
             dProgress() << QApplication::tr("New subtiles to original subtiles:");
-            QString row = "[";
+            row = "[";
             for (unsigned i = 0; ; ) {
                 for (int n = 0; n < subtilesPerRow; i++, n++) {
                     if (i >= newSubtiles.size())
@@ -26783,7 +26830,7 @@ void D1Tileset::patch(int dunType, bool silent)
                     row += value.rightJustified(vn, ' ');
                     row += ",";
                 }
-                if (it != newSubtiles.cend()) {
+                if (i < newSubtiles.size()) {
                     dProgress() << row;
                     row = " ";
                     continue;
@@ -26828,7 +26875,7 @@ void D1Tileset::patch(int dunType, bool silent)
                 break;
             }
             dProgress() << QApplication::tr("New frames to original frames:");
-            QString row = "[";
+            row = "[";
             for (unsigned i = 0; ; ) {
                 for (int n = 0; n < framesPerRow; i++, n++) {
                     if (i >= newFrames.size())
@@ -26839,7 +26886,7 @@ void D1Tileset::patch(int dunType, bool silent)
                     row += value.rightJustified(vn, ' ');
                     row += ",";
                 }
-                if (it != newFrames.cend()) {
+                if (i < newFrames.size()) {
                     dProgress() << row;
                     row = " ";
                     continue;
